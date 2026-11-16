@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,24 +12,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: MyHomePage(),
-    );
-  }
-}
-
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
-        child: Text(
-          'Xin chào',
-          style: TextStyle(fontSize: 24, color: Colors.black),
-        ),
-      ),
+      home: DieuHuongNguoiDung(),
     );
   }
 }
