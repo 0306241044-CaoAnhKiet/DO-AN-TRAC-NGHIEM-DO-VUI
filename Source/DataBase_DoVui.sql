@@ -24,7 +24,6 @@ CREATE TABLE NguoiDung (
     AnhDaiDien NVARCHAR(500),
     DiemSo INT NOT NULL DEFAULT 0,
     MaCapBac INT,
-
     FOREIGN KEY (MaCapBac) REFERENCES CapBac(MaCapBac),
     CHECK (QuyenTruyCap IN (N'Admin', N'User')),
     CHECK (DiemSo >= 0)
@@ -43,7 +42,6 @@ CREATE TABLE CauHoi (
     MaCauHoi INT IDENTITY(1,1) PRIMARY KEY,
     MaChuDe INT NOT NULL,
     NoiDungCauHoi NVARCHAR(MAX) NOT NULL,
-
     FOREIGN KEY (MaChuDe) REFERENCES ChuDe(MaChuDe)
 );
 GO
@@ -54,7 +52,6 @@ CREATE TABLE DapAn (
     MaCauHoi INT NOT NULL,
     NoiDungDapAn NVARCHAR(500) NOT NULL,
     LaDapAnDung BIT NOT NULL DEFAULT 0,
-
     FOREIGN KEY (MaCauHoi) REFERENCES CauHoi(MaCauHoi)
 );
 GO
@@ -69,10 +66,8 @@ CREATE TABLE BaiLam (
     TongDiem INT NOT NULL DEFAULT 0,
     ThoiGianBatDau DATETIME2 DEFAULT GETDATE(),
     ThoiGianKetThuc DATETIME2,
-
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
     FOREIGN KEY (MaChuDe) REFERENCES ChuDe(MaChuDe),
-
     CHECK (SoCauDung >= 0),
     CHECK (SoCauSai >= 0),
     CHECK (TongDiem >= 0)
@@ -85,10 +80,8 @@ CREATE TABLE ChiTietLamBai (
     MaBaiLam INT NOT NULL,
     MaCauHoi INT NOT NULL,
     ThuTuCau INT NOT NULL,
-
     FOREIGN KEY (MaBaiLam) REFERENCES BaiLam(MaBaiLam),
     FOREIGN KEY (MaCauHoi) REFERENCES CauHoi(MaCauHoi),
-
     UNIQUE (MaBaiLam, ThuTuCau),
     UNIQUE (MaBaiLam, MaCauHoi)
 );
@@ -103,7 +96,6 @@ CREATE TABLE LichSuTraLoi (
     MaDapAnDaChon INT,
     TrangThaiDungSai BIT NOT NULL,
     ThoiGianTraLoi DATETIME2 DEFAULT GETDATE(),
-
     FOREIGN KEY (MaBaiLam) REFERENCES BaiLam(MaBaiLam),
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
     FOREIGN KEY (MaCauHoi) REFERENCES CauHoi(MaCauHoi),
@@ -116,9 +108,7 @@ CREATE TABLE CaiDat (
     MaCaiDat INT IDENTITY(1,1) PRIMARY KEY,
     MaNguoiDung INT NOT NULL,
     GiaoDien NVARCHAR(20) NOT NULL DEFAULT N'Sáng',
-
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
-
     CHECK (GiaoDien IN (N'Sáng', N'Tối')),
     UNIQUE (MaNguoiDung)
 );
@@ -131,11 +121,8 @@ CREATE TABLE ThongKeNguoiDung (
     SoCauDaTraLoi INT NOT NULL DEFAULT 0,
     TongCauDung INT NOT NULL DEFAULT 0,
     TongCauSai INT NOT NULL DEFAULT 0,
-
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
-
     UNIQUE (MaNguoiDung),
-
     CHECK (SoCauDaTraLoi >= 0),
     CHECK (TongCauDung >= 0),
     CHECK (TongCauSai >= 0)
@@ -149,11 +136,8 @@ CREATE TABLE DiemDanhHangNgay (
     NgayDiemDanh DATE NOT NULL,
     DiemNhan INT NOT NULL DEFAULT 0,
     ChuoiDiemDanh INT NOT NULL DEFAULT 1,
-
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
-
     UNIQUE (MaNguoiDung, NgayDiemDanh),
-
     CHECK (DiemNhan >= 0),
     CHECK (ChuoiDiemDanh >= 1)
 );
@@ -166,13 +150,10 @@ CREATE TABLE XepHangChuDe (
     MaChuDe INT NOT NULL,
     DiemSo INT NOT NULL DEFAULT 0,
     MaCapBac INT,
-
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung),
     FOREIGN KEY (MaChuDe) REFERENCES ChuDe(MaChuDe),
     FOREIGN KEY (MaCapBac) REFERENCES CapBac(MaCapBac),
-
     UNIQUE (MaNguoiDung, MaChuDe),
-
     CHECK (DiemSo >= 0)
 );
 GO
@@ -202,7 +183,7 @@ SELECT * FROM DiemDanhHangNgay;
 SELECT * FROM XepHangChuDe;
 GO
 
-										--Thêm dữ liệu cho các bảng--
+										-- THEM DU LIEU CHO CAC BANG --
 -- THEM TAI KHOAN USER
 INSERT INTO NguoiDung (
     TenTaiKhoan,
