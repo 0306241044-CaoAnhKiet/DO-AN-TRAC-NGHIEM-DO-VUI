@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_xem_lai_ket_qua.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -480,10 +481,13 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
 
   // LỊCH SỬ TRẢ LỜI
   Widget _lichSuTraLoi() {
-    return InkWell(
+     return GestureDetector(
       onTap: () {
-        _thongBao('Chức năng lịch sử trả lời');
-      },
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const ManHinhLichSuTraLoi()),
+        );
+      },  
       child: Container(
         width: double.infinity,
         height: 70,
