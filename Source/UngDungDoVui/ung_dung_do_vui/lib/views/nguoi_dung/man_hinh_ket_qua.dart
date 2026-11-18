@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_danh_sach_chu_de.dart';
 import '../../models/diem_so.dart';
 import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
-import 'man_hinh_lam_bai.dart';
 import 'man_hinh_xem_lai_ket_qua.dart';
 
 class ManHinhKetQua extends StatelessWidget {
@@ -209,7 +209,7 @@ class ManHinhKetQua extends StatelessWidget {
                     LamBaiViewModel.instance.batDauBaiThi();
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
+                      MaterialPageRoute(builder: (_) => const ManHinhDanhSachChuDe()),
                     );
                   },
                   style: ElevatedButton.styleFrom(
