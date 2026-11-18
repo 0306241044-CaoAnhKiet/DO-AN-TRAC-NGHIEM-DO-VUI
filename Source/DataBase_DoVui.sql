@@ -168,20 +168,7 @@ VALUES
 (N'Hạng cao thủ', 100);
 GO
 
--- 14. KIEM TRA CAC BANG
-SELECT * FROM CapBac;
-SELECT * FROM NguoiDung;
-SELECT * FROM ChuDe;
-SELECT * FROM CauHoi;
-SELECT * FROM DapAn;
-SELECT * FROM BaiLam;
-SELECT * FROM ChiTietLamBai;
-SELECT * FROM LichSuTraLoi;
-SELECT * FROM CaiDat;
-SELECT * FROM ThongKeNguoiDung;
-SELECT * FROM DiemDanhHangNgay;
-SELECT * FROM XepHangChuDe;
-GO
+
 
 										-- THEM DU LIEU CHO CAC BANG --
 -- THEM TAI KHOAN USER
@@ -8298,16 +8285,19 @@ GROUP BY ch.MaCauHoi, ch.NoiDungCauHoi
 HAVING COUNT(da.MaDapAn) <> 4
     OR SUM(CASE WHEN da.LaDapAnDung = 1 THEN 1 ELSE 0 END) <> 1;
 
+;
+
+-- 14. KIEM TRA CAC BANG
+SELECT * FROM CapBac;
+SELECT * FROM NguoiDung;
+SELECT * FROM ChuDe;
+SELECT * FROM CauHoi;
+SELECT * FROM DapAn;
+SELECT * FROM BaiLam;
+SELECT * FROM ChiTietLamBai;
+SELECT * FROM LichSuTraLoi;
+SELECT * FROM CaiDat;
+SELECT * FROM ThongKeNguoiDung;
+SELECT * FROM DiemDanhHangNgay;
+SELECT * FROM XepHangChuDe;
 GO
-SELECT 
-    cd.MaChuDe,
-    cd.TenChuDe,
-    ch.MaCauHoi,
-    ch.NoiDungCauHoi,
-    da.MaDapAn,
-    da.NoiDungDapAn,
-    da.LaDapAnDung
-FROM ChuDe cd
-INNER JOIN CauHoi ch ON cd.MaChuDe = ch.MaChuDe
-INNER JOIN DapAn da ON ch.MaCauHoi = da.MaCauHoi
-ORDER BY cd.MaChuDe, ch.MaCauHoi, da.MaDapAn;
