@@ -1,120 +1,132 @@
 import 'package:flutter/material.dart';
+import '../../models/chu_de.dart';
 import '../../viewmodels/nguoi_dung/chu_de_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_diem_danh.dart';
 import 'man_hinh_lam_bai.dart';
 
 class ManHinhTrangChu extends StatefulWidget {
-  final void Function({String? tenChuDe})? onChuyenTabKhamPha;
-
-  const ManHinhTrangChu({
-    super.key,
-    this.onChuyenTabKhamPha,
-  });
+  const ManHinhTrangChu({super.key});
 
   @override
   State<ManHinhTrangChu> createState() => _ManHinhTrangChuState();
 }
 
 class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
+  final DiemDanhViewModel _diemDanhVM = DiemDanhViewModel.instance;
   final ChuDeViewModel _chuDeVM = ChuDeViewModel.instance;
 
-  void _moManHinhDiemDanh() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const ManHinhDiemDanh()),
-    );
+  @override
+  void initState() {
+    super.initState();
+    _diemDanhVM.kiemTraChuoiKhiMoApp();
   }
 
-  void _vaoThiDauTruong() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  void _moManHinhLamBai({ChuDe? chuDe}) {
+    LamBaiViewModel.instance.batDauBaiThi(
+      chuDeId: chuDe?.id,
+      tenChuDe: chuDe?.tenChuDe ?? 'Đấu Trường Trí Tuệ',
+    );
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const ManHinhLamBai(
-          maChuDe: 'Đấu Trường Trí Tuệ',
-          tieuDeHienThi: 'Đấu Trường Trí Tuệ',
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
     );
-  }
-
-  Widget _layHinhMinhHoaChuDe(String maChuDe) {
-    switch (maChuDe) {
-      case 'Âm nhạc':
-        return CustomPaint(
-          size: const Size(90, 56),
-          painter: _MusicNoteZzzPainter(),
-        );
-      case 'Thiên nhiên':
-        return CustomPaint(
-          size: const Size(80, 56),
-          painter: _NatureTreePainter(),
-        );
-      case 'Ẩm thực':
-        return CustomPaint(
-          size: const Size(86, 58),
-          painter: _FoodBowlPainter(),
-        );
-      case 'Động vật':
-      default:
-        return const Text(
-          'ZOO',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFFEF4444),
-            letterSpacing: 1.5,
-          ),
-        );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE5E5E5),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              height: 36,
-              width: double.infinity,
-              color: Colors.white,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildUserProfileCard(),
-                    const SizedBox(height: 14),
-                    TheDiemDanh7Ngay(
-                      onMoManHinhDiemDanh: _moManHinhDiemDanh,
+    return ListenableBuilder(
+      listenable: _diemDanhVM,
+      builder: (context, _) {
+        final user = _diemDanhVM.nguoiDung;
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFF2F4F8),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTheThongTinUser(user),
+                  const SizedBox(height: 14),
+                  _buildTheDiemDanh(context),
+                  const SizedBox(height: 14),
+                  _buildBannerDauTruong(),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.grid_view_rounded,
+                              color: Color(0xFF1E73E8), size: 22),
+                          SizedBox(width: 8),
+                          Text(
+                            'Chủ đề',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDBEAFE),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${_chuDeVM.danhSachChuDe.length} loại',
+                          style: const TextStyle(
+                            color: Color(0xFF1D4ED8),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _chuDeVM.danhSachChuDe.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 1.25,
                     ),
-                    const SizedBox(height: 16),
-                    _buildArenaBanner(),
-                    const SizedBox(height: 18),
-                    _buildTopicSection(),
-                  ],
-                ),
+                    itemBuilder: (context, index) {
+                      final chuDe = _chuDeVM.danhSachChuDe[index];
+                      return _buildTheChuDe(chuDe);
+                    },
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildUserProfileCard() {
+  Widget _buildTheThongTinUser(dynamic user) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -124,41 +136,32 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
         children: [
           Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: Colors.black,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.person,
-                  color: Colors.white,
-                  size: 30,
-                ),
+              const CircleAvatar(
+                radius: 22,
+                backgroundColor: Color(0xFF0F172A),
+                child: Icon(Icons.person, color: Colors.white, size: 26),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Nguyễn Văn A',
+                      user.hoTen,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Bậc Hạng Vàng',
-                      style: TextStyle(
+                      user.bacHang,
+                      style: const TextStyle(
+                        color: Color(0xFF2563EB),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2563EB),
                       ),
                     ),
                   ],
@@ -169,47 +172,25 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: _moManHinhDiemDanh,
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: QuanLyDiemDanh.chuoiNgayNotifier,
-                    builder: (context, chuoiNgay, _) {
-                      return _buildStatPill(
-                        icon: Icons.favorite_rounded,
-                        iconColor: const Color(0xFFF43F5E),
-                        title: 'Chuỗi',
-                        value: '$chuoiNgay ngày',
-                      );
-                    },
-                  ),
-                ),
+              _buildChipChiSo(
+                icon: Icons.favorite,
+                mauIcon: Colors.pinkAccent,
+                tieuDe: 'Chuỗi',
+                giaTri: '${user.chuoiNgay} ngày',
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: _buildStatPill(
-                  icon: Icons.leaderboard_rounded,
-                  iconColor: const Color(0xFFF59E0B),
-                  title: 'Xếp Hạng',
-                  value: '12,450',
-                ),
+              _buildChipChiSo(
+                icon: Icons.emoji_events,
+                mauIcon: Colors.amber,
+                tieuDe: 'Xếp Hạng',
+                giaTri: '${user.xepHang}',
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: GestureDetector(
-                  onTap: _moManHinhDiemDanh,
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: QuanLyDiemDanh.tongDiemNotifier,
-                    builder: (context, tongDiem, _) {
-                      return _buildStatPill(
-                        icon: Icons.star_rounded,
-                        iconColor: const Color(0xFFF59E0B),
-                        title: 'Tổng Điểm',
-                        value: '$tongDiem',
-                      );
-                    },
-                  ),
-                ),
+              _buildChipChiSo(
+                icon: Icons.star_rounded,
+                mauIcon: Colors.orange,
+                tieuDe: 'Tổng Điểm',
+                giaTri: '${user.tongDiem}',
               ),
             ],
           ),
@@ -218,72 +199,237 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
-  Widget _buildStatPill({
+  Widget _buildChipChiSo({
     required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String value,
+    required Color mauIcon,
+    required String tieuDe,
+    required String giaTri,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-      decoration: BoxDecoration(
-        color: const Color(0xFF7DD3FC),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: iconColor, size: 22),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF7DD3FC).withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: mauIcon, size: 18),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tieuDe,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, color: Colors.black87),
                   ),
-                ),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF0F172A),
+                  Text(
+                    giaTri,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildArenaBanner() {
+  Widget _buildTheDiemDanh(BuildContext context) {
+    final daDiemDanh = _diemDanhVM.daDiemDanhHomNay;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ManHinhDiemDanh()),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.calendar_month_rounded,
+                        color: Color(0xFFD97706), size: 20),
+                    SizedBox(width: 6),
+                    Text(
+                      'Điểm Danh 7 Ngày',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+                  ],
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD1FAE5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Chuỗi ${_diemDanhVM.nguoiDung.chuoiNgay} ngày',
+                    style: const TextStyle(
+                      color: Color(0xFF047857),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: List.generate(_diemDanhVM.danhSach7Ngay.length, (index) {
+                final item = _diemDanhVM.danhSach7Ngay[index];
+                final laHomNay = index == _diemDanhVM.chiSoHomNay;
+                return Expanded(
+                  child: Container(
+                    margin: EdgeInsets.only(right: index < 6 ? 4 : 0),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: item.daDiemDanh
+                          ? const Color(0xFFD1FAE5)
+                          : (laHomNay
+                              ? const Color(0xFFEDE9FE)
+                              : const Color(0xFFF1F5F9)),
+                      borderRadius: BorderRadius.circular(10),
+                      border: laHomNay
+                          ? Border.all(
+                              color: const Color(0xFF4F46E5), width: 1.5)
+                          : null,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          laHomNay ? 'Hôm\nnay' : 'N.${item.ngayThu}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            height: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Icon(
+                          item.daDiemDanh
+                              ? Icons.check_circle
+                              : (item.ngayThu == 7
+                                  ? Icons.card_giftcard
+                                  : Icons.stars_rounded),
+                          size: 16,
+                          color: item.daDiemDanh
+                              ? const Color(0xFF15803D)
+                              : (laHomNay
+                                  ? const Color(0xFF4F46E5)
+                                  : Colors.grey),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '+${item.diemThucNhan}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: ElevatedButton.icon(
+                onPressed: daDiemDanh
+                    ? null
+                    : () {
+                        final thongBao = _diemDanhVM.diemDanhTrangChu();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(thongBao)),
+                        );
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1D4ED8),
+                  disabledBackgroundColor: Colors.grey.shade400,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                ),
+                icon: Icon(
+                  daDiemDanh ? Icons.lock_clock : Icons.card_giftcard_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    daDiemDanh
+                        ? 'Đã Điểm Danh Hôm Nay (Đợi Ngày Mai)'
+                        : 'Điểm Danh Nhận +1 Điểm',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBannerDauTruong() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
         gradient: const LinearGradient(
+          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2575E6), Color(0xFF1D63D8)],
         ),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1D4ED8).withValues(alpha: 0.25),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.3),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -291,7 +437,6 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -299,105 +444,68 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
+                          horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(14),
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircleAvatar(
-                            radius: 3.5,
-                            backgroundColor: Color(0xFF4ADE80),
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            'THỬ THÁCH HÔM NAY',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ],
+                      child: const Text(
+                        '• THỬ THÁCH HÔM NAY',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     const Text(
                       'Đấu Trường Trí Tuệ',
                       style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
                         color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     const Text(
-                      'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và dành về bậc xếp hạng cao nhất của riêng bạn !!',
+                      'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và giành vị trí xếp hạng cao nhất!',
                       style: TextStyle(
+                        color: Colors.white70,
                         fontSize: 12,
-                        color: Color(0xFFE0F2FE),
-                        height: 1.35,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              SizedBox(
-                width: 84,
-                height: 104,
-                child: CustomPaint(
-                  painter: _HeadChipPainter(),
-                ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.psychology_rounded,
+                size: 64,
+                color: Colors.white.withValues(alpha: 0.35),
               ),
             ],
           ),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
-            height: 46,
-            child: ElevatedButton(
-              onPressed: _vaoThiDauTruong,
+            height: 44,
+            child: ElevatedButton.icon(
+              onPressed: () => _moManHinhLamBai(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF59E0B),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(23),
+                  borderRadius: BorderRadius.circular(22),
                 ),
-                elevation: 2,
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 10,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: Color(0xFFF59E0B),
-                      size: 16,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Text(
-                    'VÀO THI NGAY',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(width: 6),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ],
+              icon: const Icon(Icons.play_circle_fill, color: Colors.white),
+              label: const Text(
+                'VÀO THI NGAY →',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
             ),
           ),
@@ -406,358 +514,60 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
-  Widget _buildTopicSection() {
-    return ListenableBuilder(
-      listenable: _chuDeVM,
-      builder: (context, _) {
-        final danhSachChuDe = _chuDeVM.danhSachChuDe;
-        final int soLuongChuDe = _chuDeVM.tongSoChuDe;
-
-        return Column(
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.grid_view_rounded,
-                  color: Color(0xFF2563EB),
-                  size: 22,
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Chủ đề',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => widget.onChuyenTabKhamPha?.call(),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFBFDBFE),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      '$soLuongChuDe loại',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2563EB),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: 1.12,
-              children: danhSachChuDe.map((chuDe) {
-                return _buildTopicCard(
-                  maChuDe: chuDe.maChuDe,
-                  tieuDe: chuDe.maChuDe,
-                  illustration: _layHinhMinhHoaChuDe(chuDe.maChuDe),
-                );
-              }).toList(),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildTopicCard({
-    required String maChuDe,
-    required String tieuDe,
-    required Widget illustration,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        if (widget.onChuyenTabKhamPha != null) {
-          widget.onChuyenTabKhamPha!(tenChuDe: maChuDe);
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ManHinhLamBai(
-                maChuDe: maChuDe,
-                tieuDeHienThi: tieuDe,
-              ),
-            ),
-          );
-        }
-      },
+  Widget _buildTheChuDe(ChuDe chuDe) {
+    return InkWell(
+      onTap: () => _moManHinhLamBai(chuDe: chuDe),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 8,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 3),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Column(
-            children: [
-              Expanded(
-                flex: 6,
-                child: Container(
-                  width: double.infinity,
-                  color: const Color(0xFF2563EB),
-                  alignment: Alignment.center,
-                  child: illustration,
+        child: Column(
+          children: [
+            Expanded(
+              flex: 3,
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1D6CE0),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                ),
+                child: Icon(
+                  chuDe.icon,
+                  size: 42,
+                  color: Colors.white,
                 ),
               ),
-              Expanded(
-                flex: 4,
-                child: Container(
-                  width: double.infinity,
-                  color: Colors.white,
-                  alignment: Alignment.center,
+            ),
+            Expanded(
+              flex: 2,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
-                    tieuDe,
+                    chuDe.tenChuDe,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: Color(0xFF1E293B),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
-
-class _HeadChipPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = const Color(0xFF93C5FD).withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final headPath = Path()
-      ..moveTo(size.width * 0.25, size.height * 0.92)
-      ..lineTo(size.width * 0.25, size.height * 0.72)
-      ..quadraticBezierTo(
-        size.width * 0.08,
-        size.height * 0.62,
-        size.width * 0.12,
-        size.height * 0.36,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.18,
-        size.height * 0.08,
-        size.width * 0.52,
-        size.height * 0.10,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.78,
-        size.height * 0.12,
-        size.width * 0.82,
-        size.height * 0.38,
-      )
-      ..lineTo(size.width * 0.92, size.height * 0.52)
-      ..lineTo(size.width * 0.82, size.height * 0.56)
-      ..lineTo(size.width * 0.80, size.height * 0.74)
-      ..quadraticBezierTo(
-        size.width * 0.78,
-        size.height * 0.82,
-        size.width * 0.62,
-        size.height * 0.82,
-      )
-      ..lineTo(size.width * 0.62, size.height * 0.92);
-
-    canvas.drawPath(headPath, stroke);
-
-    final chipRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(size.width * 0.48, size.height * 0.42),
-        width: 24,
-        height: 24,
-      ),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(chipRect, stroke);
-
-    for (final dx in [-6.0, 0.0, 6.0]) {
-      canvas.drawLine(
-        Offset(size.width * 0.48 + dx, size.height * 0.42 - 12),
-        Offset(size.width * 0.48 + dx, size.height * 0.42 - 17),
-        stroke,
-      );
-      canvas.drawLine(
-        Offset(size.width * 0.48 + dx, size.height * 0.42 + 12),
-        Offset(size.width * 0.48 + dx, size.height * 0.42 + 17),
-        stroke,
-      );
-      canvas.drawLine(
-        Offset(size.width * 0.48 - 12, size.height * 0.42 + dx),
-        Offset(size.width * 0.48 - 17, size.height * 0.42 + dx),
-        stroke,
-      );
-      canvas.drawLine(
-        Offset(size.width * 0.48 + 12, size.height * 0.42 + dx),
-        Offset(size.width * 0.48 + 17, size.height * 0.42 + dx),
-        stroke,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _MusicNoteZzzPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = const Color(0xFF7F1D1D)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    canvas.drawCircle(
-      Offset(size.width * 0.62, size.height * 0.72),
-      7,
-      stroke,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.69, size.height * 0.72),
-      Offset(size.width * 0.69, size.height * 0.25),
-      stroke,
-    );
-    final flag = Path()
-      ..moveTo(size.width * 0.69, size.height * 0.25)
-      ..quadraticBezierTo(
-        size.width * 0.84,
-        size.height * 0.30,
-        size.width * 0.82,
-        size.height * 0.45,
-      );
-    canvas.drawPath(flag, stroke);
-
-    void drawZ(Offset topLeft, double w, double h) {
-      final z = Path()
-        ..moveTo(topLeft.dx, topLeft.dy)
-        ..lineTo(topLeft.dx + w, topLeft.dy)
-        ..lineTo(topLeft.dx, topLeft.dy + h)
-        ..lineTo(topLeft.dx + w, topLeft.dy + h);
-      canvas.drawPath(z, stroke);
-    }
-
-    drawZ(Offset(size.width * 0.18, size.height * 0.14), 12, 13);
-    drawZ(Offset(size.width * 0.36, size.height * 0.28), 11, 12);
-    drawZ(Offset(size.width * 0.20, size.height * 0.46), 10, 11);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _NatureTreePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final trunkFill = Paint()..color = const Color(0xFF15803D);
-    final canopyFill = Paint()..color = const Color(0xFF10B981);
-    final outline = Paint()
-      ..color = const Color(0xFF064E3B)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8;
-
-    final trunkRect = Rect.fromLTWH(
-      size.width * 0.44,
-      size.height * 0.62,
-      size.width * 0.12,
-      size.height * 0.32,
-    );
-    canvas.drawRect(trunkRect, trunkFill);
-    canvas.drawRect(trunkRect, outline);
-
-    final canopyPath = Path()
-      ..addOval(Rect.fromCircle(
-        center: Offset(size.width * 0.50, size.height * 0.34),
-        radius: 17,
-      ))
-      ..addOval(Rect.fromCircle(
-        center: Offset(size.width * 0.34, size.height * 0.48),
-        radius: 14,
-      ))
-      ..addOval(Rect.fromCircle(
-        center: Offset(size.width * 0.66, size.height * 0.48),
-        radius: 14,
-      ));
-    canvas.drawPath(canopyPath, canopyFill);
-    canvas.drawPath(canopyPath, outline);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _FoodBowlPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bowlFill = Paint()..color = const Color(0xFFFBBF24);
-    final outline = Paint()
-      ..color = const Color(0xFF92400E)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(
-      Offset(size.width * 0.22, size.height * 0.26),
-      Offset(size.width * 0.34, size.height * 0.46),
-      outline,
-    );
-
-    final bowlRect = Rect.fromLTWH(
-      size.width * 0.22,
-      size.height * 0.44,
-      size.width * 0.56,
-      size.height * 0.44,
-    );
-    canvas.drawArc(bowlRect, 0, 3.14159, true, bowlFill);
-    canvas.drawArc(bowlRect, 0, 3.14159, true, outline);
-
-    for (final dx in [0.43, 0.50, 0.57]) {
-      final steam = Path()
-        ..moveTo(size.width * dx, size.height * 0.38)
-        ..quadraticBezierTo(
-          size.width * (dx - 0.03),
-          size.height * 0.28,
-          size.width * (dx + 0.02),
-          size.height * 0.18,
-        );
-      canvas.drawPath(steam, outline);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
