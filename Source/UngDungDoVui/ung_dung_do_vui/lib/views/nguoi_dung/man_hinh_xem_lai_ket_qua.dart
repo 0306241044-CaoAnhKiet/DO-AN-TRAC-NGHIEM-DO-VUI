@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+<<<<<<< Updated upstream
 
 import 'package:ung_dung_do_vui/models/lich_su.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/lich_su_tra_loi.dart';
@@ -483,11 +484,610 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                       SizedBox(width: 5),
                       Icon(Icons.chevron_right, size: 17, color: Colors.blue),
                     ],
+=======
+import '../../models/lich_su.dart';
+
+class ManHinhXemLaiKetQua extends StatefulWidget {
+  final KetQuaLamBai ketQua;
+
+  const ManHinhXemLaiKetQua({
+    super.key,
+    required this.ketQua,
+  });
+
+  @override
+  State<ManHinhXemLaiKetQua> createState() => _ManHinhXemLaiKetQuaState();
+}
+
+class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
+  // 0: Tất cả, 1: Đúng, 2: Sai
+  int _tabDangChon = 0;
+
+  String _dinhDangThoiGian(int giayTong) {
+    final int phut = giayTong ~/ 60;
+    final int giay = giayTong % 60;
+    return '${phut}p ${giay}s';
+  }
+
+  List<ChiTietTraLoi> get _danhSachDaLoc {
+    final tatCa = widget.ketQua.danhSachChiTiet;
+    if (_tabDangChon == 1) {
+      return tatCa.where((item) => item.laDung).toList();
+    }
+    if (_tabDangChon == 2) {
+      return tatCa.where((item) => !item.laDung).toList();
+    }
+    return tatCa;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kq = widget.ketQua;
+    final danhSachLoc = _danhSachDaLoc;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFE5E5E5),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.black,
+            size: 20,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        titleSpacing: 0,
+        title: const Text(
+          'Đáp án chi tiết',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 17,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+              child: Column(
+                children: [
+                  // Thẻ Kết quả chung cuộc
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            const CircleAvatar(
+                              radius: 13,
+                              backgroundColor: Color(0xFFFEF3C7),
+                              child: Icon(
+                                Icons.emoji_events_rounded,
+                                color: Color(0xFFD97706),
+                                size: 16,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Kết quả chung cuộc',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFBBF7D0),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                kq.danhGiaXepLoai
+                                    .replaceAll('!', '')
+                                    .toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF15803D),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F5F9),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: Color(0xFF14532D),
+                                      child: Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Đúng',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                        Text(
+                                          '${kq.soCauDung}/${kq.tongSoCau} câu',
+                                          style: const TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F5F9),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: Color(0xFF2563EB),
+                                      child: Icon(
+                                        Icons.timer_outlined,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Thời gian',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                        Text(
+                                          _dinhDangThoiGian(kq.thoiGianLamGiay),
+                                          style: const TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Tỉ lệ chính xác: ${kq.doChuanXacPhanTram}%',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
+                            Text(
+                              '+${kq.tongDiemDatDuoc}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF2563EB),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: kq.doChuanXacPhanTram / 100,
+                            minHeight: 7,
+                            backgroundColor: const Color(0xFFDBEAFE),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFF15803D),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Thanh lọc Tất cả / Đúng / Sai
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF93A8C7),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Row(
+                      children: [
+                        _buildFilterTab(
+                          index: 0,
+                          label: 'Tất cả (${kq.tongSoCau})',
+                          dotColor: null,
+                        ),
+                        _buildFilterTab(
+                          index: 1,
+                          label: 'Đúng (${kq.soCauDung})',
+                          dotColor: const Color(0xFF15803D),
+                        ),
+                        _buildFilterTab(
+                          index: 2,
+                          label: 'Sai (${kq.soCauSai})',
+                          dotColor: const Color(0xFFDC2626),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Danh sách từng câu hỏi & đáp án đã chọn
+                  ...danhSachLoc.map((chiTiet) {
+                    final cauHoi = chiTiet.cauHoi;
+                    final bool laDung = chiTiet.laDung;
+
+                    return Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 13,
+                                backgroundColor: laDung
+                                    ? const Color(0xFF14532D)
+                                    : const Color(0xFFDC2626),
+                                child: Text(
+                                  '${cauHoi.maCauHoi}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  cauHoi.maChuDe,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF334155),
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: laDung
+                                      ? const Color(0xFFBBF7D0)
+                                      : const Color(0xFFFECACA),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      laDung
+                                          ? Icons.check_circle_rounded
+                                          : Icons.cancel_rounded,
+                                      size: 13,
+                                      color: laDung
+                                          ? const Color(0xFF15803D)
+                                          : const Color(0xFFDC2626),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      laDung ? 'Chính xác' : 'Chưa đúng',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: laDung
+                                            ? const Color(0xFF15803D)
+                                            : const Color(0xFFDC2626),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            cauHoi.noiDung,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              height: 1.35,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.black,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ...List.generate(cauHoi.danhSachDapAn.length, (i) {
+                            final dapAn = cauHoi.danhSachDapAn[i];
+                            final bool laDaChon = chiTiet.indexDaChon == i;
+                            final bool laDapAnDung = dapAn.laDapAnDung;
+
+                            Color nen = const Color(0xFFF1F5F9);
+                            Color mauChu = const Color(0xFF64748B);
+
+                            if (laDapAnDung) {
+                              nen = const Color(0xFFD1FAE5);
+                              mauChu = const Color(0xFF065F46);
+                            } else if (laDaChon && !laDapAnDung) {
+                              nen = const Color(0xFFFEE2E2);
+                              mauChu = const Color(0xFF991B1B);
+                            }
+
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: nen,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                children: [
+                                  if (laDapAnDung)
+                                    const CircleAvatar(
+                                      radius: 11,
+                                      backgroundColor: Color(0xFF14532D),
+                                      child: Icon(
+                                        Icons.check_rounded,
+                                        color: Colors.white,
+                                        size: 14,
+                                      ),
+                                    )
+                                  else if (laDaChon)
+                                    const CircleAvatar(
+                                      radius: 11,
+                                      backgroundColor: Color(0xFFFCA5A5),
+                                      child: Icon(
+                                        Icons.close_rounded,
+                                        color: Color(0xFFDC2626),
+                                        size: 14,
+                                      ),
+                                    )
+                                  else
+                                    CircleAvatar(
+                                      radius: 11,
+                                      backgroundColor: const Color(0xFFE2E8F0),
+                                      child: Text(
+                                        dapAn.kyHieu,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF334155),
+                                        ),
+                                      ),
+                                    ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (laDapAnDung)
+                                          const Text(
+                                            'Đáp án chuẩn:',
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: Color(0xFF15803D),
+                                            ),
+                                          ),
+                                        Text(
+                                          dapAn.noiDung,
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: laDapAnDung || laDaChon
+                                                ? FontWeight.w900
+                                                : FontWeight.w600,
+                                            color: mauChu,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+
+          // Thanh đáy: Quay lại kết quả & Nút Home
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            color: Colors.white,
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(
+                        Icons.undo_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Quay lại kết quả',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1D63D8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(23),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 46,
+                  height: 46,
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        Navigator.popUntil(context, (route) => route.isFirst),
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      backgroundColor: const Color(0xFFDBEAFE),
+                      shape: const CircleBorder(),
+                      elevation: 0,
+                    ),
+                    child: const Icon(
+                      Icons.home_outlined,
+                      color: Color(0xFF1D63D8),
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterTab({
+    required int index,
+    required String label,
+    required Color? dotColor,
+  }) {
+    final bool isSelected = _tabDangChon == index;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _tabDangChon = index;
+          });
+        },
+        child: Container(
+          height: 36,
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (dotColor != null) ...[
+                CircleAvatar(radius: 3.5, backgroundColor: dotColor),
+                const SizedBox(width: 5),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: isSelected
+                        ? const Color(0xFF2563EB)
+                        : const Color(0xFF1E293B),
+>>>>>>> Stashed changes
                   ),
                 ),
               ),
             ],
           ),
+<<<<<<< Updated upstream
         ],
       ),
     );
@@ -570,3 +1170,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
     );
   }
 }
+=======
+        ),
+      ),
+    );
+  }
+}
+>>>>>>> Stashed changes
