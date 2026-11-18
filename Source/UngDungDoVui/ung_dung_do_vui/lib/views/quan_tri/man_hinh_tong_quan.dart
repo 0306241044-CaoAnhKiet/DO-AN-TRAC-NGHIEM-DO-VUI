@@ -118,7 +118,7 @@ class ManHinhTongQuan extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       const Expanded(child: Text('Lượt thi trực tuyến hôm nay', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14))),
-                      const Text('98 / 150 chỉ tiêu', style: TextStyle(color: Color(0xFF0A49B5), fontWeight: FontWeight.bold, fontSize: 12)),
+                      const Text('100 / 150 chỉ tiêu', style: TextStyle(color: Color(0xFF0A49B5), fontWeight: FontWeight.bold, fontSize: 12)),
                     ],
                   ),
                   const SizedBox(height: 12),
