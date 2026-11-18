@@ -8286,6 +8286,388 @@ HAVING COUNT(da.MaDapAn) <> 4
     OR SUM(CASE WHEN da.LaDapAnDung = 1 THEN 1 ELSE 0 END) <> 1;
 
 ;
+/*
+    DU LIEU MAU DA DANG - GIOI HAN 10-20 CAU HOI MOI USER
+
+    - CaiDat: du 7 User + 2 Admin, co ca giao dien Sang va Toi.
+    - Moi User co tong so 1-20 cau hoi.
+    - Moi bai lam co toi da 5 cau; so bai lam tu 1-4 tuy tong so cau.
+    - Cac bai lam duoc phan bo qua cac chu de Tin hoc, Toan hoc,
+      Lich su, Dia ly, Khoa hoc.
+    - Dap an duoc chon co ca dung va sai.
+    - Diem danh: 10-30 ngay / User.
+    - ThongKeNguoiDung va XepHangChuDe duoc tinh lai tu du lieu tao ra.
+    Yeu cau: da co NguoiDung, CapBac, ChuDe, CauHoi, DapAn.
+    Nen chay mot lan tren bo du lieu mau chua tao bai lam.
+    Script khong xoa du lieu cu.
+*/
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    ------------------------------------------------------------
+    -- KIEM TRA DU LIEU DAU VAO
+    ------------------------------------------------------------
+    IF (SELECT COUNT(*) FROM dbo.NguoiDung WHERE QuyenTruyCap=N'User') < 7
+        THROW 50401, N'Can co it nhat 7 tai khoan User.', 1;
+
+    IF (SELECT COUNT(*) FROM dbo.NguoiDung WHERE QuyenTruyCap=N'Admin') < 2
+        THROW 50402, N'Can co it nhat 2 tai khoan Admin.', 1;
+
+    IF (SELECT COUNT(DISTINCT TenChuDe)
+        FROM dbo.ChuDe
+        WHERE TenChuDe IN (N'Tin học',N'Toán học',N'Lịch sử',N'Địa lý',N'Khoa học')) <> 5
+        THROW 50403, N'Bang ChuDe phai co du 5 chu de yeu cau.', 1;
+
+    IF EXISTS (
+        SELECT cd.MaChuDe
+        FROM dbo.ChuDe cd
+        WHERE cd.TenChuDe IN (N'Tin học',N'Toán học',N'Lịch sử',N'Địa lý',N'Khoa học')
+          AND (
+              SELECT COUNT(*) FROM (
+                  SELECT ch.MaCauHoi
+                  FROM dbo.CauHoi ch
+                  JOIN dbo.DapAn da ON da.MaCauHoi=ch.MaCauHoi
+                  WHERE ch.MaChuDe=cd.MaChuDe
+                  GROUP BY ch.MaCauHoi
+                  HAVING COUNT(*)=4
+                     AND SUM(CASE WHEN da.LaDapAnDung=1 THEN 1 ELSE 0 END)=1
+              ) q
+          ) < 5
+    )
+        THROW 50404, N'Moi chu de can it nhat 5 cau hoi co du 4 dap an va 1 dap an dung.', 1;
+
+    ------------------------------------------------------------
+    --  CAI DAT CHO 7 USER + 2 ADMIN
+    ------------------------------------------------------------
+    UPDATE c
+    SET GiaoDien = CASE WHEN nd.MaNguoiDung % 2 = 0 THEN N'Tối' ELSE N'Sáng' END
+    FROM dbo.CaiDat c
+    JOIN dbo.NguoiDung nd ON nd.MaNguoiDung=c.MaNguoiDung
+    WHERE nd.QuyenTruyCap IN (N'User',N'Admin');
+
+    INSERT INTO dbo.CaiDat(MaNguoiDung,GiaoDien)
+    SELECT nd.MaNguoiDung,
+           CASE WHEN nd.MaNguoiDung % 2 = 0 THEN N'Tối' ELSE N'Sáng' END
+    FROM dbo.NguoiDung nd
+    WHERE nd.QuyenTruyCap IN (N'User',N'Admin')
+      AND NOT EXISTS (
+          SELECT 1 FROM dbo.CaiDat c WHERE c.MaNguoiDung=nd.MaNguoiDung
+      );
+
+    ------------------------------------------------------------
+    -- LAP KE HOACH: MOI USER CO TONG 1-20 CAU HOI
+    --    Moi bai toi da 5 cau; so bai lam tu 1 den 4.
+    ------------------------------------------------------------
+    DECLARE @Topics TABLE(
+        STT INT PRIMARY KEY,
+        MaChuDe INT NOT NULL
+    );
+
+    INSERT INTO @Topics(STT,MaChuDe)
+    SELECT ROW_NUMBER() OVER(ORDER BY MaChuDe),MaChuDe
+    FROM dbo.ChuDe
+    WHERE TenChuDe IN (N'Tin học',N'Toán học',N'Lịch sử',N'Địa lý',N'Khoa học');
+
+    DECLARE @Plan TABLE(
+        MaNguoiDung INT NOT NULL,
+        LanThu INT NOT NULL,
+        MaChuDe INT NOT NULL,
+        SoCau INT NOT NULL,
+        PRIMARY KEY(MaNguoiDung,LanThu)
+    );
+
+    -- Tong cau cua moi User duoc phan bo tu 1 den 20.
+    -- Vi du: 1-5 cau = 1 bai; 6-10 cau = 2 bai; ...; 16-20 cau = 4 bai.
+    INSERT INTO @Plan(MaNguoiDung,LanThu,MaChuDe,SoCau)
+    SELECT nd.MaNguoiDung,n.LanThu,t.MaChuDe,
+           CASE
+               WHEN target.SoCauTong - ((n.LanThu-1)*5) >= 5 THEN 5
+               ELSE target.SoCauTong - ((n.LanThu-1)*5)
+           END AS SoCau
+    FROM dbo.NguoiDung nd
+    CROSS APPLY (
+        SELECT 1 + ((nd.MaNguoiDung*3) % 20) AS SoCauTong
+    ) target
+    CROSS APPLY (
+        SELECT TOP ((target.SoCauTong + 4) / 5)
+               ROW_NUMBER() OVER(ORDER BY (SELECT NULL)) AS LanThu
+        FROM sys.all_objects
+    ) n
+    JOIN @Topics t
+      ON t.STT = ((nd.MaNguoiDung + n.LanThu - 2) % 5) + 1
+    WHERE nd.QuyenTruyCap=N'User';
+
+    ------------------------------------------------------------
+    --CHON 5 CAU HOI / BAI LAM VA TAO DAP AN DA CHON
+    ------------------------------------------------------------
+    DECLARE @Answers TABLE(
+        MaNguoiDung INT NOT NULL,
+        LanThu INT NOT NULL,
+        MaChuDe INT NOT NULL,
+        MaCauHoi INT NOT NULL,
+        ThuTuCau INT NOT NULL,
+        MaDapAn INT NOT NULL,
+        Dung BIT NOT NULL,
+        PRIMARY KEY(MaNguoiDung,LanThu,MaCauHoi)
+    );
+
+    ;WITH ValidQuestions AS (
+        SELECT ch.MaChuDe,ch.MaCauHoi
+        FROM dbo.CauHoi ch
+        JOIN dbo.DapAn da ON da.MaCauHoi=ch.MaCauHoi
+        GROUP BY ch.MaChuDe,ch.MaCauHoi
+        HAVING COUNT(da.MaDapAn)=4
+           AND SUM(CASE WHEN da.LaDapAnDung=1 THEN 1 ELSE 0 END)=1
+    ),
+    RankedQuestions AS (
+        SELECT p.MaNguoiDung,p.LanThu,p.MaChuDe,p.SoCau,vq.MaCauHoi,
+               ROW_NUMBER() OVER(
+                   PARTITION BY p.MaNguoiDung,p.LanThu
+                   ORDER BY CHECKSUM(p.MaNguoiDung,p.LanThu,vq.MaCauHoi)
+               ) AS ThuTuCau
+        FROM @Plan p
+        JOIN ValidQuestions vq ON vq.MaChuDe=p.MaChuDe
+    )
+    INSERT INTO @Answers
+        (MaNguoiDung,LanThu,MaChuDe,MaCauHoi,ThuTuCau,MaDapAn,Dung)
+    SELECT rq.MaNguoiDung,rq.LanThu,rq.MaChuDe,rq.MaCauHoi,
+           CONVERT(INT,rq.ThuTuCau),picked.MaDapAn,picked.LaDapAnDung
+    FROM RankedQuestions rq
+    CROSS APPLY (
+        SELECT TOP (1) da.MaDapAn,da.LaDapAnDung
+        FROM dbo.DapAn da
+        WHERE da.MaCauHoi=rq.MaCauHoi
+          AND da.LaDapAnDung =
+              CASE
+                  WHEN (rq.MaNguoiDung + rq.LanThu + rq.ThuTuCau) % 4 = 0
+                  THEN 0 ELSE 1
+              END
+        ORDER BY CHECKSUM(da.MaDapAn,rq.MaNguoiDung,rq.LanThu)
+    ) picked
+    JOIN @Plan p
+      ON p.MaNguoiDung=rq.MaNguoiDung
+     AND p.LanThu=rq.LanThu
+    WHERE rq.ThuTuCau <= rq.SoCau;
+
+    IF EXISTS (
+        SELECT p.MaNguoiDung,p.LanThu
+        FROM @Plan p
+        LEFT JOIN @Answers a
+          ON a.MaNguoiDung=p.MaNguoiDung AND a.LanThu=p.LanThu
+        GROUP BY p.MaNguoiDung,p.LanThu,p.SoCau
+        HAVING COUNT(a.MaCauHoi) <> p.SoCau
+    )
+        THROW 50405, N'Khong chon du so cau hoi theo ke hoach cho mot bai lam. Kiem tra ngan hang cau hoi cua tung chu de.', 1;
+
+    ------------------------------------------------------------
+    -- TAO BAI LAM, CHI TIET VA LICH SU TRA LOI
+    ------------------------------------------------------------
+    DECLARE @NewAttempts TABLE(
+        MaBaiLam INT PRIMARY KEY,
+        MaNguoiDung INT NOT NULL,
+        LanThu INT NOT NULL,
+        MaChuDe INT NOT NULL
+    );
+
+    DECLARE @AttemptStats TABLE(
+        MaNguoiDung INT NOT NULL,
+        LanThu INT NOT NULL,
+        MaChuDe INT NOT NULL,
+        SoDung INT NOT NULL,
+        SoSai INT NOT NULL,
+        TongDiem INT NOT NULL,
+        PRIMARY KEY(MaNguoiDung,LanThu)
+    );
+
+    INSERT INTO @AttemptStats
+        (MaNguoiDung,LanThu,MaChuDe,SoDung,SoSai,TongDiem)
+    SELECT MaNguoiDung,LanThu,MaChuDe,
+           SUM(CASE WHEN Dung=1 THEN 1 ELSE 0 END),
+           SUM(CASE WHEN Dung=0 THEN 1 ELSE 0 END),
+           SUM(CASE WHEN Dung=1 THEN 10 ELSE 0 END)
+    FROM @Answers
+    GROUP BY MaNguoiDung,LanThu,MaChuDe;
+
+    MERGE dbo.BaiLam AS target
+    USING (
+        SELECT s.*,
+               DATEADD(MINUTE,-(s.MaNguoiDung*13+s.LanThu*19),
+                   DATEADD(DAY,-((s.MaNguoiDung+s.LanThu*3)%25),GETDATE())) AS BatDau
+        FROM @AttemptStats s
+    ) AS src
+    ON 1=0
+    WHEN NOT MATCHED THEN
+        INSERT(MaNguoiDung,MaChuDe,SoCauDung,SoCauSai,TongDiem,ThoiGianBatDau,ThoiGianKetThuc)
+        VALUES(src.MaNguoiDung,src.MaChuDe,src.SoDung,src.SoSai,src.TongDiem,
+               src.BatDau,DATEADD(MINUTE,5+(src.LanThu%7),src.BatDau))
+    OUTPUT inserted.MaBaiLam,src.MaNguoiDung,src.LanThu,src.MaChuDe
+        INTO @NewAttempts(MaBaiLam,MaNguoiDung,LanThu,MaChuDe);
+
+    INSERT INTO dbo.ChiTietLamBai(MaBaiLam,MaCauHoi,ThuTuCau)
+    SELECT na.MaBaiLam,a.MaCauHoi,a.ThuTuCau
+    FROM @NewAttempts na
+    JOIN @Answers a
+      ON a.MaNguoiDung=na.MaNguoiDung
+     AND a.LanThu=na.LanThu;
+
+    INSERT INTO dbo.LichSuTraLoi
+        (MaBaiLam,MaNguoiDung,MaCauHoi,MaDapAnDaChon,TrangThaiDungSai,ThoiGianTraLoi)
+    SELECT na.MaBaiLam,na.MaNguoiDung,a.MaCauHoi,a.MaDapAn,a.Dung,
+           DATEADD(MINUTE,a.ThuTuCau,DATEADD(DAY,-((na.MaNguoiDung+na.LanThu*3)%25),GETDATE()))
+    FROM @NewAttempts na
+    JOIN @Answers a
+      ON a.MaNguoiDung=na.MaNguoiDung
+     AND a.LanThu=na.LanThu;
+
+    ------------------------------------------------------------
+    --  THONG KE CHO 7 USER (TINH TU LICH SU TRA LOI)
+    ------------------------------------------------------------
+    ;WITH S AS (
+        SELECT nd.MaNguoiDung,COUNT(ls.MaLichSu) AS DaTraLoi,
+               COALESCE(SUM(CASE WHEN ls.TrangThaiDungSai=1 THEN 1 ELSE 0 END),0) AS Dung,
+               COALESCE(SUM(CASE WHEN ls.TrangThaiDungSai=0 THEN 1 ELSE 0 END),0) AS Sai
+        FROM dbo.NguoiDung nd
+        LEFT JOIN dbo.LichSuTraLoi ls ON ls.MaNguoiDung=nd.MaNguoiDung
+        WHERE nd.QuyenTruyCap=N'User'
+        GROUP BY nd.MaNguoiDung
+    )
+    UPDATE tk
+    SET SoCauDaTraLoi=s.DaTraLoi,TongCauDung=s.Dung,TongCauSai=s.Sai
+    FROM dbo.ThongKeNguoiDung tk
+    JOIN S s ON s.MaNguoiDung=tk.MaNguoiDung;
+
+    ;WITH S AS (
+        SELECT nd.MaNguoiDung,COUNT(ls.MaLichSu) AS DaTraLoi,
+               COALESCE(SUM(CASE WHEN ls.TrangThaiDungSai=1 THEN 1 ELSE 0 END),0) AS Dung,
+               COALESCE(SUM(CASE WHEN ls.TrangThaiDungSai=0 THEN 1 ELSE 0 END),0) AS Sai
+        FROM dbo.NguoiDung nd
+        LEFT JOIN dbo.LichSuTraLoi ls ON ls.MaNguoiDung=nd.MaNguoiDung
+        WHERE nd.QuyenTruyCap=N'User'
+        GROUP BY nd.MaNguoiDung
+    )
+    INSERT INTO dbo.ThongKeNguoiDung(MaNguoiDung,SoCauDaTraLoi,TongCauDung,TongCauSai)
+    SELECT s.MaNguoiDung,s.DaTraLoi,s.Dung,s.Sai
+    FROM S s
+    WHERE NOT EXISTS(
+        SELECT 1 FROM dbo.ThongKeNguoiDung tk WHERE tk.MaNguoiDung=s.MaNguoiDung
+    );
+
+    ------------------------------------------------------------
+    -- DIEM DANH: 10-30 NGAY / USER
+    ------------------------------------------------------------
+    ;WITH N AS (
+        SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL
+        SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL
+        SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL
+        SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL
+        SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL
+        SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL
+        SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL
+        SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL
+        SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL
+        SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29
+    ),
+    UserDays AS (
+        SELECT MaNguoiDung,10+(MaNguoiDung*7%21) AS SoNgay
+        FROM dbo.NguoiDung
+        WHERE QuyenTruyCap=N'User'
+    )
+    INSERT INTO dbo.DiemDanhHangNgay(MaNguoiDung,NgayDiemDanh,DiemNhan,ChuoiDiemDanh)
+    SELECT ud.MaNguoiDung,DATEADD(DAY,-n.n,CONVERT(DATE,GETDATE())),
+           CASE WHEN n.n%5=0 THEN 10 WHEN n.n%3=0 THEN 8 ELSE 5 END,
+           1+(n.n%8)
+    FROM UserDays ud CROSS JOIN N
+    WHERE n.n<ud.SoNgay
+      AND NOT EXISTS(
+          SELECT 1 FROM dbo.DiemDanhHangNgay d
+          WHERE d.MaNguoiDung=ud.MaNguoiDung
+            AND d.NgayDiemDanh=DATEADD(DAY,-n.n,CONVERT(DATE,GETDATE()))
+      );
+
+    ------------------------------------------------------------
+    -- XEP HANG CHU DE CHO 7 USER
+    ------------------------------------------------------------
+    ;WITH Scores AS (
+        SELECT nd.MaNguoiDung,cd.MaChuDe,
+               COALESCE(SUM(bl.TongDiem),0) AS Diem
+        FROM dbo.NguoiDung nd
+        CROSS JOIN dbo.ChuDe cd
+        LEFT JOIN dbo.BaiLam bl
+          ON bl.MaNguoiDung=nd.MaNguoiDung AND bl.MaChuDe=cd.MaChuDe
+        WHERE nd.QuyenTruyCap=N'User'
+          AND cd.TenChuDe IN (N'Tin học',N'Toán học',N'Lịch sử',N'Địa lý',N'Khoa học')
+        GROUP BY nd.MaNguoiDung,cd.MaChuDe
+    )
+    UPDATE xh
+    SET DiemSo=s.Diem,
+        MaCapBac=(SELECT TOP(1) cb.MaCapBac
+                  FROM dbo.CapBac cb
+                  WHERE cb.DiemYeuCau<=s.Diem
+                  ORDER BY cb.DiemYeuCau DESC)
+    FROM dbo.XepHangChuDe xh
+    JOIN Scores s ON s.MaNguoiDung=xh.MaNguoiDung AND s.MaChuDe=xh.MaChuDe;
+
+    ;WITH Scores AS (
+        SELECT nd.MaNguoiDung,cd.MaChuDe,
+               COALESCE(SUM(bl.TongDiem),0) AS Diem
+        FROM dbo.NguoiDung nd
+        CROSS JOIN dbo.ChuDe cd
+        LEFT JOIN dbo.BaiLam bl
+          ON bl.MaNguoiDung=nd.MaNguoiDung AND bl.MaChuDe=cd.MaChuDe
+        WHERE nd.QuyenTruyCap=N'User'
+          AND cd.TenChuDe IN (N'Tin học',N'Toán học',N'Lịch sử',N'Địa lý',N'Khoa học')
+        GROUP BY nd.MaNguoiDung,cd.MaChuDe
+    )
+    INSERT INTO dbo.XepHangChuDe(MaNguoiDung,MaChuDe,DiemSo,MaCapBac)
+    SELECT s.MaNguoiDung,s.MaChuDe,s.Diem,
+           (SELECT TOP(1) cb.MaCapBac FROM dbo.CapBac cb
+            WHERE cb.DiemYeuCau<=s.Diem ORDER BY cb.DiemYeuCau DESC)
+    FROM Scores s
+    WHERE NOT EXISTS(
+        SELECT 1 FROM dbo.XepHangChuDe xh
+        WHERE xh.MaNguoiDung=s.MaNguoiDung AND xh.MaChuDe=s.MaChuDe
+    );
+
+    COMMIT TRANSACTION;
+    PRINT N'Da tao du lieu: moi User co tong 1-20 cau hoi; CaiDat du 7 User va 2 Admin.';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+-- DONG BO DIEM VA CAP BAC VAO BANG NGUOIDUNG
+;WITH TongDiem AS
+(
+    SELECT
+        nd.MaNguoiDung,
+        ISNULL(SUM(bl.TongDiem), 0) AS Diem
+    FROM NguoiDung nd
+    LEFT JOIN BaiLam bl
+        ON nd.MaNguoiDung = bl.MaNguoiDung
+    WHERE nd.QuyenTruyCap = N'User'
+    GROUP BY nd.MaNguoiDung
+)
+UPDATE nd
+SET
+    nd.DiemSo = td.Diem,
+    nd.MaCapBac = cb.MaCapBac
+FROM NguoiDung nd
+JOIN TongDiem td
+    ON nd.MaNguoiDung = td.MaNguoiDung
+OUTER APPLY
+(
+    SELECT TOP 1 MaCapBac
+    FROM CapBac
+    WHERE DiemYeuCau <= td.Diem
+    ORDER BY DiemYeuCau DESC
+) cb
+WHERE nd.QuyenTruyCap = N'User';
+GO
 
 -- 14. KIEM TRA CAC BANG
 SELECT * FROM CapBac;
