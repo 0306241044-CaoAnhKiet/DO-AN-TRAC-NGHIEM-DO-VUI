@@ -17,10 +17,10 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
 
   final List<Widget> _danhSachManHinh = [
     const ManHinhTongQuan(),
-    // const ManHinhQuanLyTaiKhoan(),
-    // const ManHinhQuanLyChuDe(),
-    // const ManHinhQuanLyDiemCapBac(),
-    // const ManHinhCaiDatQuanTri(),
+    const ManHinhQuanLyTaiKhoan(),
+    const ManHinhQuanLyChuDe(),
+    const ManHinhQuanLyDiemCapBac(),
+    const ManHinhCaiDatQuanTri(),
   ];
 
   @override
