@@ -168,6 +168,20 @@ VALUES
 (N'Hạng cao thủ', 100);
 GO
 
+-- 14. KIEM TRA CAC BANG
+SELECT * FROM CapBac;
+SELECT * FROM NguoiDung;
+SELECT * FROM ChuDe;
+SELECT * FROM CauHoi;
+SELECT * FROM DapAn;
+SELECT * FROM BaiLam;
+SELECT * FROM ChiTietLamBai;
+SELECT * FROM LichSuTraLoi;
+SELECT * FROM CaiDat;
+SELECT * FROM ThongKeNguoiDung;
+SELECT * FROM DiemDanhHangNgay;
+SELECT * FROM XepHangChuDe;
+GO
 
 
 										-- THEM DU LIEU CHO CAC BANG --
@@ -8669,17 +8683,6 @@ OUTER APPLY
 WHERE nd.QuyenTruyCap = N'User';
 GO
 
--- 14. KIEM TRA CAC BANG
-SELECT * FROM CapBac;
-SELECT * FROM NguoiDung;
-SELECT * FROM ChuDe;
-SELECT * FROM CauHoi;
-SELECT * FROM DapAn;
-SELECT * FROM BaiLam;
-SELECT * FROM ChiTietLamBai;
-SELECT * FROM LichSuTraLoi;
-SELECT * FROM CaiDat;
-SELECT * FROM ThongKeNguoiDung;
-SELECT * FROM DiemDanhHangNgay;
-SELECT * FROM XepHangChuDe;
-GO
+
+
+
