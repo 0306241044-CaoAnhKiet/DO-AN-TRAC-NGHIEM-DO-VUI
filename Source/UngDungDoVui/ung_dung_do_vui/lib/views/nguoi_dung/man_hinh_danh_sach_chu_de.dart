@@ -1,11 +1,18 @@
+
 import 'package:flutter/material.dart';
-import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
-import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
-import 'man_hinh_lam_bai.dart';
 
 class ManHinhDanhSachChuDe extends StatefulWidget {
-  const ManHinhDanhSachChuDe({super.key});
+  final String tenNguoiDung;
+  final int tongDiem;
+  final void Function(MucChuDeKhamPha chuDe)? onChonChuDe;
+
+  const ManHinhDanhSachChuDe({
+    super.key,
+    this.tenNguoiDung = 'Đặng Hoàng Anh',
+    this.tongDiem = 1250,
+    this.onChonChuDe,
+  });
 
   @override
   State<ManHinhDanhSachChuDe> createState() => _ManHinhDanhSachChuDeState();
@@ -13,7 +20,6 @@ class ManHinhDanhSachChuDe extends StatefulWidget {
 
 class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
   final KhamPhaViewModel _khamPhaVM = KhamPhaViewModel.instance;
-  final DiemDanhViewModel _diemDanhVM = DiemDanhViewModel.instance;
   final TextEditingController _timKiemController = TextEditingController();
 
   @override
@@ -33,13 +39,18 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
   }
 
   void _vaoThiChuDe(MucChuDeKhamPha chuDe) {
-    LamBaiViewModel.instance.batDauBaiThi(
-      chuDeId: chuDe.id,
-      tenChuDe: chuDe.tenChuDe,
-    );
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
+    if (widget.onChonChuDe != null) {
+      widget.onChonChuDe!(chuDe);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Bắt đầu chủ đề: ${chuDe.tenChuDe} (${chuDe.soCauHoi} câu - ${chuDe.thoiGianPhut} phút)',
+        ),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF1D6CE0),
+      ),
     );
   }
 
@@ -70,9 +81,8 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_khamPhaVM, _diemDanhVM]),
+      listenable: _khamPhaVM,
       builder: (context, _) {
-        final user = _diemDanhVM.nguoiDung;
         final danhSachChuDe = _khamPhaVM.danhSachHienThi;
         final goiY = _khamPhaVM.goiYRieng;
 
@@ -81,7 +91,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
           body: SafeArea(
             child: Column(
               children: [
-                _buildHeaderUser(user.hoTen, user.tongDiem),
+                _buildHeaderUser(widget.tenNguoiDung, widget.tongDiem),
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
@@ -394,7 +404,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                 ),
               ),
               child: const Text(
-                'LÀM BÀI NGAY !',
+                'LÀM BÀI NGAY!',
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
