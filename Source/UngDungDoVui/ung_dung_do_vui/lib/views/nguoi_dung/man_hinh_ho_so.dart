@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_cai_dat.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -54,7 +55,10 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         actions: [
           IconButton(
             onPressed: () {
-              _thongBao('Chức năng cài đặt');
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+              );
             },
             icon: const Icon(Icons.settings, size: 36, color: Colors.black),
           ),
