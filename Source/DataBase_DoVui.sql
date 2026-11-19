@@ -186,15 +186,23 @@ INSERT INTO NguoiDung (
     TenHienThi,
     AnhDaiDien,
     DiemSo,
-    MaCapBac
+    MaCapBac,
+    TrangThai,
+    ThoiGianKhoaDen,
+    DaXoa,
+    ThoiGianXoa
 )
-VALUES ('user01','123456',N'User','0901234567',N'Người dùng 01',NULL,0,1), 
-('user02', '123456', N'User', '0901234568', N'Người dùng 02', NULL, 25, 2),
-('user03', '123456', N'User', '0901234569', N'Người dùng 03', NULL, 50, 3),
-('user04', '123456', N'User', '0901234570', N'Người dùng 04', NULL, 75, 4),
-('user05', '123456', N'User', '0901234571', N'Người dùng 05', NULL, 100, 5),
-('user06', '123456', N'User', '0901234572', N'Người dùng 06', NULL, 10, 1),
-('user07', '123456', N'User', '0901234573', N'Người dùng 07', NULL, 30, 2);
+VALUES 
+    ('user01', '123456', N'User', '0901234567', N'Người dùng 01', NULL, 0,   1, 1, NULL, 0, NULL), 
+    ('user02', '123456', N'User', '0901234568', N'Người dùng 02', NULL, 25,  2, 1, NULL, 0, NULL),
+    ('user03', '123456', N'User', '0901234569', N'Người dùng 03', NULL, 50,  3, 1, NULL, 0, NULL),
+    ('user04', '123456', N'User', '0901234570', N'Người dùng 04', NULL, 75,  4, 1, NULL, 0, NULL),
+    -- 1. Khóa vĩnh viễn: TrangThai = 0, ThoiGianKhoaDen để NULL (hoặc set năm 9999 tùy logic code của bạn)
+    ('user05', '123456', N'User', '0901234571', N'Người dùng 05', NULL, 100, 5, 0, NULL, 0, NULL),
+    -- 2. Khóa 30 ngày: TrangThai = 0, ThoiGianKhoaDen = hiện tại + 30 ngày
+    ('user06', '123456', N'User', '0901234572', N'Người dùng 06', NULL, 10,  1, 0, DATEADD(DAY, 30, GETDATE()), 0, NULL),
+    -- 3. Xóa tài khoản (Soft delete): TrangThai = 0, DaXoa = 1, ThoiGianXoa = thời điểm hiện tại
+    ('user07', '123456', N'User', '0901234573', N'Người dùng 07', NULL, 30,  2, 0, NULL, 1, GETDATE());
 -- THEM TAI KHOAN ADMIN
 INSERT INTO NguoiDung (
     TenTaiKhoan,
