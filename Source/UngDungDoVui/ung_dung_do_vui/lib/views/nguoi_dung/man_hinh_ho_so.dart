@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
-import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_xem_lai_ket_qua.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
