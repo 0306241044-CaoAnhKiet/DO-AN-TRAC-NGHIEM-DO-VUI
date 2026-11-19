@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
+import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -769,7 +770,8 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     );
   }
 
-  void _xacNhanDangXuat() {
+  
+void _xacNhanDangXuat() {
     showDialog(
       context: context,
       builder: (context) {
@@ -784,7 +786,14 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
-                _thongBao('Chức năng đăng xuất đang chờ kết nối API');
+
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ManHinhDangNhap(),
+                  ),
+                  (route) => false,
+                );
               },
               child: const Text(
                 'Đăng xuất',
