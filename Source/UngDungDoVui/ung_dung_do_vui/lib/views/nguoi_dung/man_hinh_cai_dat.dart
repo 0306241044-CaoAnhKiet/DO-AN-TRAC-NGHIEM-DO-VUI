@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
-import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

@@ -23,6 +23,25 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
   final KhamPhaViewModel _khamPhaVM = KhamPhaViewModel.instance;
   final TextEditingController _timKiemController = TextEditingController();
 
+  // MÀU SẮC SÁNG / TỐI
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get _nen => _isDark ? const Color(0xFF181818) : const Color(0xFFF1F5F9);
+
+  Color get _nenThe => _isDark ? const Color(0xFF292929) : Colors.white;
+
+  Color get _nenCard =>
+      _isDark ? const Color(0xFF303030) : const Color(0xFFCBD5E1);
+
+  Color get _chu => _isDark ? Colors.white : const Color(0xFF0F172A);
+
+  Color get _chuPhu => _isDark ? Colors.white70 : const Color(0xFF64748B);
+
+  Color get _chuMoTa => _isDark ? Colors.white70 : const Color(0xFF334155);
+
+  Color get _vien =>
+      _isDark ? const Color(0xFF424242) : const Color(0xFFE2E8F0);
+
   @override
   void dispose() {
     _timKiemController.dispose();
@@ -34,8 +53,9 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       Navigator.of(context).pop();
       return;
     }
-    final bottomBar =
-        context.findAncestorWidgetOfExactType<BottomNavigationBar>();
+
+    final bottomBar = context
+        .findAncestorWidgetOfExactType<BottomNavigationBar>();
     bottomBar?.onTap?.call(0);
   }
 
@@ -44,10 +64,12 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       widget.onChonChuDe!(chuDe);
       return;
     }
+
     LamBaiViewModel.instance.batDauBaiThi(
       chuDeId: chuDe.id,
       tenChuDe: chuDe.tenChuDe,
     );
+
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
@@ -87,7 +109,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
         final goiY = _khamPhaVM.goiYRieng;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF1F5F9),
+          backgroundColor: _nen,
           body: SafeArea(
             child: Column(
               children: [
@@ -125,17 +147,22 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                             ),
                           ),
                         ),
+
                         const SizedBox(height: 8),
                         _buildThanhTimKiem(),
+
                         const SizedBox(height: 12),
                         _buildDanhSachBoLoc(),
+
                         const SizedBox(height: 14),
+
                         if (goiY != null) ...[
                           _buildTheGoiYRieng(goiY),
                           const SizedBox(height: 18),
                         ],
-                        const Row(
-                          children: [
+
+                        Row(
+                          children: const [
                             Icon(
                               Icons.grid_view_rounded,
                               color: Color(0xFF1677FF),
@@ -147,24 +174,25 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                               style: TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
                               ),
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 12),
+
                         if (danhSachChuDe.isEmpty)
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(24),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: _nenThe,
                               borderRadius: BorderRadius.circular(18),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Không tìm thấy chủ đề phù hợp với từ khóa của bạn.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Color(0xFF64748B)),
+                              style: TextStyle(color: _chuPhu),
                             ),
                           )
                         else
@@ -190,7 +218,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _nenThe,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -207,31 +235,35 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
             child: Icon(Icons.person, color: Colors.white, size: 24),
           ),
           const SizedBox(width: 10),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Xin chào,',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 11, color: _chuPhu),
                 ),
                 Text(
                   hoTen,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _chu,
                   ),
                 ),
               ],
             ),
           ),
+
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: _isDark
+                  ? const Color(0xFF383838)
+                  : const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -240,10 +272,10 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                 const SizedBox(width: 4),
                 Text(
                   '$tongDiem',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
-                    color: Color(0xFF0F172A),
+                    color: _chu,
                   ),
                 ),
               ],
@@ -257,7 +289,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
   Widget _buildThanhTimKiem() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _nenThe,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -269,18 +301,22 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       ),
       child: TextField(
         controller: _timKiemController,
-        onChanged: _khamPhaVM.capNhatTimKiem,
+        onChanged: (value) {
+          setState(() {});
+          _khamPhaVM.capNhatTimKiem(value);
+        },
+        style: TextStyle(color: _chu),
         decoration: InputDecoration(
           hintText: 'Tìm chủ đề, từ khóa...',
-          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-          prefixIcon:
-              const Icon(Icons.search_rounded, color: Color(0xFF475569)),
+          hintStyle: TextStyle(color: _chuPhu, fontSize: 13),
+          prefixIcon: Icon(Icons.search_rounded, color: _chuPhu),
           suffixIcon: _timKiemController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: Icon(Icons.close_rounded, size: 18, color: _chuPhu),
                   onPressed: () {
                     _timKiemController.clear();
                     _khamPhaVM.capNhatTimKiem('');
+                    setState(() {});
                   },
                 )
               : null,
@@ -298,26 +334,27 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       child: Row(
         children: _khamPhaVM.danhSachBoLoc.map((boLoc) {
           final dangChon = _khamPhaVM.boLocDangChon == boLoc;
+
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
               label: Text(boLoc),
               selected: dangChon,
-              onSelected: (_) => _khamPhaVM.chonBoLoc(boLoc),
+              onSelected: (_) {
+                _khamPhaVM.chonBoLoc(boLoc);
+              },
               selectedColor: const Color(0xFF1D6CE0),
-              backgroundColor: Colors.white,
+              backgroundColor: _nenThe,
               showCheckmark: false,
               labelStyle: TextStyle(
-                color: dangChon ? Colors.white : const Color(0xFF334155),
+                color: dangChon ? Colors.white : _chu,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
                 side: BorderSide(
-                  color: dangChon
-                      ? const Color(0xFF1D6CE0)
-                      : const Color(0xFFE2E8F0),
+                  color: dangChon ? const Color(0xFF1D6CE0) : _vien,
                 ),
               ),
             ),
@@ -331,7 +368,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFCBD5E1).withValues(alpha: 0.75),
+        color: _nenCard,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -351,11 +388,14 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
               _buildNhanDoKho(goiY.doKho),
             ],
           ),
+
           const SizedBox(height: 10),
+
           Row(
             children: [
               _buildAvatarChuDe(goiY, kichThuoc: 68),
               const SizedBox(width: 12),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,23 +404,24 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                       goiY.tenChuDe,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 15,
-                        color: Color(0xFF0F172A),
+                        color: _chu,
                       ),
                     ),
+
                     const SizedBox(height: 3),
+
                     Text(
                       _khamPhaVM.moTaThanhTichGoiY(goiY.id),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: Color(0xFF334155),
-                      ),
+                      style: TextStyle(fontSize: 11.5, color: _chuMoTa),
                     ),
+
                     const SizedBox(height: 6),
+
                     _buildThongTinCauHoiThoiGian(
                       goiY.soCauHoi,
                       goiY.thoiGianPhut,
@@ -390,7 +431,9 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
           SizedBox(
             width: double.infinity,
             height: 42,
@@ -422,13 +465,14 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFCBD5E1).withValues(alpha: 0.75),
+        color: _nenCard,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
         children: [
           _buildAvatarChuDe(chuDe, kichThuoc: 64),
           const SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,33 +484,37 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                         chuDe.tenChuDe,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 14,
-                          color: Color(0xFF0F172A),
+                          color: _chu,
                         ),
                       ),
                     ),
+
                     const SizedBox(width: 6),
                     _buildNhanDoKho(chuDe.doKho),
                   ],
                 ),
+
                 const SizedBox(height: 3),
+
                 Text(
                   chuDe.moTa,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFF334155),
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: _chuMoTa),
                 ),
+
                 const SizedBox(height: 5),
+
                 _buildThongTinCauHoiThoiGian(
                   chuDe.soCauHoi,
                   chuDe.thoiGianPhut,
                 ),
+
                 const SizedBox(height: 8),
+
                 SizedBox(
                   height: 32,
                   child: ElevatedButton(
@@ -516,11 +564,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
           ),
         ],
       ),
-      child: Icon(
-        chuDe.icon,
-        color: Colors.white,
-        size: kichThuoc * 0.48,
-      ),
+      child: Icon(chuDe.icon, color: Colors.white, size: kichThuoc * 0.48),
     );
   }
 
@@ -547,6 +591,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       children: [
         const Icon(Icons.quiz_rounded, color: Color(0xFFEF4444), size: 14),
         const SizedBox(width: 4),
+
         Text(
           '$soCauHoi câu hỏi',
           style: const TextStyle(
@@ -555,16 +600,20 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
             fontSize: 11,
           ),
         ),
+
         const SizedBox(width: 8),
+
         const Icon(Icons.circle, size: 5, color: Color(0xFF94A3B8)),
+
         const SizedBox(width: 8),
+
         Flexible(
           child: Text(
             '$thoiGianPhut phút',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF1E293B),
+            style: TextStyle(
+              color: _chuMoTa,
               fontWeight: FontWeight.w600,
               fontSize: 11,
             ),
