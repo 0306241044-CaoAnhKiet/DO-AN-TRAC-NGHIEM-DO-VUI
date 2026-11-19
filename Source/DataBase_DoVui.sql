@@ -24,16 +24,23 @@ CREATE TABLE NguoiDung (
     AnhDaiDien NVARCHAR(500),
     DiemSo INT NOT NULL DEFAULT 0,
     MaCapBac INT,
+	TrangThai BIT NOT NULL DEFAULT 1,
+    ThoiGianKhoaDen DATETIME2 NULL,
+	DaXoa BIT,
+	ThoiGianXoa DATETIME2,
     FOREIGN KEY (MaCapBac) REFERENCES CapBac(MaCapBac),
     CHECK (QuyenTruyCap IN (N'Admin', N'User')),
     CHECK (DiemSo >= 0)
 );
 GO
 
+GO
 -- 3. BANG CHU DE
 CREATE TABLE ChuDe (
     MaChuDe INT IDENTITY(1,1) PRIMARY KEY,
-    TenChuDe NVARCHAR(100) NOT NULL
+    TenChuDe NVARCHAR(100) NOT NULL,
+	MoTa NVARCHAR(500) NULL,
+	IconKey NVARCHAR(50) NULL
 );
 GO
 
@@ -166,21 +173,6 @@ VALUES
 (N'Hạng vàng', 50),
 (N'Hạng kim cương', 75),
 (N'Hạng cao thủ', 100);
-GO
-
--- 14. KIEM TRA CAC BANG
-SELECT * FROM CapBac;
-SELECT * FROM NguoiDung;
-SELECT * FROM ChuDe;
-SELECT * FROM CauHoi;
-SELECT * FROM DapAn;
-SELECT * FROM BaiLam;
-SELECT * FROM ChiTietLamBai;
-SELECT * FROM LichSuTraLoi;
-SELECT * FROM CaiDat;
-SELECT * FROM ThongKeNguoiDung;
-SELECT * FROM DiemDanhHangNgay;
-SELECT * FROM XepHangChuDe;
 GO
 
 
@@ -8645,7 +8637,7 @@ BEGIN TRY
         SELECT 1 FROM dbo.XepHangChuDe xh
         WHERE xh.MaNguoiDung=s.MaNguoiDung AND xh.MaChuDe=s.MaChuDe
     );
-
+	
     COMMIT TRANSACTION;
     PRINT N'Da tao du lieu: moi User co tong 1-20 cau hoi; CaiDat du 7 User va 2 Admin.';
 END TRY
@@ -8683,6 +8675,17 @@ OUTER APPLY
 WHERE nd.QuyenTruyCap = N'User';
 GO
 
-
-
-
+-- 14. KIEM TRA CAC BANG
+SELECT * FROM CapBac;
+SELECT * FROM NguoiDung;
+SELECT * FROM ChuDe;
+SELECT * FROM CauHoi;
+SELECT * FROM DapAn;
+SELECT * FROM BaiLam;
+SELECT * FROM ChiTietLamBai;
+SELECT * FROM LichSuTraLoi;
+SELECT * FROM CaiDat;
+SELECT * FROM ThongKeNguoiDung;
+SELECT * FROM DiemDanhHangNgay;
+SELECT * FROM XepHangChuDe;
+GO
