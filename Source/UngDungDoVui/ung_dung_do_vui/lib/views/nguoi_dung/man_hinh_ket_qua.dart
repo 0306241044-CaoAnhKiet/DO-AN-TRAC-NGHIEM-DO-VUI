@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../models/diem_so.dart';
-import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
-import 'man_hinh_lam_bai.dart';
 import 'man_hinh_xem_lai_ket_qua.dart';
 
 class ManHinhKetQua extends StatelessWidget {
@@ -206,11 +204,7 @@ class ManHinhKetQua extends StatelessWidget {
                 height: 46,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    LamBaiViewModel.instance.batDauBaiThi();
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
-                    );
+                    Navigator.popUntil(context, (route) => route.isFirst);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1D6CE0),

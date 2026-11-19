@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
+import 'man_hinh_lam_bai.dart';
 
 class ManHinhDanhSachChuDe extends StatefulWidget {
   final String tenNguoiDung;
@@ -42,14 +44,13 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       widget.onChonChuDe!(chuDe);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Bắt đầu chủ đề: ${chuDe.tenChuDe} (${chuDe.soCauHoi} câu - ${chuDe.thoiGianPhut} phút)',
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF1D6CE0),
-      ),
+    LamBaiViewModel.instance.batDauBaiThi(
+      chuDeId: chuDe.id,
+      tenChuDe: chuDe.tenChuDe,
+    );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
     );
   }
 
