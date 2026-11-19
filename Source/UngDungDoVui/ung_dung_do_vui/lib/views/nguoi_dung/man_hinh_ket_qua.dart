@@ -270,6 +270,7 @@ class ManHinhKetQua extends StatelessWidget {
                 height: 46,
                 child: ElevatedButton.icon(
                   onPressed: () {
+
                     LamBaiViewModel.instance.batDauBaiThi();
                     Navigator.pushReplacement(
                       context,
@@ -277,6 +278,8 @@ class ManHinhKetQua extends StatelessWidget {
                         builder: (_) => const ManHinhDanhSachChuDe(),
                       ),
                     );
+
+                    Navigator.popUntil(context, (route) => route.isFirst);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1D6CE0),

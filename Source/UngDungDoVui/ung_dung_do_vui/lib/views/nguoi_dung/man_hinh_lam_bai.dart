@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
 import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_ket_qua.dart';
 
@@ -106,6 +107,10 @@ class ManHinhLamBai extends StatelessWidget {
   void _xuLyNopBai(BuildContext context, LamBaiViewModel vm) {
     final ketQua = vm.nopBai();
     DiemDanhViewModel.instance.congDiemSauKhiThi(ketQua.tongDiem);
+    KhamPhaViewModel.instance.ghiNhanThanhTich(
+      tenChuDe: vm.tenBoDe,
+      diemDatDuoc: ketQua.tongDiem,
+    );
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => ManHinhKetQua(ketQua: ketQua)),
