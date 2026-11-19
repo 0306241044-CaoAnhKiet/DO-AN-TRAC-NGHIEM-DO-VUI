@@ -1,14 +1,572 @@
-
 import 'package:flutter/material.dart';
+import '../../models/chu_de.dart';
+import '../../viewmodels/nguoi_dung/chu_de_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
+import 'man_hinh_diem_danh.dart';
+import 'man_hinh_lam_bai.dart';
 
-class ManHinhTrangChu extends StatelessWidget {
+class ManHinhTrangChu extends StatefulWidget {
   const ManHinhTrangChu({super.key});
 
   @override
+  State<ManHinhTrangChu> createState() => _ManHinhTrangChuState();
+}
+
+class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
+  final DiemDanhViewModel _diemDanhVM = DiemDanhViewModel.instance;
+  final ChuDeViewModel _chuDeVM = ChuDeViewModel.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _diemDanhVM.kiemTraChuoiKhiMoApp();
+  }
+
+  void _moManHinhLamBai({ChuDe? chuDe}) {
+    LamBaiViewModel.instance.batDauBaiThi(
+      chuDeId: chuDe?.id,
+      tenChuDe: chuDe?.tenChuDe ?? 'Đấu Trường Trí Tuệ',
+    );
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text('Xin chào'),
+    return ListenableBuilder(
+      listenable: _diemDanhVM,
+      builder: (context, _) {
+        final user = _diemDanhVM.nguoiDung;
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFF2F4F8),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildTheThongTinUser(user),
+                  const SizedBox(height: 14),
+                  _buildTheDiemDanh(context),
+                  const SizedBox(height: 14),
+                  _buildBannerDauTruong(),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.grid_view_rounded,
+                              color: Color(0xFF1E73E8), size: 22),
+                          SizedBox(width: 8),
+                          Text(
+                            'Chủ đề',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDBEAFE),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${_chuDeVM.danhSachChuDe.length} loại',
+                          style: const TextStyle(
+                            color: Color(0xFF1D4ED8),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _chuDeVM.danhSachChuDe.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 1.25,
+                    ),
+                    itemBuilder: (context, index) {
+                      final chuDe = _chuDeVM.danhSachChuDe[index];
+                      return _buildTheChuDe(chuDe);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTheThongTinUser(dynamic user) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 22,
+                backgroundColor: Color(0xFF0F172A),
+                child: Icon(Icons.person, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user.hoTen,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      user.bacHang,
+                      style: const TextStyle(
+                        color: Color(0xFF2563EB),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildChipChiSo(
+                icon: Icons.favorite,
+                mauIcon: Colors.pinkAccent,
+                tieuDe: 'Chuỗi',
+                giaTri: '${user.chuoiNgay} ngày',
+              ),
+              const SizedBox(width: 8),
+              _buildChipChiSo(
+                icon: Icons.emoji_events,
+                mauIcon: Colors.amber,
+                tieuDe: 'Xếp Hạng',
+                giaTri: '${user.xepHang}',
+              ),
+              const SizedBox(width: 8),
+              _buildChipChiSo(
+                icon: Icons.star_rounded,
+                mauIcon: Colors.orange,
+                tieuDe: 'Tổng Điểm',
+                giaTri: '${user.tongDiem}',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChipChiSo({
+    required IconData icon,
+    required Color mauIcon,
+    required String tieuDe,
+    required String giaTri,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF7DD3FC).withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: mauIcon, size: 18),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tieuDe,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, color: Colors.black87),
+                  ),
+                  Text(
+                    giaTri,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTheDiemDanh(BuildContext context) {
+    final daDiemDanh = _diemDanhVM.daDiemDanhHomNay;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ManHinhDiemDanh()),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.calendar_month_rounded,
+                        color: Color(0xFFD97706), size: 20),
+                    SizedBox(width: 6),
+                    Text(
+                      'Điểm Danh 7 Ngày',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                    SizedBox(width: 4),
+                    Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+                  ],
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD1FAE5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Chuỗi ${_diemDanhVM.nguoiDung.chuoiNgay} ngày',
+                    style: const TextStyle(
+                      color: Color(0xFF047857),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: List.generate(_diemDanhVM.danhSach7Ngay.length, (index) {
+                final item = _diemDanhVM.danhSach7Ngay[index];
+                final laHomNay = index == _diemDanhVM.chiSoHomNay;
+                return Expanded(
+                  child: Container(
+                    margin: EdgeInsets.only(right: index < 6 ? 4 : 0),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: item.daDiemDanh
+                          ? const Color(0xFFD1FAE5)
+                          : (laHomNay
+                              ? const Color(0xFFEDE9FE)
+                              : const Color(0xFFF1F5F9)),
+                      borderRadius: BorderRadius.circular(10),
+                      border: laHomNay
+                          ? Border.all(
+                              color: const Color(0xFF4F46E5), width: 1.5)
+                          : null,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          laHomNay ? 'Hôm\nnay' : 'N.${item.ngayThu}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            height: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Icon(
+                          item.daDiemDanh
+                              ? Icons.check_circle
+                              : (item.ngayThu == 7
+                                  ? Icons.card_giftcard
+                                  : Icons.stars_rounded),
+                          size: 16,
+                          color: item.daDiemDanh
+                              ? const Color(0xFF15803D)
+                              : (laHomNay
+                                  ? const Color(0xFF4F46E5)
+                                  : Colors.grey),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '+${item.diemThucNhan}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: ElevatedButton.icon(
+                onPressed: daDiemDanh
+                    ? null
+                    : () {
+                        final thongBao = _diemDanhVM.diemDanhTrangChu();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(thongBao)),
+                        );
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1D4ED8),
+                  disabledBackgroundColor: Colors.grey.shade400,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                ),
+                icon: Icon(
+                  daDiemDanh ? Icons.lock_clock : Icons.card_giftcard_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    daDiemDanh
+                        ? 'Đã Điểm Danh Hôm Nay (Đợi Ngày Mai)'
+                        : 'Điểm Danh Nhận +1 Điểm',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBannerDauTruong() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2563EB).withValues(alpha: 0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        '• THỬ THÁCH HÔM NAY',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Đấu Trường Trí Tuệ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và giành vị trí xếp hạng cao nhất!',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.psychology_rounded,
+                size: 64,
+                color: Colors.white.withValues(alpha: 0.35),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton.icon(
+              onPressed: () => _moManHinhLamBai(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF59E0B),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                ),
+              ),
+              icon: const Icon(Icons.play_circle_fill, color: Colors.white),
+              label: const Text(
+                'VÀO THI NGAY →',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTheChuDe(ChuDe chuDe) {
+    return InkWell(
+      onTap: () => _moManHinhLamBai(chuDe: chuDe),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              flex: 3,
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1D6CE0),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                ),
+                child: Icon(
+                  chuDe.icon,
+                  size: 42,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    chuDe.tenChuDe,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
