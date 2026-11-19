@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
 
@@ -404,7 +403,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                 ),
               ),
               child: const Text(
-                'LÀM BÀI NGAY!',
+                'LÀM BÀI NGAY !',
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
