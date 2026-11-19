@@ -17,8 +17,19 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
 
   bool anMatKhau = true;
 
-  final Color mauNen = const Color(0xFFCAD3E0);
   final Color mauXanh = const Color(0xFF287BE5);
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get mauNen =>
+      _isDark ? const Color(0xFF181818) : const Color(0xFFCAD3E0);
+
+  Color get mauChu => _isDark ? Colors.white : Colors.black;
+
+  Color get mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF555B66);
+
+  Color get mauONhap =>
+      _isDark ? const Color(0xFF303030) : const Color(0xFFECE8E8);
 
   @override
   void dispose() {
@@ -68,20 +79,20 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                 ),
 
                 // TIÊU ĐỀ
-                const Text(
+                Text(
                   'Đăng ký',
                   style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: mauChu,
                   ),
                 ),
 
                 const SizedBox(height: 2),
 
-                const Text(
+                Text(
                   'Tạo tài khoản Đố vui miễn phí !',
-                  style: TextStyle(fontSize: 20, color: Color(0xFF555B66)),
+                  style: TextStyle(fontSize: 20, color: mauChuPhu),
                 ),
 
                 const SizedBox(height: 30),
@@ -89,16 +100,17 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                 // TÊN TÀI KHOẢN
                 TextField(
                   controller: taiKhoanController,
+                  style: TextStyle(color: mauChu),
                   decoration: InputDecoration(
                     hintText: 'Nhập tên tài khoản hoặc số điện thoại ...',
-                    hintStyle: const TextStyle(fontSize: 14),
+                    hintStyle: TextStyle(fontSize: 14, color: mauChuPhu),
                     prefixIcon: const Icon(
                       Icons.person_outline,
                       color: Color(0xFF6596CE),
                       size: 18,
                     ),
                     filled: true,
-                    fillColor: const Color(0xFFECE8E8),
+                    fillColor: mauONhap,
                     contentPadding: const EdgeInsets.symmetric(vertical: 13),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(11),
@@ -113,16 +125,17 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                 TextField(
                   controller: soDienThoaiController,
                   keyboardType: TextInputType.phone,
+                  style: TextStyle(color: mauChu),
                   decoration: InputDecoration(
                     hintText: 'Nhập số điện thoại ...',
-                    hintStyle: const TextStyle(fontSize: 14),
+                    hintStyle: TextStyle(fontSize: 14, color: mauChuPhu),
                     prefixIcon: const Icon(
                       Icons.phone_outlined,
                       color: Color(0xFF6596CE),
                       size: 18,
                     ),
                     filled: true,
-                    fillColor: const Color(0xFFECE8E8),
+                    fillColor: mauONhap,
                     contentPadding: const EdgeInsets.symmetric(vertical: 13),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(11),
@@ -137,9 +150,10 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                 TextField(
                   controller: matKhauController,
                   obscureText: anMatKhau,
+                  style: TextStyle(color: mauChu),
                   decoration: InputDecoration(
                     hintText: 'Nhập mật khẩu',
-                    hintStyle: const TextStyle(fontSize: 14),
+                    hintStyle: TextStyle(fontSize: 14, color: mauChuPhu),
                     prefixIcon: const Icon(
                       Icons.lock_outline,
                       color: Color(0xFF6596CE),
@@ -153,12 +167,12 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                       },
                       icon: Icon(
                         anMatKhau ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.grey,
+                        color: mauChuPhu,
                         size: 18,
                       ),
                     ),
                     filled: true,
-                    fillColor: const Color(0xFFECE8E8),
+                    fillColor: mauONhap,
                     contentPadding: const EdgeInsets.symmetric(vertical: 13),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(11),
@@ -199,9 +213,9 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Đã có tài khoản? ',
-                      style: TextStyle(fontSize: 11, color: Colors.black),
+                      style: TextStyle(fontSize: 11, color: mauChu),
                     ),
                     GestureDetector(
                       onTap: () {

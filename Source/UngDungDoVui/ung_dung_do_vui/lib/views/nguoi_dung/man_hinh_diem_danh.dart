@@ -12,20 +12,28 @@ class ManHinhDiemDanh extends StatelessWidget {
       listenable: vm,
       builder: (context, _) {
         final daDiemDanh = vm.daDiemDanhHomNay;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+
+        final mauNen = isDark
+            ? const Color(0xFF181818)
+            : const Color(0xFFF2F4F8);
+        final mauThe = isDark ? const Color(0xFF292929) : Colors.white;
+        final mauChu = isDark ? Colors.white : const Color(0xFF1E293B);
+        final mauChuPhu = isDark ? Colors.white70 : Colors.black87;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF2F4F8),
+          backgroundColor: mauNen,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: mauThe,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
+              icon: Icon(Icons.arrow_back_ios_new, color: mauChu),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text(
+            title: Text(
               'Trang chủ',
               style: TextStyle(
-                color: Colors.black87,
+                color: mauChu,
                 fontWeight: FontWeight.bold,
                 fontSize: 17,
               ),
@@ -37,6 +45,7 @@ class ManHinhDiemDanh extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
+                  // THẺ CHUỖI ĐIỂM DANH
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
@@ -110,7 +119,9 @@ class ManHinhDiemDanh extends StatelessWidget {
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(
-                              vertical: 8, horizontal: 12),
+                            vertical: 8,
+                            horizontal: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
@@ -128,15 +139,20 @@ class ManHinhDiemDanh extends StatelessWidget {
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 18),
+
+                  // LỘ TRÌNH ĐIỂM DANH
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: mauThe,
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.18 : 0.05,
+                          ),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -147,31 +163,39 @@ class ManHinhDiemDanh extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Row(
+                            Row(
                               children: [
-                                Icon(Icons.calendar_today_rounded,
-                                    color: Color(0xFF2563EB), size: 18),
-                                SizedBox(width: 8),
+                                const Icon(
+                                  Icons.calendar_today_rounded,
+                                  color: Color(0xFF2563EB),
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Lộ trình tuần này',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
+                                    color: mauChu,
                                   ),
                                 ),
                               ],
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE0E7FF),
+                                color: isDark
+                                    ? const Color(0xFF30365A)
+                                    : const Color(0xFFE0E7FF),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Text(
                                 'Tuần 1',
                                 style: TextStyle(
-                                  color: Color(0xFF4338CA),
+                                  color: Color(0xFF818CF8),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12,
                                 ),
@@ -179,18 +203,20 @@ class ManHinhDiemDanh extends StatelessWidget {
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 16),
+
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: vm.danhSach7Ngay.length,
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 4,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
-                            childAspectRatio: 0.78,
-                          ),
+                                crossAxisCount: 4,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                                childAspectRatio: 0.78,
+                              ),
                           itemBuilder: (context, index) {
                             final item = vm.danhSach7Ngay[index];
                             final laHomNay = index == vm.chiSoHomNay;
@@ -199,13 +225,18 @@ class ManHinhDiemDanh extends StatelessWidget {
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
                                 color: item.laNgayDacBiet
-                                    ? const Color(0xFFFEF3C7)
-                                    : const Color(0xFFEFF6FF),
+                                    ? (isDark
+                                          ? const Color(0xFF493B20)
+                                          : const Color(0xFFFEF3C7))
+                                    : (isDark
+                                          ? const Color(0xFF26364A)
+                                          : const Color(0xFFEFF6FF)),
                                 borderRadius: BorderRadius.circular(14),
                                 border: laHomNay
                                     ? Border.all(
                                         color: const Color(0xFF2563EB),
-                                        width: 2)
+                                        width: 2,
+                                      )
                                     : null,
                               ),
                               child: Column(
@@ -222,21 +253,25 @@ class ManHinhDiemDanh extends StatelessWidget {
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                       color: item.laNgayDacBiet
-                                          ? const Color(0xFFB45309)
-                                          : const Color(0xFF1E293B),
+                                          ? const Color(0xFFFBBF24)
+                                          : mauChu,
                                     ),
                                   ),
+
                                   const SizedBox(height: 6),
+
                                   Icon(
                                     item.daDiemDanh
                                         ? Icons.check_circle
                                         : Icons.radio_button_unchecked,
                                     color: item.daDiemDanh
-                                        ? const Color(0xFF15803D)
-                                        : Colors.grey,
+                                        ? const Color(0xFF22C55E)
+                                        : mauChuPhu,
                                     size: 22,
                                   ),
+
                                   const SizedBox(height: 6),
+
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -246,13 +281,16 @@ class ManHinhDiemDanh extends StatelessWidget {
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12,
                                           color: item.laNgayDacBiet
-                                              ? const Color(0xFFD97706)
-                                              : Colors.black87,
+                                              ? const Color(0xFFFBBF24)
+                                              : mauChu,
                                         ),
                                       ),
                                       const SizedBox(width: 2),
-                                      const Icon(Icons.star_rounded,
-                                          color: Colors.amber, size: 15),
+                                      const Icon(
+                                        Icons.star_rounded,
+                                        color: Colors.amber,
+                                        size: 15,
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -260,7 +298,10 @@ class ManHinhDiemDanh extends StatelessWidget {
                             );
                           },
                         ),
+
                         const SizedBox(height: 20),
+
+                        // NÚT ĐIỂM DANH
                         SizedBox(
                           width: double.infinity,
                           height: 48,
@@ -275,7 +316,7 @@ class ManHinhDiemDanh extends StatelessWidget {
                                   },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1D6CE0),
-                              disabledBackgroundColor: Colors.grey.shade400,
+                              disabledBackgroundColor: Colors.grey.shade600,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(24),
                               ),

@@ -4,6 +4,7 @@ import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_cai_dat.dart';
+import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -24,8 +25,16 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   bool _anXacNhanMatKhau = true;
 
   static const Color xanh = Color(0xFF2879E8);
-  static const Color nen = Color(0xFFF0F0F0);
-  static const Color chu = Color(0xFF10243A);
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get nen => _isDark ? const Color(0xFF242424) : const Color(0xFFF0F0F0);
+
+  Color get chu => _isDark ? Colors.white : const Color(0xFF10243A);
+
+  Color get nenThe => _isDark ? const Color(0xFF303030) : Colors.white;
+
+  Color get mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF454557);
 
   NguoiDungModel get nguoiDung => _viewModel.nguoiDung;
 
@@ -41,15 +50,15 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return Scaffold(
       backgroundColor: nen,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: nenThe,
         elevation: 1,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Thông tin cá nhân',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: chu,
           ),
         ),
         actions: [
@@ -60,7 +69,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                 MaterialPageRoute(builder: (context) => const SettingsScreen()),
               );
             },
-            icon: const Icon(Icons.settings, size: 36, color: Colors.black),
+            icon: Icon(Icons.settings, size: 36, color: chu),
           ),
           const SizedBox(width: 8),
         ],
@@ -109,17 +118,22 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFF0EFF8), Color(0xFFF5E8D9), Color(0xFFECEEF5)],
+          colors: _isDark
+              ? const [Color(0xFF30394A), Color(0xFF3A3540), Color(0xFF303744)]
+              : const [Color(0xFFF0EFF8), Color(0xFFF5E8D9), Color(0xFFECEEF5)],
         ),
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
         ),
-        border: const Border(
-          bottom: BorderSide(color: Color(0xFFCCD8EE), width: 3),
+        border: Border(
+          bottom: BorderSide(
+            color: _isDark ? const Color(0xFF53647D) : const Color(0xFFCCD8EE),
+            width: 3,
+          ),
         ),
         boxShadow: [
           BoxShadow(
@@ -167,7 +181,10 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                   decoration: BoxDecoration(
                     color: xanh,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
+                    border: Border.all(
+                      color: _isDark ? const Color(0xFF303030) : Colors.white,
+                      width: 2,
+                    ),
                   ),
                   child: const Icon(
                     Icons.camera_alt_outlined,
@@ -183,7 +200,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
           Text(
             nguoiDung.hoTen,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: chu,
@@ -194,7 +211,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            color: const Color(0xFFEFF3FF),
+            color: _isDark ? const Color(0xFF3A4558) : const Color(0xFFEFF3FF),
             child: Row(
               children: [
                 Expanded(
@@ -210,17 +227,17 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Chuỗi ngày',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF44445A),
+                                color: mauChuPhu,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
                               '${nguoiDung.soNgayChuoi} ngày',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                                 color: chu,
@@ -245,11 +262,11 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Hạng hiện tại',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF44445A),
+                                color: mauChuPhu,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -299,7 +316,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         const SizedBox(width: 5),
         Text(
           noiDung,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: chu,
@@ -449,8 +466,13 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFCBD7E6), width: 3)),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6),
+            width: 3,
+          ),
+        ),
       ),
       child: Column(
         children: [
@@ -463,10 +485,10 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
           const SizedBox(height: 5),
           Text(
             tieuDe,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF424252),
+              color: mauChuPhu,
             ),
           ),
           const SizedBox(height: 2),
@@ -485,20 +507,25 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
 
   // LỊCH SỬ TRẢ LỜI
   Widget _lichSuTraLoi() {
-     return GestureDetector(
+    return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const ManHinhLichSuTraLoi()),
         );
-      },  
+      },
       child: Container(
         width: double.infinity,
         height: 70,
         decoration: BoxDecoration(
-          color: nen,
-          border: const Border(
-            bottom: BorderSide(color: Color(0xFFCBD7E6), width: 3),
+          color: nenThe,
+          border: Border(
+            bottom: BorderSide(
+              color: _isDark
+                  ? const Color(0xFF555555)
+                  : const Color(0xFFCBD7E6),
+              width: 3,
+            ),
           ),
           boxShadow: [
             BoxShadow(
@@ -508,17 +535,17 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.history, size: 23, color: Colors.black),
-            SizedBox(width: 9),
+            Icon(Icons.history, size: 23, color: chu),
+            const SizedBox(width: 9),
             Text(
               'Lịch sử trả lời',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: chu,
               ),
             ),
           ],
@@ -535,17 +562,22 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        decoration: const BoxDecoration(
-          color: nen,
+        decoration: BoxDecoration(
+          color: nenThe,
           border: Border(
-            bottom: BorderSide(color: Color(0xFFCBD7E6), width: 3),
+            bottom: BorderSide(
+              color: _isDark
+                  ? const Color(0xFF555555)
+                  : const Color(0xFFCBD7E6),
+              width: 3,
+            ),
           ),
         ),
         child: Row(
           children: [
             _iconTaiKhoan(Icons.badge_outlined, const Color(0xFFDCE9FF), xanh),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -557,15 +589,15 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                       color: chu,
                     ),
                   ),
-                  SizedBox(height: 3),
+                  const SizedBox(height: 3),
                   Text(
                     'Tên, ngày sinh, email liên hệ',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF454557)),
+                    style: TextStyle(fontSize: 14, color: mauChuPhu),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 25, color: Color(0xFF454557)),
+            Icon(Icons.chevron_right, size: 25, color: mauChuPhu),
           ],
         ),
       ),
@@ -577,9 +609,14 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
-      decoration: const BoxDecoration(
-        color: nen,
-        border: Border(bottom: BorderSide(color: Color(0xFFCBD7E6), width: 3)),
+      decoration: BoxDecoration(
+        color: nenThe,
+        border: Border(
+          bottom: BorderSide(
+            color: _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6),
+            width: 3,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,7 +625,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             children: [
               _iconTaiKhoan(Icons.lock_reset, const Color(0xFFDCE9FF), xanh),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -600,10 +637,10 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                         color: chu,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 3),
                     Text(
                       'Nên sử dụng tối thiểu 8 ký tự an toàn',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF454557)),
+                      style: TextStyle(fontSize: 14, color: mauChuPhu),
                     ),
                   ],
                 ),
@@ -677,11 +714,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   Widget _nhanMatKhau(String noiDung) {
     return Text(
       noiDung,
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: Colors.black,
-      ),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: chu),
     );
   }
 
@@ -694,12 +727,15 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return TextField(
       controller: controller,
       obscureText: anMatKhau,
-      style: const TextStyle(fontSize: 15, color: chu),
+      style: TextStyle(fontSize: 15, color: chu),
       decoration: InputDecoration(
         hintText: goiY,
-        hintStyle: const TextStyle(color: Color(0xFF858397), fontSize: 15),
+        hintStyle: TextStyle(
+          color: _isDark ? Colors.white54 : const Color(0xFF858397),
+          fontSize: 15,
+        ),
         filled: true,
-        fillColor: const Color(0xFFEFF1FF),
+        fillColor: _isDark ? const Color(0xFF424242) : const Color(0xFFEFF1FF),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 15,
@@ -711,7 +747,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             anMatKhau
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
-            color: const Color(0xFF4D5060),
+            color: _isDark ? Colors.white70 : const Color(0xFF4D5060),
             size: 20,
           ),
         ),
@@ -787,8 +823,13 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             ),
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
-                _thongBao('Chức năng đăng xuất đang chờ kết nối API');
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ManHinhDangNhap(),
+                  ),
+                  (route) => false,
+                );
               },
               child: const Text(
                 'Đăng xuất',

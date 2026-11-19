@@ -17,6 +17,29 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   final DiemDanhViewModel _diemDanhVM = DiemDanhViewModel.instance;
   final ChuDeViewModel _chuDeVM = ChuDeViewModel.instance;
 
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get _nen => _isDark ? const Color(0xFF181818) : const Color(0xFFF2F4F8);
+
+  Color get _nenThe => _isDark ? const Color(0xFF292929) : Colors.white;
+
+  Color get _chu => _isDark ? Colors.white : const Color(0xFF1E293B);
+
+  Color get _chuPhu => _isDark ? Colors.white70 : const Color(0xFF64748B);
+
+  Color get _nenChip => _isDark
+      ? const Color(0xFF35465A)
+      : const Color(0xFF7DD3FC).withValues(alpha: 0.55);
+
+  Color get _nenNgayChuaDiemDanh =>
+      _isDark ? const Color(0xFF383838) : const Color(0xFFF1F5F9);
+
+  Color get _nenNgayHomNay =>
+      _isDark ? const Color(0xFF39305A) : const Color(0xFFEDE9FE);
+
+  Color get _nenNgayDaDiemDanh =>
+      _isDark ? const Color(0xFF254B3B) : const Color(0xFFD1FAE5);
+
   @override
   void initState() {
     super.initState();
@@ -42,7 +65,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
         final user = _diemDanhVM.nguoiDung;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF2F4F8),
+          backgroundColor: _nen,
           body: SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -59,32 +82,39 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(Icons.grid_view_rounded,
-                              color: Color(0xFF1E73E8), size: 22),
-                          SizedBox(width: 8),
+                          const Icon(
+                            Icons.grid_view_rounded,
+                            color: Color(0xFF1E73E8),
+                            size: 22,
+                          ),
+                          const SizedBox(width: 8),
                           Text(
                             'Chủ đề',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
+                              color: _chu,
                             ),
                           ),
                         ],
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDBEAFE),
+                          color: _isDark
+                              ? const Color(0xFF263B5A)
+                              : const Color(0xFFDBEAFE),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           '${_chuDeVM.danhSachChuDe.length} loại',
                           style: const TextStyle(
-                            color: Color(0xFF1D4ED8),
+                            color: Color(0xFF60A5FA),
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -99,11 +129,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     itemCount: _chuDeVM.danhSachChuDe.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.25,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1.25,
+                        ),
                     itemBuilder: (context, index) {
                       final chuDe = _chuDeVM.danhSachChuDe[index];
                       return _buildTheChuDe(chuDe);
@@ -122,11 +152,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _nenThe,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: _isDark ? 0.15 : 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -150,9 +180,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       user.hoTen,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
+                        color: _chu,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -209,7 +240,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF7DD3FC).withValues(alpha: 0.55),
+          color: _nenChip,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
@@ -225,16 +256,16 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     tieuDe,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10, color: Colors.black87),
+                    style: TextStyle(fontSize: 10, color: _chuPhu),
                   ),
                   Text(
                     giaTri,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: _chu,
                     ),
                   ),
                 ],
@@ -259,11 +290,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: _nenThe,
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withValues(alpha: _isDark ? 0.15 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -274,33 +305,41 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.calendar_month_rounded,
-                        color: Color(0xFFD97706), size: 20),
-                    SizedBox(width: 6),
+                    const Icon(
+                      Icons.calendar_month_rounded,
+                      color: Color(0xFFD97706),
+                      size: 20,
+                    ),
+                    const SizedBox(width: 6),
                     Text(
                       'Điểm Danh 7 Ngày',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
+                        color: _chu,
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+                    const SizedBox(width: 4),
+                    Icon(Icons.chevron_right, size: 18, color: _chuPhu),
                   ],
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD1FAE5),
+                    color: _isDark
+                        ? const Color(0xFF254B3B)
+                        : const Color(0xFFD1FAE5),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     'Chuỗi ${_diemDanhVM.nguoiDung.chuoiNgay} ngày',
                     style: const TextStyle(
-                      color: Color(0xFF047857),
+                      color: Color(0xFF34D399),
                       fontWeight: FontWeight.bold,
                       fontSize: 11,
                     ),
@@ -310,23 +349,26 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
             ),
             const SizedBox(height: 12),
             Row(
-              children: List.generate(_diemDanhVM.danhSach7Ngay.length, (index) {
+              children: List.generate(_diemDanhVM.danhSach7Ngay.length, (
+                index,
+              ) {
                 final item = _diemDanhVM.danhSach7Ngay[index];
                 final laHomNay = index == _diemDanhVM.chiSoHomNay;
+
                 return Expanded(
                   child: Container(
                     margin: EdgeInsets.only(right: index < 6 ? 4 : 0),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: item.daDiemDanh
-                          ? const Color(0xFFD1FAE5)
-                          : (laHomNay
-                              ? const Color(0xFFEDE9FE)
-                              : const Color(0xFFF1F5F9)),
+                          ? _nenNgayDaDiemDanh
+                          : (laHomNay ? _nenNgayHomNay : _nenNgayChuaDiemDanh),
                       borderRadius: BorderRadius.circular(10),
                       border: laHomNay
                           ? Border.all(
-                              color: const Color(0xFF4F46E5), width: 1.5)
+                              color: const Color(0xFF4F46E5),
+                              width: 1.5,
+                            )
                           : null,
                     ),
                     child: Column(
@@ -334,10 +376,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                         Text(
                           laHomNay ? 'Hôm\nnay' : 'N.${item.ngayThu}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             height: 1.1,
+                            color: _chu,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -345,21 +388,20 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                           item.daDiemDanh
                               ? Icons.check_circle
                               : (item.ngayThu == 7
-                                  ? Icons.card_giftcard
-                                  : Icons.stars_rounded),
+                                    ? Icons.card_giftcard
+                                    : Icons.stars_rounded),
                           size: 16,
                           color: item.daDiemDanh
-                              ? const Color(0xFF15803D)
-                              : (laHomNay
-                                  ? const Color(0xFF4F46E5)
-                                  : Colors.grey),
+                              ? const Color(0xFF22C55E)
+                              : (laHomNay ? const Color(0xFF818CF8) : _chuPhu),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '+${item.diemThucNhan}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
+                            color: _chu,
                           ),
                         ),
                       ],
@@ -377,13 +419,13 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     ? null
                     : () {
                         final thongBao = _diemDanhVM.diemDanhTrangChu();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(thongBao)),
-                        );
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(thongBao)));
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1D4ED8),
-                  disabledBackgroundColor: Colors.grey.shade400,
+                  disabledBackgroundColor: Colors.grey.shade600,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                   ),
@@ -444,7 +486,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 3),
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
@@ -470,10 +514,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     const SizedBox(height: 4),
                     const Text(
                       'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và giành vị trí xếp hạng cao nhất!',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ),
@@ -520,11 +561,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: _nenThe,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withValues(alpha: _isDark ? 0.15 : 0.05),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -540,11 +581,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   color: Color(0xFF1D6CE0),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
-                child: Icon(
-                  chuDe.icon,
-                  size: 42,
-                  color: Colors.white,
-                ),
+                child: Icon(chuDe.icon, size: 42, color: Colors.white),
               ),
             ),
             Expanded(
@@ -556,10 +593,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     chuDe.tenChuDe,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Color(0xFF1E293B),
+                      color: _chu,
                     ),
                   ),
                 ),

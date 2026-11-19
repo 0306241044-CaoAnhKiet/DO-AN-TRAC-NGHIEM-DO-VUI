@@ -14,21 +14,32 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   final LichSuTraLoiViewModel _viewModel = LichSuTraLoiViewModel();
 
   static const Color xanh = Color(0xFF2879E8);
-  static const Color nen = Color(0xFFF0F0F0);
-  static const Color chu = Color(0xFF10243A);
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get nen => _isDark ? const Color(0xFF242424) : const Color(0xFFF0F0F0);
+
+  Color get chu => _isDark ? Colors.white : const Color(0xFF10243A);
+
+  Color get nenThe => _isDark ? const Color(0xFF303030) : Colors.white;
+
+  Color get nenPhu =>
+      _isDark ? const Color(0xFF3A4558) : const Color(0xFFEEF2FF);
+
+  Color get chuPhu => _isDark ? Colors.white70 : const Color(0xFF454557);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: nen,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: nenThe,
         elevation: 1,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, color: chu, size: 22),
+          icon: Icon(Icons.arrow_back_ios_new, color: chu, size: 22),
         ),
-        title: const Text(
+        title: Text(
           'Lịch sử trả lời',
           style: TextStyle(
             fontSize: 20,
@@ -80,7 +91,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: nenThe,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
@@ -109,7 +120,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
               ),
               const SizedBox(width: 9),
 
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -123,7 +134,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                     ),
                     Text(
                       'Cập nhật lúc 10:45 hôm nay',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF555568)),
+                      style: TextStyle(fontSize: 14, color: chuPhu),
                     ),
                   ],
                 ),
@@ -132,17 +143,17 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5EEFF),
+                  color: nenPhu,
                   borderRadius: BorderRadius.circular(25),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.local_fire_department,
                       color: Colors.orange,
                       size: 17,
                     ),
-                    SizedBox(width: 3),
+                    const SizedBox(width: 3),
                     Text(
                       'Streak 7\nngày',
                       style: TextStyle(fontSize: 11, color: chu),
@@ -191,7 +202,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFEEF2FF),
+              color: nenPhu,
               borderRadius: BorderRadius.circular(25),
             ),
             child: Row(
@@ -211,7 +222,9 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                     child: LinearProgressIndicator(
                       value: phongDo.diemHang / 100,
                       minHeight: 9,
-                      backgroundColor: const Color(0xFFD9E5FF),
+                      backgroundColor: _isDark
+                          ? const Color(0xFF596780)
+                          : const Color(0xFFD9E5FF),
                       valueColor: const AlwaysStoppedAnimation<Color>(xanh),
                     ),
                   ),
@@ -219,10 +232,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 const SizedBox(width: 8),
                 Text(
                   '${phongDo.diemHang}/100',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF44445A),
+                    color: chuPhu,
                   ),
                 ),
               ],
@@ -236,7 +249,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   Widget _oPhongDo(IconData icon, Color mau, String giaTri, String tieuDe) {
     return Container(
       height: 82,
-      color: const Color(0xFFEEF2FF),
+      color: nenPhu,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -250,10 +263,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
               color: mau,
             ),
           ),
-          Text(
-            tieuDe,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF454557)),
-          ),
+          Text(tieuDe, style: TextStyle(fontSize: 12, color: chuPhu)),
         ],
       ),
     );
@@ -282,7 +292,9 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: dangChon ? xanh : const Color(0xFFD0D6E0),
+          color: dangChon
+              ? xanh
+              : (_isDark ? const Color(0xFF424242) : const Color(0xFFD0D6E0)),
           borderRadius: BorderRadius.circular(25),
         ),
         child: Row(
@@ -315,7 +327,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         const SizedBox(width: 6),
         Text(
           ngay,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
             color: chu,
@@ -324,10 +336,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         const Spacer(),
         Text(
           '$soTran trận đấu',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF454557),
+            color: chuPhu,
           ),
         ),
       ],
@@ -341,10 +353,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: nenThe,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withOpacity(0.15),
             blurRadius: 5,
             offset: const Offset(0, 3),
           ),
@@ -363,7 +375,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                   children: [
                     Text(
                       tran.tenChuDe,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: chu,
@@ -372,20 +384,13 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.access_time,
-                          size: 14,
-                          color: Color(0xFF454557),
-                        ),
+                        Icon(Icons.access_time, size: 14, color: chuPhu),
                         const SizedBox(width: 3),
                         Text(
                           tran.thoiGian,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF454557),
-                          ),
+                          style: TextStyle(fontSize: 13, color: chuPhu),
                         ),
-                        const Text(' ·', style: TextStyle(color: chu)),
+                        Text(' ·', style: TextStyle(color: chu)),
                       ],
                     ),
                   ],
@@ -401,7 +406,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            color: const Color(0xFFEEF2FF),
+            color: nenPhu,
             child: Row(
               children: [
                 Icon(
@@ -415,7 +420,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 Expanded(
                   child: RichText(
                     text: TextSpan(
-                      style: const TextStyle(fontSize: 14, color: chu),
+                      style: TextStyle(fontSize: 14, color: chu),
                       children: [
                         TextSpan(
                           text: '${tran.soCauDung}/${tran.tongSoCau}',
@@ -428,12 +433,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 ),
                 Text(
                   '${tran.diemElo > 0 ? '-' : '+'}${tran.diem} ',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: tran.chienThang
-                        ? const Color(0xFF9A6200)
-                        : const Color(0xFF9A6200),
+                    color: Color(0xFF9A6200),
                   ),
                 ),
                 const Icon(Icons.star, size: 17, color: Colors.orange),
@@ -467,7 +470,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5EEFF),
+                    color: nenPhu,
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: const Row(
@@ -533,10 +536,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (chienThang) const Icon(Icons.emoji_events, size: 13, color: chu),
+          if (chienThang)  Icon(Icons.emoji_events, size: 13, color: chu),
           Text(
             chienThang ? 'Thắng đậm' : 'Thua',
-            style: const TextStyle(
+            style:  TextStyle(
               fontSize: 12,
               color: chu,
               fontWeight: FontWeight.w600,
@@ -552,12 +555,14 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Chi tiết trận đấu'),
+          backgroundColor: nenThe,
+          title: Text('Chi tiết trận đấu', style: TextStyle(color: chu)),
           content: Text(
             'Chủ đề: ${tran.tenChuDe}\n'
             'Thời gian: ${tran.thoiGian}\n'
             'Số câu đúng: ${tran.soCauDung}/${tran.tongSoCau}\n'
             'Điểm Elo: ${tran.diemElo > 0 ? '+' : ''}${tran.diemElo}',
+            style: TextStyle(color: chu),
           ),
           actions: [
             TextButton(
