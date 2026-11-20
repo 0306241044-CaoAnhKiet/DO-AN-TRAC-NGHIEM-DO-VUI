@@ -1,7 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/viewmodels/quan_tri/chu_de_viewmodel.dart';
 import 'dieu_huong_quan_tri.dart';
 import 'man_hinh_quan_ly_cau_hoi_dap_an.dart';
+import 'package:ung_dung_do_vui/models/chu_de.dart';
+
 
 class ManHinhQuanLyChuDe extends StatefulWidget {
   const ManHinhQuanLyChuDe({super.key});
@@ -11,77 +14,145 @@ class ManHinhQuanLyChuDe extends StatefulWidget {
       _ManHinhQuanLyChuDeState();
 }
 
-class _ManHinhQuanLyChuDeState
-    extends State<ManHinhQuanLyChuDe> {
+class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
+
+  // =========================
+  // KHAI BÁO BIẾN
+  // =========================
+
   bool _isTopicTab = true;
 
   final Color xanh = const Color(0xFF0A49B5);
   final Color xanhDam = const Color(0xFF065F46);
 
-  final List<Map<String, dynamic>> iconsList = [
-    {'icon': Icons.park_outlined, 'label': 'Cây cối'},
-    {'icon': Icons.pets, 'label': 'Động vật'},
-    {'icon': Icons.restaurant, 'label': 'Ẩm thực'},
-    {'icon': Icons.music_note, 'label': 'Âm nhạc'},
-    {'icon': Icons.sports_soccer, 'label': 'Thể thao'},
-    {'icon': Icons.science_outlined, 'label': 'Khoa học'},
-    {'icon': Icons.public, 'label': 'Địa lý'},
-  ];
+  final ChuDeViewModel chuDeVM = ChuDeViewModel();
 
-  final List<Map<String, dynamic>> danhSachChuDe = [
-    {
-      'code': '#CD01',
-      'title': 'Thiên nhiên',
-      'subtitle': 'Sinh thái, thời tiết, môi trường rừng & núi',
-      'count': '320 câu hỏi',
-      'icon': Icons.park_outlined,
-      'iconColor': const Color(0xFF15803D),
-      'iconBg': const Color(0xFFD1FAE5),
-    },
-    {
-      'code': '#CD02',
-      'title': 'Động vật',
-      'subtitle': 'Sinh vật bay, động vật mặt đất, đại dương',
-      'count': '360 câu hỏi',
-      'icon': Icons.pets,
-      'iconColor': const Color(0xFF0A49B5),
-      'iconBg': const Color(0xFFD6E4FF),
-    },
-    {
-      'code': '#CD03',
-      'title': 'Ẩm thực',
-      'subtitle': 'Món ăn truyền thống, văn hóa ẩm thực thế giới',
-      'count': '450 câu hỏi',
-      'icon': Icons.restaurant,
-      'iconColor': const Color(0xFFB91C1C),
-      'iconBg': const Color(0xFFFEE2E2),
-    },
-    {
-      'code': '#CD04',
-      'title': 'Âm nhạc',
-      'subtitle': 'Nhạc lý, nghệ sĩ, nhạc cụ & lịch sử âm nhạc',
-      'count': '200 câu hỏi',
-      'icon': Icons.music_note,
-      'iconColor': const Color(0xFF0A49B5),
-      'iconBg': const Color(0xFFD6E4FF),
-    },
-  ];
+  List<Map<String, dynamic>> danhSachChuDe = [];
 
-  // Tạo mã chủ đề tự động
-  String taoMaChuDe() {
-    int maxId = 0;
+  bool dangTaiDuLieu = false;
+  bool dangXuLy = false;
+  String? loiTaiDuLieu;
+final List<Map<String, dynamic>> iconsList = [
+  {
+    'icon': Icons.park_outlined,
+    'label': 'Cây cối',
+    'key': 'park_outlined',
+  },
+  {
+    'icon': Icons.pets,
+    'label': 'Động vật',
+    'key': 'pets',
+  },
+  {
+    'icon': Icons.restaurant,
+    'label': 'Ẩm thực',
+    'key': 'restaurant',
+  },
+  {
+    'icon': Icons.music_note,
+    'label': 'Âm nhạc',
+    'key': 'music_note',
+  },
+  {
+    'icon': Icons.sports_soccer,
+    'label': 'Thể thao',
+    'key': 'sports_soccer',
+  },
+  {
+    'icon': Icons.science_outlined,
+    'label': 'Khoa học',
+    'key': 'science_outlined',
+  },
+  {
+    'icon': Icons.public,
+    'label': 'Địa lý',
+    'key': 'public',
+  },
+];
+  // =========================
+  // TẢI CHỦ ĐỀ TỪ SQL SERVER
+  // =========================
 
-    for (var item in danhSachChuDe) {
-      String code = item['code'].toString();
-      int? id = int.tryParse(code.replaceAll('#CD', ''));
+  @override
+  void initState() {
+    super.initState();
+    _taiDanhSachChuDe();
+  }
 
-      if (id != null && id > maxId) {
-        maxId = id;
+  Future<void> _taiDanhSachChuDe() async {
+    if (!mounted) return;
+
+    setState(() {
+      dangTaiDuLieu = true;
+      loiTaiDuLieu = null;
+    });
+
+    try {
+      final List<ChuDe> ketQua =
+          await chuDeVM.layDanhSachChuDe();
+
+      final List<Map<String, dynamic>> danhSachMoi = [];
+
+      final List<Color> mauIcon = [
+        const Color(0xFF15803D),
+        const Color(0xFF0A49B5),
+        const Color(0xFFB91C1C),
+        const Color(0xFF7C3AED),
+        const Color(0xFFEA580C),
+      ];
+
+      final List<Color> mauNen = [
+        const Color(0xFFD1FAE5),
+        const Color(0xFFD6E4FF),
+        const Color(0xFFFEE2E2),
+        const Color(0xFFEDE9FE),
+        const Color(0xFFFFEDD5),
+      ];
+
+      for (int i = 0; i < ketQua.length; i++) {
+        final chuDe = ketQua[i];
+        final iconIndex = iconsList.indexWhere(
+  (item) => item['key'] == chuDe.iconKey,
+);
+
+final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
+
+       danhSachMoi.add({
+  'id': chuDe.maChuDe,
+  'code': '#CD${chuDe.maChuDe.toString().padLeft(2, '0')}',
+  'title': chuDe.tenChuDe,
+  'subtitle': chuDe.moTa.isEmpty
+      ? 'Chưa có mô tả'
+      : chuDe.moTa,
+  'count': '${chuDe.soLuongCauHoi} câu hỏi',
+  'icon': iconsList[viTriIcon]['icon'],
+  'iconKey': chuDe.iconKey,
+  'iconColor': mauIcon[i % mauIcon.length],
+  'iconBg': mauNen[i % mauNen.length],
+});
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        danhSachChuDe = danhSachMoi;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        loiTaiDuLieu = e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          dangTaiDuLieu = false;
+        });
       }
     }
-
-    return '#CD${(maxId + 1).toString().padLeft(2, '0')}';
   }
+
+
 
 
   Future<void> _hienThiPopupThemChuDe() async {
@@ -255,14 +326,13 @@ class _ManHinhQuanLyChuDeState
                           );
                           return;
                         }
-
-                        Navigator.pop(dialogContext, {
-                          'title': ten,
-                          'subtitle': moTaCtrl.text.trim(),
-                          'icon': iconsList[selectedIconIdx]['icon'],
-                          'iconLabel':
-                              iconsList[selectedIconIdx]['label'],
-                        });
+                    Navigator.pop(dialogContext, {
+                      'title': ten,
+                      'subtitle': moTaCtrl.text.trim(),
+                      'icon': iconsList[selectedIconIdx]['icon'],
+                      'iconLabel': iconsList[selectedIconIdx]['label'],
+                      'iconKey': iconsList[selectedIconIdx]['key'],
+                    });
                       },
                     ),
                   ],
@@ -277,23 +347,38 @@ class _ManHinhQuanLyChuDeState
     tenCtrl.dispose();
     moTaCtrl.dispose();
 
-    if (result == null || !mounted) return;
 
+if (result == null || !mounted) return;
+
+setState(() {
+  dangXuLy = true;
+});
+
+try {
+  await chuDeVM.themChuDe(
+    result['title'].toString(),
+    result['subtitle'].toString(),
+    result['iconKey'].toString(),
+  );
+
+  if (!mounted) return;
+
+  await _taiDanhSachChuDe();
+
+  if (!mounted) return;
+
+  hienThongBao('Thêm chủ đề thành công!');
+} catch (e) {
+  if (!mounted) return;
+  hienThongBao('Lỗi thêm chủ đề: $e');
+} finally {
+  if (mounted) {
     setState(() {
-      danhSachChuDe.add({
-        'code': taoMaChuDe(),
-        'title': result['title'],
-        'subtitle': result['subtitle'].isEmpty
-            ? 'Chưa có mô tả'
-            : result['subtitle'],
-        'count': '0 câu hỏi',
-        'icon': result['icon'],
-        'iconColor': const Color(0xFF15803D),
-        'iconBg': const Color(0xFFD1FAE5),
-      });
+      dangXuLy = false;
     });
+  }
+}
 
-    hienThongBao('Thêm chủ đề thành công!');
   }
 
 
@@ -478,11 +563,14 @@ class _ManHinhQuanLyChuDeState
                           return;
                         }
 
+                       
                         Navigator.pop(dialogContext, {
                           'title': ten,
                           'subtitle': moTaCtrl.text.trim(),
                           'icon': iconsList[selectedIconIdx]['icon'],
+                          'iconKey': iconsList[selectedIconIdx]['key'],
                         });
+
                       },
                     ),
                   ],
@@ -497,18 +585,39 @@ class _ManHinhQuanLyChuDeState
     tenCtrl.dispose();
     moTaCtrl.dispose();
 
-    if (result == null || !mounted) return;
+if (result == null || !mounted) return;
+final int maChuDe = danhSachChuDe[index]['id'] as int;
 
+setState(() {
+  dangXuLy = true;
+});
+
+try {
+  await chuDeVM.suaChuDe(
+    maChuDe,
+    result['title'].toString(),
+    result['subtitle'].toString(),
+    result['iconKey'].toString(),
+  );
+
+  if (!mounted) return;
+
+  await _taiDanhSachChuDe();
+
+  if (!mounted) return;
+
+  hienThongBao('Cập nhật chủ đề thành công!');
+} catch (e) {
+  if (!mounted) return;
+  hienThongBao('Lỗi cập nhật chủ đề: $e');
+} finally {
+  if (mounted) {
     setState(() {
-      danhSachChuDe[index]['title'] = result['title'];
-      danhSachChuDe[index]['subtitle'] =
-          result['subtitle'].isEmpty
-              ? 'Chưa có mô tả'
-              : result['subtitle'];
-      danhSachChuDe[index]['icon'] = result['icon'];
+      dangXuLy = false;
     });
+  }
+}
 
-    hienThongBao('Cập nhật chủ đề thành công!');
   }
 
 
@@ -593,13 +702,39 @@ class _ManHinhQuanLyChuDeState
       },
     );
 
-    if (confirm != true || !mounted) return;
+    
+   if (confirm != true || !mounted) return;
 
+try {
+  setState(() {
+    dangXuLy = true;
+  });
+
+  // Lấy mã chủ đề từ dữ liệu SQL
+  final int maChuDe = danhSachChuDe[index]['id'];
+
+  // Gọi API xóa trong SQL Server
+  await chuDeVM.xoaChuDe(maChuDe);
+
+  if (!mounted) return;
+
+  // Chỉ tải lại danh sách khi API xóa thành công
+  await _taiDanhSachChuDe();
+
+  if (!mounted) return;
+
+  hienThongBao('Đã xóa chủ đề thành công!');
+} catch (e) {
+  if (!mounted) return;
+
+  hienThongBao('Không thể xóa chủ đề: $e');
+} finally {
+  if (mounted) {
     setState(() {
-      danhSachChuDe.removeAt(index);
+      dangXuLy = false;
     });
-
-    hienThongBao('Đã xóa chủ đề!');
+  }
+}
   }
 
 
@@ -794,6 +929,7 @@ class _ManHinhQuanLyChuDeState
                       setState(() {
                         _isTopicTab = true;
                       });
+                      _taiDanhSachChuDe();
                     },
                   ),
 
@@ -815,7 +951,9 @@ class _ManHinhQuanLyChuDeState
           Expanded(
             child: _isTopicTab
                 ? _buildTopicList()
-                : const ManHinhQuanLyCauHoiDapAn(),
+                : ManHinhQuanLyCauHoiDapAn(
+    onDuLieuThayDoi: _taiDanhSachChuDe,
+  ),
           ),
         ],
       ),
@@ -916,7 +1054,7 @@ class _ManHinhQuanLyChuDeState
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _hienThiPopupThemChuDe,
+              onPressed: dangXuLy ? null : _hienThiPopupThemChuDe,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1D6CE0),
                 foregroundColor: Colors.white,
@@ -938,7 +1076,39 @@ class _ManHinhQuanLyChuDeState
 
           const SizedBox(height: 14),
 
-          if (danhSachChuDe.isEmpty)
+          
+          if (dangTaiDuLieu)
+            const Padding(
+              padding: EdgeInsets.all(30),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (loiTaiDuLieu != null)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 45,
+                    color: Colors.red,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Không tải được chủ đề:\n$loiTaiDuLieu',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    onPressed: _taiDanhSachChuDe,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Thử lại'),
+                  ),
+                ],
+              ),
+            )
+          else if (danhSachChuDe.isEmpty)
             const Padding(
               padding: EdgeInsets.all(30),
               child: Column(
@@ -957,17 +1127,17 @@ class _ManHinhQuanLyChuDeState
                   ),
                 ],
               ),
+            )
+          else
+            ...List.generate(
+              danhSachChuDe.length,
+              (index) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildTopicCard(index),
+                );
+              },
             ),
-
-          ...List.generate(
-            danhSachChuDe.length,
-            (index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildTopicCard(index),
-              );
-            },
-          ),
         ],
       ),
     );
