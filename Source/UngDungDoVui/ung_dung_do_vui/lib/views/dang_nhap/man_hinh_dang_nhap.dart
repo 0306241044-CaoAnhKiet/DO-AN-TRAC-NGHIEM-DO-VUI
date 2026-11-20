@@ -6,6 +6,9 @@ import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 
+// import 'package:ung_dung_do_vui/views/quan_tri/dieu_huong_quan_tri.dart';
+
+
 class ManHinhDangNhap extends StatefulWidget {
   const ManHinhDangNhap({super.key});
 
@@ -16,9 +19,9 @@ class ManHinhDangNhap extends StatefulWidget {
 class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
   final TextEditingController taiKhoanController = TextEditingController();
   final TextEditingController matKhauController = TextEditingController();
-  bool dangXuLy = false;
   final DangNhapViewModel viewModel = DangNhapViewModel();
 
+  bool dangXuLy = false;
   bool anMatKhau = true;
 
   final Color mauNen = const Color(0xFFCAD3E0);
@@ -36,55 +39,60 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
   Future<void> dangNhap() async {
     if (dangXuLy) return;
 
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
     setState(() {
       dangXuLy = true;
     });
 
-    try {
-      final thanhCong = await viewModel.dangNhap(
-        taiKhoanController.text,
-        matKhauController.text,
-      );
 
-      if (!mounted) return;
+    final thanhCong = await viewModel.dangNhap(
+      taiKhoanController.text,
+      matKhauController.text,
+    );
 
-      if (!thanhCong) {
+    if (!mounted) return;
+
+    setState(() {
+      dangXuLy = false;
+    });
+
+    if (!thanhCong) {
+      // Nếu lỗi thuộc về từng trường nhập (Ngoại lệ 4a) thì UI đã tự hiển thị dưới ô nhập
+      if (viewModel.loiChung != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(viewModel.loi ?? 'Đăng nhập thất bại!')),
+          SnackBar(
+            content: Text(viewModel.loiChung!),
+            behavior: SnackBarBehavior.floating,
+            // Ngoại lệ 4d: Cho phép thử lại khi mất kết nối / lỗi hệ thống
+            action: viewModel.laLoiKetNoi
+                ? SnackBarAction(
+                    label: 'Thử lại',
+                    textColor: Colors.amberAccent,
+                    onPressed: dangNhap,
+                  )
+                : null,
+          ),
         );
-        return;
       }
+      return;
+    }
 
-      // Lấy thông tin người dùng từ API đăng nhập
-      final thongTin = NguoiDung.fromJson(viewModel.nguoiDung!);
-
-      // Lưu người dùng và token
-      final diemDanhVM = DiemDanhViewModel.instance;
-
-      diemDanhVM.capNhatNguoiDung(thongTin, viewModel.token!);
-
-      // Tải hồ sơ đầy đủ từ SQL Server
-      await diemDanhVM.taiThongTinNguoiDung();
-
-      if (!mounted) return;
-
-      // Chuyển sang trang chủ
+    // Bước 5: Chuyển hướng theo quyền (Quản trị viên hoặc Người dùng)
+    if (viewModel.laQuanTriVien) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          // TODO: Thay bằng màn hình quản trị viên của bạn, ví dụ: const DieuHuongQuanTri()
+          builder: (context) => const DieuHuongNguoiDung(),
+        ),
+      );
+    } else {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const DieuHuongNguoiDung()),
       );
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Không thể tải thông tin người dùng: $e')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          dangXuLy = false;
-        });
-      }
     }
   }
 
@@ -128,12 +136,22 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
 
                 const SizedBox(height: 30),
 
-                // Ô TÊN TÀI KHOẢN
+                // Ô TÊN TÀI KHOẢN HOẶC SỐ ĐIỆN THOẠI
                 TextField(
                   controller: taiKhoanController,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) {
+                    if (viewModel.loiTaiKhoan != null) {
+                      setState(() {
+                        viewModel.xoaLoiTaiKhoan();
+                      });
+                    }
+                  },
                   decoration: InputDecoration(
                     hintText: 'Nhập tên tài khoản hoặc số điện thoại ...',
                     hintStyle: const TextStyle(fontSize: 14),
+                    errorText: viewModel.loiTaiKhoan,
+                    errorMaxLines: 2,
                     prefixIcon: const Icon(
                       Icons.person_outline,
                       color: Color(0xFF6596CE),
@@ -146,6 +164,14 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
                       borderRadius: BorderRadius.circular(11),
                       borderSide: BorderSide.none,
                     ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(11),
+                      borderSide: const BorderSide(color: Colors.red, width: 1),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(11),
+                      borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                    ),
                   ),
                 ),
 
@@ -155,9 +181,20 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
                 TextField(
                   controller: matKhauController,
                   obscureText: anMatKhau,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => dangNhap(),
+                  onChanged: (_) {
+                    if (viewModel.loiMatKhau != null) {
+                      setState(() {
+                        viewModel.xoaLoiMatKhau();
+                      });
+                    }
+                  },
                   decoration: InputDecoration(
                     hintText: 'Nhập mật khẩu',
                     hintStyle: const TextStyle(fontSize: 14),
+                    errorText: viewModel.loiMatKhau,
+                    errorMaxLines: 2,
                     prefixIcon: const Icon(
                       Icons.lock_outline,
                       color: Color(0xFF6596CE),
@@ -182,12 +219,20 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
                       borderRadius: BorderRadius.circular(11),
                       borderSide: BorderSide.none,
                     ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(11),
+                      borderSide: const BorderSide(color: Colors.red, width: 1),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(11),
+                      borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                    ),
                   ),
                 ),
 
                 const SizedBox(height: 10),
 
-                // QUÊN MẬT KHẨU
+                // QUÊN MẬT KHẨU (Ngoại lệ 3a)
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -249,7 +294,7 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
 
                 const SizedBox(height: 18),
 
-                // ĐĂNG KÝ
+                // ĐĂNG KÝ (Ngoại lệ 3b)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
