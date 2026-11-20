@@ -1,4 +1,3 @@
-
 const bcrypt = require('bcryptjs');
 const NguoiDungModel = require('../models/nguoiDungModel');
 const generateToken = require('../untils/generateToken');
@@ -15,17 +14,40 @@ function chuanHoaSDT(sdt) {
     return so;
 }
 
+// Tạo đối tượng lỗi kèm mã HTTP và trường dữ liệu (nếu có)
+function taoLoi(message, statusCode = 400, field = null) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    if (field) {
+        error.field = field;
+    }
+    return error;
+}
+
+// Định dạng thời gian mở khóa theo giờ Việt Nam
+function dinhDangThoiGian(dateValue) {
+    const date = new Date(dateValue);
+    const gio = String(date.getHours()).padStart(2, '0');
+    const phut = String(date.getMinutes()).padStart(2, '0');
+    const ngay = String(date.getDate()).padStart(2, '0');
+    const thang = String(date.getMonth() + 1).padStart(2, '0');
+    const nam = date.getFullYear();
+    return `${gio}:${phut} ngày ${ngay}/${thang}/${nam}`;
+}
+
 class AuthService {
 
     // ĐĂNG KÝ
     static async dangKy(tenTaiKhoan, soDienThoai, matKhau) {
+        const sdtChuanHoa = chuanHoaSDT(soDienThoai);
+
         const daTonTai = await NguoiDungModel.kiemTraTrung(
             tenTaiKhoan,
-            soDienThoai
+            sdtChuanHoa
         );
 
         if (daTonTai) {
-            throw new Error('Tên tài khoản hoặc số điện thoại đã tồn tại!');
+            throw taoLoi('Tên tài khoản hoặc số điện thoại đã tồn tại!', 400);
         }
 
         const matKhauMaHoa = await bcrypt.hash(matKhau, 10);
@@ -33,7 +55,7 @@ class AuthService {
         const maNguoiDung = await NguoiDungModel.taoNguoiDung(
             tenTaiKhoan,
             matKhauMaHoa,
-            soDienThoai
+            sdtChuanHoa
         );
 
         return { maNguoiDung };
@@ -41,23 +63,65 @@ class AuthService {
 
     // ĐĂNG NHẬP
     static async dangNhap(tenTaiKhoan, matKhau) {
-        const nguoiDung = await NguoiDungModel.timNguoiDung(tenTaiKhoan);
+        const taiKhoanNhap = String(tenTaiKhoan || '').trim();
+        const matKhauNhap = String(matKhau || '');
 
-        if (!nguoiDung) {
-            throw new Error('Tài khoản không tồn tại!');
+        // 1. Kiểm tra dữ liệu đầu vào (Ngoại lệ 4a)
+        if (!taiKhoanNhap) {
+            throw taoLoi('Vui lòng nhập tên tài khoản hoặc số điện thoại!', 400, 'tenTaiKhoan');
         }
 
+        if (taiKhoanNhap.length > 50) {
+            throw taoLoi('Tên tài khoản hoặc số điện thoại tối đa 50 ký tự!', 400, 'tenTaiKhoan');
+        }
+
+        const laSoDienThoai = /^\+?\d+$/.test(taiKhoanNhap);
+        let sdtChuanHoa = null;
+
+        if (laSoDienThoai) {
+            sdtChuanHoa = chuanHoaSDT(taiKhoanNhap);
+            if (!/^0\d{9,10}$/.test(sdtChuanHoa)) {
+                throw taoLoi('Số điện thoại không đúng định dạng!', 400, 'tenTaiKhoan');
+            }
+        } else if (!/^[a-zA-Z0-9_.-]{3,50}$/.test(taiKhoanNhap)) {
+            throw taoLoi('Tên tài khoản phải từ 3–50 ký tự và không chứa ký tự đặc biệt!', 400, 'tenTaiKhoan');
+        }
+
+        if (!matKhauNhap) {
+            throw taoLoi('Vui lòng nhập mật khẩu!', 400, 'matKhau');
+        }
+
+        if (matKhauNhap.length < 5 || matKhauNhap.length > 255) {
+            throw taoLoi('Mật khẩu phải có từ 5 đến 255 ký tự!', 400, 'matKhau');
+        }
+
+        // 2. Tìm tài khoản trên hệ thống
+        const nguoiDung = await NguoiDungModel.timNguoiDung(
+            taiKhoanNhap,
+            sdtChuanHoa
+        );
+
+        // Ngoại lệ 4b: Không tìm thấy tài khoản
+        if (!nguoiDung) {
+            throw taoLoi('Tài khoản hoặc mật khẩu không chính xác!', 401);
+        }
+
+        // Ngoại lệ 4c (trường hợp đã bị xóa mềm)
+        if (nguoiDung.DaXoa === true || nguoiDung.DaXoa === 1) {
+            throw taoLoi('Tài khoản không tồn tại hoặc đã bị vô hiệu hóa!', 403);
+        }
+
+        // 3. Xác thực mật khẩu
         let hopLe = false;
         const laMatKhauMaHoa = /^\$2[aby]\$/.test(nguoiDung.MatKhau);
 
         if (laMatKhauMaHoa) {
-            hopLe = await bcrypt.compare(matKhau, nguoiDung.MatKhau);
+            hopLe = await bcrypt.compare(matKhauNhap, nguoiDung.MatKhau);
         } else {
-            hopLe = matKhau === nguoiDung.MatKhau;
+            hopLe = matKhauNhap === nguoiDung.MatKhau;
 
             if (hopLe) {
-                const matKhauMoi = await bcrypt.hash(matKhau, 10);
-
+                const matKhauMoi = await bcrypt.hash(matKhauNhap, 10);
                 await NguoiDungModel.capNhatMatKhau(
                     nguoiDung.MaNguoiDung,
                     matKhauMoi
@@ -65,10 +129,34 @@ class AuthService {
             }
         }
 
+        // Ngoại lệ 4b: Sai mật khẩu
         if (!hopLe) {
-            throw new Error('Mật khẩu không chính xác!');
+            throw taoLoi('Tài khoản hoặc mật khẩu không chính xác!', 401);
         }
 
+        // 4. Kiểm tra trạng thái khóa tài khoản (Ngoại lệ 4c)
+        if (nguoiDung.TrangThai === false || nguoiDung.TrangThai === 0) {
+            if (nguoiDung.ThoiGianKhoaDen) {
+                const thoiGianKhoaDen = new Date(nguoiDung.ThoiGianKhoaDen);
+                const hienTai = new Date();
+
+                if (thoiGianKhoaDen > hienTai) {
+                    const thoiGianMoKhoa = dinhDangThoiGian(thoiGianKhoaDen);
+                    throw taoLoi(
+                        `Tài khoản của bạn đang bị khóa tạm thời đến ${thoiGianMoKhoa}!`,
+                        403
+                    );
+                }
+
+                // Đã hết hạn khóa tạm thời -> tự động mở khóa
+                await NguoiDungModel.moKhoaTaiKhoan(nguoiDung.MaNguoiDung);
+            } else {
+                // TrangThai = 0 và ThoiGianKhoaDen = NULL -> Khóa vĩnh viễn
+                throw taoLoi('Tài khoản của bạn đã bị khóa vĩnh viễn!', 403);
+            }
+        }
+
+        // 5. Tạo token & trả về thông tin người dùng
         const token = generateToken(nguoiDung);
 
         return {
@@ -91,7 +179,7 @@ class AuthService {
         const soDienThoai = chuanHoaSDT(sdt);
 
         if (!/^0\d{9,10}$/.test(soDienThoai)) {
-            throw new Error('Số điện thoại không hợp lệ!');
+            throw taoLoi('Số điện thoại không hợp lệ!', 400);
         }
 
         const nguoiDung = await NguoiDungModel.timNguoiDungTheoSDT(
@@ -104,35 +192,31 @@ class AuthService {
     // ĐỔI MẬT KHẨU SAU KHI XÁC MINH FIREBASE
     static async doiMatKhau(firebaseToken, matKhauMoi) {
         if (!firebaseToken) {
-            throw new Error('Thiếu mã xác thực Firebase!');
+            throw taoLoi('Thiếu mã xác thực Firebase!', 400);
         }
 
         if (!matKhauMoi || matKhauMoi.length < 6) {
-            throw new Error('Mật khẩu phải có ít nhất 6 ký tự!');
+            throw taoLoi('Mật khẩu phải có ít nhất 6 ký tự!', 400);
         }
 
-        // Xác minh Firebase ID Token
         const decodedToken = await admin.auth().verifyIdToken(firebaseToken);
 
         if (!decodedToken.phone_number) {
-            throw new Error('Số điện thoại Firebase chưa được xác minh!');
+            throw taoLoi('Số điện thoại Firebase chưa được xác minh!', 400);
         }
 
         const soDienThoai = chuanHoaSDT(decodedToken.phone_number);
 
-        // Tìm tài khoản trong SQL Server
         const nguoiDung = await NguoiDungModel.timNguoiDungTheoSDT(
             soDienThoai
         );
 
         if (!nguoiDung) {
-            throw new Error('Không tìm thấy tài khoản hợp lệ!');
+            throw taoLoi('Không tìm thấy tài khoản hợp lệ!', 404);
         }
 
-        // Mã hóa mật khẩu mới
         const matKhauMaHoa = await bcrypt.hash(matKhauMoi, 10);
 
-        // Cập nhật SQL Server
         await NguoiDungModel.capNhatMatKhau(
             nguoiDung.MaNguoiDung,
             matKhauMaHoa

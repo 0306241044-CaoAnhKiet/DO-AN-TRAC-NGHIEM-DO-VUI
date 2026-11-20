@@ -1,14 +1,14 @@
-
 const { sql, connectDB } = require('../config/database');
 
 class NguoiDungModel {
 
-    // Tìm người dùng theo tên tài khoản hoặc số điện thoại
-    static async timNguoiDung(tenTaiKhoan) {
+    // Tìm người dùng theo tên tài khoản hoặc số điện thoại (lấy kèm trạng thái khóa/xóa)
+    static async timNguoiDung(tenTaiKhoan, sdtChuanHoa = null) {
         const pool = await connectDB();
 
         const result = await pool.request()
             .input('tenTaiKhoan', sql.VarChar(50), tenTaiKhoan)
+            .input('sdt', sql.VarChar(15), sdtChuanHoa || tenTaiKhoan)
             .query(`
                 SELECT TOP 1
                     MaNguoiDung,
@@ -19,13 +19,30 @@ class NguoiDungModel {
                     TenHienThi,
                     AnhDaiDien,
                     DiemSo,
-                    MaCapBac
+                    MaCapBac,
+                    TrangThai,
+                    ThoiGianKhoaDen,
+                    DaXoa
                 FROM NguoiDung
                 WHERE TenTaiKhoan = @tenTaiKhoan
-                   OR SDT = @tenTaiKhoan
+                   OR SDT = @sdt
             `);
 
         return result.recordset[0];
+    }
+
+    // Tự động mở khóa tài khoản khi đã hết thời gian khóa tạm thời
+    static async moKhoaTaiKhoan(maNguoiDung) {
+        const pool = await connectDB();
+
+        await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+                UPDATE NguoiDung
+                SET TrangThai = 1,
+                    ThoiGianKhoaDen = NULL
+                WHERE MaNguoiDung = @maNguoiDung
+            `);
     }
 
     // Kiểm tra tài khoản hoặc số điện thoại đã tồn tại
