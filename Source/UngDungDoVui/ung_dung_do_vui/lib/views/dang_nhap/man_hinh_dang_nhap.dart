@@ -3,6 +3,8 @@ import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_ky.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_quen_mat_khau.dart';
 import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
+import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
+import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 
 class ManHinhDangNhap extends StatefulWidget {
   const ManHinhDangNhap({super.key});
@@ -38,28 +40,52 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
       dangXuLy = true;
     });
 
-    final thanhCong = await viewModel.dangNhap(
-      taiKhoanController.text,
-      matKhauController.text,
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      dangXuLy = false;
-    });
-
-    if (!thanhCong) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(viewModel.loi ?? 'Đăng nhập thất bại!')),
+    try {
+      final thanhCong = await viewModel.dangNhap(
+        taiKhoanController.text,
+        matKhauController.text,
       );
-      return;
-    }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const DieuHuongNguoiDung()),
-    );
+      if (!mounted) return;
+
+      if (!thanhCong) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(viewModel.loi ?? 'Đăng nhập thất bại!')),
+        );
+        return;
+      }
+
+      // Lấy thông tin người dùng từ API đăng nhập
+      final thongTin = NguoiDung.fromJson(viewModel.nguoiDung!);
+
+      // Lưu người dùng và token
+      final diemDanhVM = DiemDanhViewModel.instance;
+
+      diemDanhVM.capNhatNguoiDung(thongTin, viewModel.token!);
+
+      // Tải hồ sơ đầy đủ từ SQL Server
+      await diemDanhVM.taiThongTinNguoiDung();
+
+      if (!mounted) return;
+
+      // Chuyển sang trang chủ
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const DieuHuongNguoiDung()),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Không thể tải thông tin người dùng: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          dangXuLy = false;
+        });
+      }
+    }
   }
 
   @override

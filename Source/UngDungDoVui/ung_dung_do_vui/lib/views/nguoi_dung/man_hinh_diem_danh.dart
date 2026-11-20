@@ -265,10 +265,13 @@ class ManHinhDiemDanh extends StatelessWidget {
                           width: double.infinity,
                           height: 48,
                           child: ElevatedButton(
-                            onPressed: daDiemDanh
+                            onPressed: daDiemDanh || vm.dangXuLy
                                 ? null
-                                : () {
-                                    final msg = vm.diemDanhChiTiet();
+                                : () async {
+                                    final msg = await vm.diemDanhChiTiet();
+
+                                    if (!context.mounted) return;
+
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(content: Text(msg)),
                                     );
@@ -283,7 +286,9 @@ class ManHinhDiemDanh extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                daDiemDanh
+                                vm.dangXuLy
+                                    ? 'Đang xử lý...'
+                                    : daDiemDanh
                                     ? 'Đã điểm danh hôm nay (Quay lại ngày mai)'
                                     : 'Điểm danh nhận quà ngay (+${vm.thongTinHomNay.diemThucNhan} điểm)',
                                 style: const TextStyle(

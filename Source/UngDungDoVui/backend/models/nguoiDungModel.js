@@ -11,18 +11,25 @@ class NguoiDungModel {
             .input('tenTaiKhoan', sql.VarChar(50), tenTaiKhoan)
             .query(`
                 SELECT TOP 1
-                    MaNguoiDung,
-                    TenTaiKhoan,
-                    MatKhau,
-                    QuyenTruyCap,
-                    SDT,
-                    TenHienThi,
-                    AnhDaiDien,
-                    DiemSo,
-                    MaCapBac
-                FROM NguoiDung
-                WHERE TenTaiKhoan = @tenTaiKhoan
-                   OR SDT = @tenTaiKhoan
+                    ND.MaNguoiDung,
+                    ND.TenTaiKhoan,
+                    ND.MatKhau,
+                    ND.QuyenTruyCap,
+                    ND.SDT,
+                    ND.TenHienThi,
+                    ND.AnhDaiDien,
+                    ND.DiemSo,
+                    ND.MaCapBac,
+                    CB.TenCapBac
+                FROM NguoiDung ND
+                LEFT JOIN CapBac CB
+                    ON ND.MaCapBac = CB.MaCapBac
+                WHERE (
+                    ND.TenTaiKhoan = @tenTaiKhoan
+                    OR ND.SDT = @tenTaiKhoan
+                )
+                AND ND.TrangThai = 1
+                AND (ND.DaXoa = 0 OR ND.DaXoa IS NULL)
             `);
 
         return result.recordset[0];
@@ -117,6 +124,58 @@ class NguoiDungModel {
 
         return result.recordset[0];
     }
+
+    // Lấy thông tin người dùng từ SQL Server
+
+    // Lấy thông tin người dùng từ SQL Server
+    static async layThongTin(maNguoiDung) {
+        const pool = await connectDB();
+
+        const result = await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+                SELECT
+                    ND.MaNguoiDung,
+                    ND.TenTaiKhoan,
+                    ND.TenHienThi,
+                    ND.AnhDaiDien,
+                    ND.DiemSo,
+                    ND.MaCapBac,
+                    CB.TenCapBac,
+
+                    (
+                        SELECT COUNT(*) + 1
+                        FROM NguoiDung N
+                        WHERE N.DiemSo > ND.DiemSo
+                          AND N.TrangThai = 1
+                          AND (N.DaXoa = 0 OR N.DaXoa IS NULL)
+                    ) AS XepHang,
+
+                    ISNULL(DD.ChuoiDiemDanh, 0) AS ChuoiNgay,
+                    DD.NgayDiemDanh AS NgayDiemDanhCuoi
+
+                FROM NguoiDung ND
+
+                LEFT JOIN CapBac CB
+                    ON ND.MaCapBac = CB.MaCapBac
+
+                OUTER APPLY (
+                    SELECT TOP 1
+                        ChuoiDiemDanh,
+                        NgayDiemDanh
+                    FROM DiemDanhHangNgay
+                    WHERE MaNguoiDung = ND.MaNguoiDung
+                    ORDER BY NgayDiemDanh DESC
+                ) DD
+
+                WHERE ND.MaNguoiDung = @maNguoiDung
+                  AND ND.TrangThai = 1
+                  AND (ND.DaXoa = 0 OR ND.DaXoa IS NULL)
+            `);
+
+        return result.recordset[0];
+    }
+
 }
 
 module.exports = NguoiDungModel;

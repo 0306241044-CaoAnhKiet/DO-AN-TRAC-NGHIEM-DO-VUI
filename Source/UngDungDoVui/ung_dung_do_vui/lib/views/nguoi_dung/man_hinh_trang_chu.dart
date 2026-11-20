@@ -373,13 +373,16 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               width: double.infinity,
               height: 42,
               child: ElevatedButton.icon(
-                onPressed: daDiemDanh
+                onPressed: daDiemDanh || _diemDanhVM.dangXuLy
                     ? null
-                    : () {
-                        final thongBao = _diemDanhVM.diemDanhTrangChu();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(thongBao)),
-                        );
+                    : () async {
+                        final thongBao = await _diemDanhVM.diemDanhTrangChu();
+
+                        if (!context.mounted) return;
+
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(thongBao)));
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1D4ED8),
@@ -396,7 +399,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    daDiemDanh
+                    _diemDanhVM.dangXuLy
+                        ? 'Đang xử lý...'
+                        : daDiemDanh
                         ? 'Đã Điểm Danh Hôm Nay (Đợi Ngày Mai)'
                         : 'Điểm Danh Nhận +1 Điểm',
                     style: const TextStyle(
