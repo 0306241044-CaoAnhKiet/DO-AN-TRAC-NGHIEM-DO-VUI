@@ -157,6 +157,44 @@ class DiemDanhModel {
             throw error;
         }
     }
+    // Lấy thông tin điểm danh của người dùng
+    static async layThongTinDiemDanh(maNguoiDung) {
+        const pool = await connectDB();
+
+        const result = await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+            SELECT TOP 1
+                ChuoiDiemDanh,
+                NgayDiemDanh,
+                DiemNhan,
+                CASE
+                    WHEN NgayDiemDanh = CONVERT(date, GETDATE())
+                    THEN 1
+                    ELSE 0
+                END AS DaDiemDanh
+            FROM DiemDanhHangNgay
+            WHERE MaNguoiDung = @maNguoiDung
+            ORDER BY NgayDiemDanh DESC
+        `);
+
+        if (result.recordset.length === 0) {
+            return {
+                chuoiNgay: 0,
+                daDiemDanh: false,
+                ngayDiemDanh: null
+            };
+        }
+
+        const data = result.recordset[0];
+
+        return {
+            chuoiNgay: data.ChuoiDiemDanh,
+            daDiemDanh: data.DaDiemDanh === 1,
+            ngayDiemDanh: data.NgayDiemDanh,
+            diemNhan: data.DiemNhan
+        };
+    }
 }
 
 module.exports = DiemDanhModel;

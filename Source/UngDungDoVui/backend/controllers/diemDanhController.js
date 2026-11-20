@@ -36,6 +36,29 @@ class DiemDanhController {
             });
         }
     }
+
+    // Lấy thông tin điểm danh người dùng
+    static async layThongTinDiemDanh(req, res) {
+        try {
+            const maNguoiDung = req.nguoiDung.id;
+
+            const ketQua =
+                await DiemDanhModel.layThongTinDiemDanh(maNguoiDung);
+
+            return res.status(200).json({
+                success: true,
+                data: ketQua
+            });
+
+        } catch (error) {
+            console.error('Lỗi lấy thông tin điểm danh:', error);
+
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Lỗi máy chủ!'
+            });
+        }
+    }
 }
 
 module.exports = DiemDanhController;
