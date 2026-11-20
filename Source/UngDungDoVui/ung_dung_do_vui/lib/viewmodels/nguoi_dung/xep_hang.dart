@@ -19,8 +19,7 @@ class BangXepHangViewModel {
 
   List<XepHangModel> get top3 => _tatCaNguoiChoi.take(3).toList();
 
-  List<XepHangModel> get danhSachXepHang =>
-      _tatCaNguoiChoi.length > 3 ? _tatCaNguoiChoi.sublist(3) : [];
+  List<XepHangModel> get danhSachXepHang => _tatCaNguoiChoi;
 
   Future<dynamic> _getJson(String url) async {
     final response = await http
@@ -73,8 +72,11 @@ class BangXepHangViewModel {
       final body = await _getJson('$baseUrl?maChuDe=$maChuDe');
       if (body is Map && body['success'] == true && body['data'] is List) {
         final rawList = body['data'] as List;
-        _tatCaNguoiChoi =
-            rawList.map((e) => XepHangModel.fromJson(e)).toList();
+        _tatCaNguoiChoi = List.generate(rawList.length, (index) {
+          final item = Map<String, dynamic>.from(rawList[index]);
+          item['hang'] = index + 1;
+          return XepHangModel.fromJson(item);
+        });
       } else {
         _tatCaNguoiChoi = [];
       }

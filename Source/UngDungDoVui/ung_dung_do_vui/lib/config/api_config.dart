@@ -6,7 +6,7 @@ class ApiConfig {
   static const String lanIp = '192.168.1.10';
 
   // Đổi thành true nếu chạy trên máy ảo Android, false nếu xuất APK cài điện thoại thật
-  static const bool dungMayAoAndroid = false;
+  static const bool dungMayAoAndroid = true;
 
   static String get baseUrl {
     if (kIsWeb) {

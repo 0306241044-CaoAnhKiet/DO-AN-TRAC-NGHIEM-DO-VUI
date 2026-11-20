@@ -1,6 +1,5 @@
 const { sql, poolPromise } = require('../config/db');
 
-// Lấy danh sách chủ đề 100% từ bảng ChuDe (không có "Tất cả")
 async function layDanhMuc() {
   const pool = await poolPromise;
   const result = await pool.request().query(`
@@ -11,28 +10,34 @@ async function layDanhMuc() {
   return result.recordset;
 }
 
-// Lấy bảng xếp hạng 100% từ bảng XepHangChuDe theo từng chủ đề
 async function layBangXepHang(maChuDe) {
   const pool = await poolPromise;
   const request = pool.request();
   request.input('maChuDe', sql.Int, maChuDe);
 
   const result = await request.query(`
-    SELECT TOP 50
-      ROW_NUMBER() OVER (ORDER BY xh.DiemSo DESC, nd.MaNguoiDung ASC) AS hang,
+    SELECT
+      ROW_NUMBER() OVER (
+        ORDER BY ISNULL(xh.DiemSo, 0) DESC, xh.MaXepHang ASC
+      ) AS hang,
+      xh.MaXepHang AS maXepHang,
+      xh.MaChuDe AS maChuDe,
       nd.MaNguoiDung AS maNguoiDung,
       COALESCE(NULLIF(nd.TenHienThi, N''), nd.TenTaiKhoan) AS ten,
-      xh.DiemSo AS diem,
+      ISNULL(xh.DiemSo, 0) AS diem,
       nd.AnhDaiDien AS anhDaiDien,
       cb.TenCapBac AS tenCapBac
     FROM XepHangChuDe xh
-    INNER JOIN NguoiDung nd ON xh.MaNguoiDung = nd.MaNguoiDung
-    LEFT JOIN CapBac cb ON xh.MaCapBac = cb.MaCapBac
+    INNER JOIN NguoiDung nd
+      ON xh.MaNguoiDung = nd.MaNguoiDung
+    LEFT JOIN CapBac cb
+      ON ISNULL(xh.MaCapBac, nd.MaCapBac) = cb.MaCapBac
     WHERE xh.MaChuDe = @maChuDe
-      AND nd.QuyenTruyCap = N'User'
       AND ISNULL(nd.DaXoa, 0) = 0
-    ORDER BY xh.DiemSo DESC, nd.MaNguoiDung ASC
+      AND ISNULL(nd.QuyenTruyCap, N'User') <> N'Admin'
+    ORDER BY ISNULL(xh.DiemSo, 0) DESC, xh.MaXepHang ASC
   `);
+
   return result.recordset;
 }
 

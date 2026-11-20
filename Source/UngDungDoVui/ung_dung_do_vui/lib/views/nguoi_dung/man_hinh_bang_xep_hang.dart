@@ -94,6 +94,7 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
 
   Widget taoNguoiTop({
     required XepHangModel nguoi,
+    required int viTriBuc,
     required double kichThuoc,
     required Color mauBuc,
     required double chieuCaoBuc,
@@ -138,9 +139,9 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
             ),
             child: Center(
               child: Text(
-                nguoi.hang == 1
+                viTriBuc == 1
                     ? '🥇'
-                    : nguoi.hang == 2
+                    : viTriBuc == 2
                         ? '🥈'
                         : '🥉',
                 style: const TextStyle(fontSize: 30),
@@ -169,11 +170,14 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
       ),
       child: Row(
         children: [
-          Text(
-            '#${nguoi.hang}',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 46),
+            child: Text(
+              '#${nguoi.hang}',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 6),
           avatar(size: 28, anhDaiDien: nguoi.anhDaiDien),
           const SizedBox(width: 12),
           Expanded(
@@ -249,7 +253,7 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
                   ),
                 ),
               )
-            else if (viewModel.top3.isEmpty)
+            else if (viewModel.danhSachXepHang.isEmpty)
               const Expanded(
                 child: Center(
                   child: Text(
@@ -258,62 +262,82 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
                   ),
                 ),
               )
-            else ...[
-              SizedBox(
-                height: 285,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 9,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (viewModel.top3.length > 1)
-                        taoNguoiTop(
-                          nguoi: viewModel.top3[1],
-                          kichThuoc: 48,
-                          mauBuc: const Color(0xFFC6C5C5),
-                          chieuCaoBuc: 65,
-                        )
-                      else
-                        const Expanded(child: SizedBox()),
-                      taoNguoiTop(
-                        nguoi: viewModel.top3[0],
-                        kichThuoc: 72,
-                        mauBuc: mauXanh,
-                        chieuCaoBuc: 95,
-                      ),
-                      if (viewModel.top3.length > 2)
-                        taoNguoiTop(
-                          nguoi: viewModel.top3[2],
-                          kichThuoc: 38,
-                          mauBuc: const Color(0xFFDCC89B),
-                          chieuCaoBuc: 46,
-                        )
-                      else
-                        const Expanded(child: SizedBox()),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 39),
+            else
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {
                     await viewModel.taiBangXepHang();
                     if (mounted) setState(() {});
                   },
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: viewModel.danhSachXepHang.length,
-                    itemBuilder: (context, index) {
-                      return taoDongXepHang(viewModel.danhSachXepHang[index]);
-                    },
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 9, 14, 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (viewModel.top3.length > 1)
+                                taoNguoiTop(
+                                  nguoi: viewModel.top3[1],
+                                  viTriBuc: 2,
+                                  kichThuoc: 48,
+                                  mauBuc: const Color(0xFFC6C5C5),
+                                  chieuCaoBuc: 65,
+                                )
+                              else
+                                const Expanded(child: SizedBox()),
+                              taoNguoiTop(
+                                nguoi: viewModel.top3[0],
+                                viTriBuc: 1,
+                                kichThuoc: 72,
+                                mauBuc: mauXanh,
+                                chieuCaoBuc: 95,
+                              ),
+                              if (viewModel.top3.length > 2)
+                                taoNguoiTop(
+                                  nguoi: viewModel.top3[2],
+                                  viTriBuc: 3,
+                                  kichThuoc: 38,
+                                  mauBuc: const Color(0xFFDCC89B),
+                                  chieuCaoBuc: 46,
+                                )
+                              else
+                                const Expanded(child: SizedBox()),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                          child: Text(
+                            'Tất cả xếp hạng (${viewModel.danhSachXepHang.length})',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF555B66),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              return taoDongXepHang(
+                                  viewModel.danhSachXepHang[index]);
+                            },
+                            childCount: viewModel.danhSachXepHang.length,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
           ],
         ),
       ),

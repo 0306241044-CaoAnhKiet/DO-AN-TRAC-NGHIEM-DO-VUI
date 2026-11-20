@@ -16,14 +16,14 @@ class XepHangModel {
   });
 
   factory XepHangModel.fromJson(dynamic json) {
-    final data = json as Map;
+    final data = Map<String, dynamic>.from(json as Map);
     return XepHangModel(
-      hang: int.tryParse(json['hang']?.toString() ?? '0') ?? 0,
-      maNguoiDung: int.tryParse(json['maNguoiDung']?.toString() ?? '0') ?? 0,
-      ten: (json['ten'] ?? '').toString(),
-      diem: int.tryParse(json['diem']?.toString() ?? '0') ?? 0,
-      anhDaiDien: json['anhDaiDien']?.toString(),
-      tenCapBac: json['tenCapBac']?.toString() ?? 'Tân thủ',
+      hang: int.tryParse(data['hang']?.toString() ?? '0') ?? 0,
+      maNguoiDung: int.tryParse(data['maNguoiDung']?.toString() ?? '0') ?? 0,
+      ten: (data['ten'] ?? '').toString(),
+      diem: int.tryParse(data['diem']?.toString() ?? '0') ?? 0,
+      anhDaiDien: data['anhDaiDien']?.toString(),
+      tenCapBac: data['tenCapBac']?.toString() ?? 'Tân thủ',
     );
   }
 }
