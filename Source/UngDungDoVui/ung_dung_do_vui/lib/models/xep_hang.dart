@@ -19,7 +19,12 @@ class XepHangModel {
     final data = Map<String, dynamic>.from(json as Map);
     return XepHangModel(
       hang: int.tryParse(data['hang']?.toString() ?? '0') ?? 0,
-      maNguoiDung: int.tryParse(data['maNguoiDung']?.toString() ?? '0') ?? 0,
+      maNguoiDung: int.tryParse(
+            // <--- SỬA: bắt thêm key 'id' phòng trường hợp API trả về tên này
+            (data['maNguoiDung'] ?? data['MaNguoiDung'] ?? data['id'] ?? '0')
+                .toString(),
+          ) ??
+          0,
       ten: (data['ten'] ?? '').toString(),
       diem: int.tryParse(data['diem']?.toString() ?? '0') ?? 0,
       anhDaiDien: data['anhDaiDien']?.toString(),

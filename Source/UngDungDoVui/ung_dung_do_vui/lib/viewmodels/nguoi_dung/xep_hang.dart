@@ -8,6 +8,7 @@ import 'package:ung_dung_do_vui/models/xep_hang.dart';
 class BangXepHangViewModel {
   static String get baseUrl => '${ApiConfig.baseUrl}/xep-hang';
 
+  int? maNguoiDungHienTai;
   int tabDangChon = 0;
   bool dangTai = false;
   String? thongBaoLoi;
@@ -31,7 +32,10 @@ class BangXepHangViewModel {
     throw Exception('Lỗi máy chủ: ${response.statusCode}');
   }
 
-  Future<void> khoiTao() async {
+  Future<void> khoiTao({int? maNguoiDung}) async {
+    if (maNguoiDung != null) {
+      maNguoiDungHienTai = maNguoiDung;
+    }
     dangTai = true;
     thongBaoLoi = null;
     try {

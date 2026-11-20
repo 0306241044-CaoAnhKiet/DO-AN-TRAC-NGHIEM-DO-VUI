@@ -3,7 +3,9 @@ import 'package:ung_dung_do_vui/models/xep_hang.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/xep_hang.dart';
 
 class ManHinhBangXepHang extends StatefulWidget {
-  const ManHinhBangXepHang({super.key});
+  final int? maNguoiDungHienTai;
+
+  const ManHinhBangXepHang({super.key, this.maNguoiDungHienTai});
 
   @override
   State<ManHinhBangXepHang> createState() => _ManHinhBangXepHangState();
@@ -23,7 +25,10 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
 
   Future<void> _taiDuLieuBanDau() async {
     setState(() => viewModel.dangTai = true);
-    await viewModel.khoiTao();
+    await viewModel.khoiTao(maNguoiDung: widget.maNguoiDungHienTai);
+    // <--- THÊM: In ID đang đăng nhập và danh sách ID trên BXH ra Debug Console
+    debugPrint('ID_DANG_NHAP: ${viewModel.maNguoiDungHienTai}');
+    debugPrint('ID_BXH: ${viewModel.danhSachXepHang.map((e) => '${e.ten}:${e.maNguoiDung}').toList()}');
     if (mounted) {
       setState(() {});
     }
@@ -154,12 +159,19 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
   }
 
   Widget taoDongXepHang(XepHangModel nguoi) {
+    final bool laBanThanTuHang4 = viewModel.maNguoiDungHienTai != null &&
+        nguoi.hang >= 4 &&
+        nguoi.maNguoiDung == viewModel.maNguoiDungHienTai;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: laBanThanTuHang4 ? Colors.grey.shade300 : Colors.white,
         borderRadius: BorderRadius.circular(30),
+        border: laBanThanTuHang4
+            ? Border.all(color: Colors.grey.shade500, width: 1.2)
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.2),
@@ -183,7 +195,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
           Expanded(
             child: Text(
               nguoi.ten,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight:
+                    laBanThanTuHang4 ? FontWeight.bold : FontWeight.w500,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),

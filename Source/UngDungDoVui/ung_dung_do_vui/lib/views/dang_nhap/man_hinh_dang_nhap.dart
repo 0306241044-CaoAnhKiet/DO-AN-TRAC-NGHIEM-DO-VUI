@@ -56,6 +56,9 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
       return;
     }
 
+    // CHỈ THÊM DÒNG NÀY (lưu mã người dùng vừa đăng nhập, không sửa code bên dưới)
+    DieuHuongNguoiDung.maNguoiDungMacDinh = int.tryParse((viewModel.nguoiDung?['maNguoiDung'] ?? viewModel.nguoiDung?['MaNguoiDung'] ?? viewModel.nguoiDung?['id'] ?? '').toString());
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const DieuHuongNguoiDung()),
