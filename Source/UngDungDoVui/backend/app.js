@@ -1,0 +1,22 @@
+const express = require('express');
+const cors = require('cors');
+
+const authRoutes = require('./routes/authRoutes');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Route đăng nhập
+app.use('/api/auth', authRoutes);
+
+// Kiểm tra API
+app.get('/', (req, res) => {
+    res.json({
+        message: 'UngDungDoVui API đang hoạt động!'
+    });
+});
+
+module.exports = app;
