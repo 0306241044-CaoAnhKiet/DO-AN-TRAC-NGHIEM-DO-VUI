@@ -1,12 +1,26 @@
 const express = require('express');
 const cors = require('cors');
+
+const authRoutes = require('./routes/authRoutes');
 const xepHangRoutes = require('./routes/xepHangRoutes');
 
 const app = express();
 
-app.use(cors({ origin: '*' }));
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
+// Route đăng nhập
+app.use('/api/auth', authRoutes);
+
+// Route bảng xếp hạng
 app.use('/api/xep-hang', xepHangRoutes);
+
+// Kiểm tra API
+app.get('/', (req, res) => {
+    res.json({
+        message: 'UngDungDoVui API đang hoạt động!'
+    });
+});
 
 module.exports = app;
