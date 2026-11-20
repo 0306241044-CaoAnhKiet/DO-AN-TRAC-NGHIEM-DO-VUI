@@ -1,11 +1,9 @@
 class DapAn {
-  final String kyHieu; // A, B, C, D
+  final String maDapAn; // 'A', 'B', 'C', 'D'
   final String noiDung;
-  final bool laDapAnDung;
 
   const DapAn({
-    required this.kyHieu,
+    required this.maDapAn,
     required this.noiDung,
-    required this.laDapAnDung,
   });
 }

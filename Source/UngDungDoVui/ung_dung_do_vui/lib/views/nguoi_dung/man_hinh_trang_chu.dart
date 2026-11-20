@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class ManHinhTrangChu extends StatelessWidget {
@@ -7,9 +6,7 @@ class ManHinhTrangChu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: Center(
-        child: Text('Xin chào'),
-      ),
+      body: SizedBox.shrink(),
     );
   }
 }
