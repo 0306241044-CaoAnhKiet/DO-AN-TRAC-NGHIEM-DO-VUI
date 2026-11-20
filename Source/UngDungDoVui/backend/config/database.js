@@ -40,3 +40,8 @@ const connectDB = async () => {
 };
 
 module.exports = { sql, connectDB };
+
+//Khởi chạy node js kết nối SQL
+//$env:Path += ";C:\Program Files\nodejs"
+//cd "D:\DO-AN-TRAC-NGHIEM-DO-VUI\Source\UngDungDoVui\backend"
+//npm run dev

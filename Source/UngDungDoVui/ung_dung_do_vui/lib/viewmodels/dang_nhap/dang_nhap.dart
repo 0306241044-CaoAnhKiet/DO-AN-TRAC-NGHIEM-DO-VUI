@@ -22,8 +22,8 @@ class DangNhapViewModel extends ChangeNotifier {
 
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:3000/api/auth/dang-nhap'),// chạy trên chorme
-        //Uri.parse('http://10.0.2.2:3000/api/auth/dang-nhap'), chạy trên android ảo
+        //Uri.parse('http://localhost:3000/api/auth/dang-nhap'),// chạy trên chorme
+        Uri.parse('http://10.0.2.2:3000/api/auth/dang-nhap'), //chạy trên android ảo
         //Uri.parse('http://192.168.2.3:3000/api/auth/dang-nhap'), chạy khi biuld về điện thoại thật
 
         headers: {'Content-Type': 'application/json'},

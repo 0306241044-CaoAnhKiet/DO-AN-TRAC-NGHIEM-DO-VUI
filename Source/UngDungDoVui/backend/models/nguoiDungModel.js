@@ -59,7 +59,9 @@ class NguoiDungModel {
                     MatKhau,
                     QuyenTruyCap,
                     SDT,
+                    TenHienThi,
                     DiemSo,
+                    MaCapBac,
                     TrangThai,
                     DaXoa
                 )
@@ -69,7 +71,9 @@ class NguoiDungModel {
                     @matKhau,
                     N'User',
                     @sdt,
+                    @tenTaiKhoan,
                     0,
+                    1,
                     1,
                     0
                 )
@@ -90,6 +94,28 @@ class NguoiDungModel {
                 SET MatKhau = @matKhauMoi
                 WHERE MaNguoiDung = @maNguoiDung
             `);
+    }
+
+    // Tìm người dùng theo số điện thoại đang hoạt động
+    static async timNguoiDungTheoSDT(sdt) {
+        const pool = await connectDB();
+
+        const result = await pool.request()
+            .input('sdt', sql.VarChar(15), sdt)
+            .query(`
+                SELECT TOP 1
+                    MaNguoiDung,
+                    TenTaiKhoan,
+                    SDT,
+                    TrangThai,
+                    DaXoa
+                FROM NguoiDung
+                WHERE SDT = @sdt
+                  AND TrangThai = 1
+                  AND (DaXoa = 0 OR DaXoa IS NULL)
+            `);
+
+        return result.recordset[0];
     }
 }
 

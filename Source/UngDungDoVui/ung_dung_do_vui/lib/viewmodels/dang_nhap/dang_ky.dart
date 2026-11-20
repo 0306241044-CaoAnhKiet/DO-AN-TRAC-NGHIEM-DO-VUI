@@ -25,7 +25,7 @@ class DangKyViewModel extends ChangeNotifier {
 
     try {
       final response = await http.post(
-        Uri.parse('http://localhost:3000/api/auth/dang-ky'),
+        Uri.parse('http://10.0.2.2:3000/api/auth/dang-ky'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'tenTaiKhoan': taiKhoan.trim(),

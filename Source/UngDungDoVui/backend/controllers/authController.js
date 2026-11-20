@@ -3,7 +3,7 @@ const AuthService = require('../services/authService');
 
 class AuthController {
 
-    // API ĐĂNG KÝ
+    // ĐĂNG KÝ
     static async dangKy(req, res) {
         try {
             const { tenTaiKhoan, sdt, matKhau } = req.body;
@@ -15,17 +15,10 @@ class AuthController {
                 });
             }
 
-            if (tenTaiKhoan.trim().length > 50) {
+            if (tenTaiKhoan.trim().length > 50 || sdt.trim().length > 15) {
                 return res.status(400).json({
                     success: false,
-                    message: 'Tên tài khoản tối đa 50 ký tự!'
-                });
-            }
-
-            if (sdt.trim().length > 15) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Số điện thoại tối đa 15 ký tự!'
+                    message: 'Thông tin nhập vào vượt quá giới hạn!'
                 });
             }
 
@@ -49,7 +42,7 @@ class AuthController {
         }
     }
 
-    // API ĐĂNG NHẬP
+    // ĐĂNG NHẬP
     static async dangNhap(req, res) {
         try {
             const { tenTaiKhoan, matKhau } = req.body;
@@ -76,6 +69,79 @@ class AuthController {
             return res.status(401).json({
                 success: false,
                 message: error.message
+            });
+        }
+    }
+
+    // KIỂM TRA SỐ ĐIỆN THOẠI
+    static async kiemTraSoDienThoai(req, res) {
+        try {
+            const { sdt } = req.body;
+
+            if (!sdt) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Vui lòng nhập số điện thoại!'
+                });
+            }
+
+            const tonTai = await AuthService.kiemTraSoDienThoai(sdt);
+
+            if (!tonTai) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Số điện thoại chưa được đăng ký!'
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: 'Số điện thoại hợp lệ!'
+            });
+
+        } catch (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+    }
+
+    // ĐỔI MẬT KHẨU
+    static async doiMatKhau(req, res) {
+        try {
+            const { matKhauMoi } = req.body;
+            const authorization = req.headers.authorization;
+
+            if (!authorization || !authorization.startsWith('Bearer ')) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Thiếu Firebase ID Token!'
+                });
+            }
+
+            if (!matKhauMoi || matKhauMoi.length < 6) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Mật khẩu mới phải có ít nhất 6 ký tự!'
+                });
+            }
+
+            const firebaseToken = authorization.substring(7);
+
+            await AuthService.doiMatKhau(firebaseToken, matKhauMoi);
+
+            return res.status(200).json({
+                success: true,
+                message: 'Đổi mật khẩu thành công!'
+            });
+
+        } catch (error) {
+            console.error('Lỗi đổi mật khẩu:', error);
+
+            return res.status(401).json({
+                success: false,
+                message: 'Xác minh không thành công hoặc không thể đổi mật khẩu!'
             });
         }
     }
