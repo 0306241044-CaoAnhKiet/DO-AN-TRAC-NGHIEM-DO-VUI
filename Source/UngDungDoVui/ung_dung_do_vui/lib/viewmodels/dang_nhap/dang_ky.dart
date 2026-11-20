@@ -1,14 +1,16 @@
-
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 class DangKyViewModel extends ChangeNotifier {
   String? loi;
+  bool dangTai = false;
 
-  bool dangKy(
+  Future<bool> dangKy(
     String taiKhoan,
     String soDienThoai,
     String matKhau,
-  ) {
+  ) async {
     if (taiKhoan.trim().isEmpty ||
         soDienThoai.trim().isEmpty ||
         matKhau.isEmpty) {
@@ -17,10 +19,36 @@ class DangKyViewModel extends ChangeNotifier {
       return false;
     }
 
+    dangTai = true;
     loi = null;
+    notifyListeners();
 
-    // TODO: Gọi API đăng ký tại đây.
+    try {
+      final response = await http.post(
+        Uri.parse('http://localhost:3000/api/auth/dang-ky'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'tenTaiKhoan': taiKhoan.trim(),
+          'sdt': soDienThoai.trim(),
+          'matKhau': matKhau,
+        }),
+      );
 
-    return true;
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 201 && data['success'] == true) {
+        loi = null;
+        return true;
+      }
+
+      loi = data['message'] ?? 'Đăng ký thất bại!';
+      return false;
+    } catch (e) {
+      loi = 'Không thể kết nối đến máy chủ!';
+      return false;
+    } finally {
+      dangTai = false;
+      notifyListeners();
+    }
   }
 }

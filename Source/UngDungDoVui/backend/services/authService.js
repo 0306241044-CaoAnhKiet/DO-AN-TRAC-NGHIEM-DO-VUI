@@ -1,31 +1,49 @@
+
 const bcrypt = require('bcryptjs');
 const NguoiDungModel = require('../models/nguoiDungModel');
 const generateToken = require('../untils/generateToken');
 
 class AuthService {
 
-    static async dangNhap(tenTaiKhoan, matKhau) {
+    // ĐĂNG KÝ
+    static async dangKy(tenTaiKhoan, soDienThoai, matKhau) {
+        // Kiểm tra tài khoản và số điện thoại trùng
+        const daTonTai = await NguoiDungModel.kiemTraTrung(
+            tenTaiKhoan,
+            soDienThoai
+        );
 
-        // Tìm tài khoản
+        if (daTonTai) {
+            throw new Error('Tên tài khoản hoặc số điện thoại đã tồn tại!');
+        }
+
+        // Mã hóa mật khẩu
+        const matKhauMaHoa = await bcrypt.hash(matKhau, 10);
+
+        // Lưu vào SQL
+        const maNguoiDung = await NguoiDungModel.taoNguoiDung(
+            tenTaiKhoan,
+            matKhauMaHoa,
+            soDienThoai
+        );
+
+        return { maNguoiDung };
+    }
+
+    // ĐĂNG NHẬP
+    static async dangNhap(tenTaiKhoan, matKhau) {
         const nguoiDung = await NguoiDungModel.timNguoiDung(tenTaiKhoan);
 
         if (!nguoiDung) {
             throw new Error('Tài khoản không tồn tại!');
         }
 
-        // Kiểm tra mật khẩu
         let hopLe = false;
-
-        const laMatKhauMaHoa =
-            /^\$2[aby]\$/.test(nguoiDung.MatKhau);
+        const laMatKhauMaHoa = /^\$2[aby]\$/.test(nguoiDung.MatKhau);
 
         if (laMatKhauMaHoa) {
-            hopLe = await bcrypt.compare(
-                matKhau,
-                nguoiDung.MatKhau
-            );
+            hopLe = await bcrypt.compare(matKhau, nguoiDung.MatKhau);
         } else {
-            // Hỗ trợ dữ liệu mật khẩu cũ chưa mã hóa
             hopLe = matKhau === nguoiDung.MatKhau;
 
             if (hopLe) {
@@ -42,10 +60,8 @@ class AuthService {
             throw new Error('Mật khẩu không chính xác!');
         }
 
-        // Tạo JWT Token
         const token = generateToken(nguoiDung);
 
-        // Không trả mật khẩu về client
         return {
             token,
             nguoiDung: {

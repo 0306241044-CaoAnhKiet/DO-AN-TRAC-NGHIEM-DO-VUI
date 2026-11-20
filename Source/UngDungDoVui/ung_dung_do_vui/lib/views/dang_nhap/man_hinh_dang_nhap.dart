@@ -14,7 +14,7 @@ class ManHinhDangNhap extends StatefulWidget {
 class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
   final TextEditingController taiKhoanController = TextEditingController();
   final TextEditingController matKhauController = TextEditingController();
-
+  bool dangXuLy = false;
   final DangNhapViewModel viewModel = DangNhapViewModel();
 
   bool anMatKhau = true;
@@ -30,21 +30,32 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
     super.dispose();
   }
 
-  // Xử lý đăng nhập
-  void dangNhap() {
-    final thanhCong = viewModel.dangNhap(
+  // Xử lý đăng nhập bằng API
+  Future<void> dangNhap() async {
+    if (dangXuLy) return;
+
+    setState(() {
+      dangXuLy = true;
+    });
+
+    final thanhCong = await viewModel.dangNhap(
       taiKhoanController.text,
       matKhauController.text,
     );
 
+    if (!mounted) return;
+
+    setState(() {
+      dangXuLy = false;
+    });
+
     if (!thanhCong) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(viewModel.loi!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(viewModel.loi ?? 'Đăng nhập thất bại!')),
+      );
       return;
     }
 
-    // Chưa kết nối API, chỉ kiểm tra dữ liệu nhập.
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const DieuHuongNguoiDung()),
@@ -181,22 +192,32 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
                   width: double.infinity,
                   height: 43,
                   child: ElevatedButton(
-                    onPressed: dangNhap,
+                    onPressed: dangXuLy ? null : dangNhap,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: mauXanh,
                       foregroundColor: Colors.white,
+                      disabledBackgroundColor: mauXanh,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text(
-                      'Đăng nhập',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: dangXuLy
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
+                            'Đăng nhập',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
 

@@ -14,7 +14,7 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
   final TextEditingController matKhauController = TextEditingController();
 
   final DangKyViewModel viewModel = DangKyViewModel();
-
+  bool dangXuLy = false;
   bool anMatKhau = true;
 
   final Color mauNen = const Color(0xFFCAD3E0);
@@ -29,19 +29,35 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
     super.dispose();
   }
 
-  void dangKy() {
-    final thanhCong = viewModel.dangKy(
+  Future<void> dangKy() async {
+    if (dangXuLy) return;
+
+    setState(() {
+      dangXuLy = true;
+    });
+
+    final thanhCong = await viewModel.dangKy(
       taiKhoanController.text,
       soDienThoaiController.text,
       matKhauController.text,
     );
 
+    if (!mounted) return;
+
+    setState(() {
+      dangXuLy = false;
+    });
+
     if (!thanhCong) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(viewModel.loi!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(viewModel.loi ?? 'Đăng ký thất bại!')),
+      );
       return;
     }
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Đăng ký thành công!')));
 
     Navigator.pop(context);
   }
@@ -174,7 +190,7 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                   width: double.infinity,
                   height: 42,
                   child: ElevatedButton(
-                    onPressed: dangKy,
+                    onPressed: dangXuLy ? null : dangKy,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: mauXanh,
                       foregroundColor: Colors.white,
@@ -183,13 +199,22 @@ class _ManHinhDangKyState extends State<ManHinhDangKy> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text(
-                      'Đăng ký',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: dangXuLy
+                        ? const SizedBox(
+                            height: 23,
+                            width: 23,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
+                            'Đăng ký',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
 
