@@ -13,10 +13,8 @@ class DieuHuongNguoiDung extends StatefulWidget {
 }
 
 class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
-  // Lưu tab đang được chọn
   int selectedIndex = 0;
 
-  // Danh sách 4 màn hình
   final List<Widget> screens = const [
     ManHinhTrangChu(),
     ManHinhDanhSachChuDe(),
@@ -26,13 +24,13 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFEEEEEE),
+    final theme = Theme.of(context);
 
-      // Hiển thị màn hình được chọn
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+
       body: IndexedStack(index: selectedIndex, children: screens),
 
-      // Thanh điều hướng phía dưới
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
@@ -41,9 +39,9 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
           });
         },
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFF1677FF),
-        unselectedItemColor: const Color(0xFF454554),
+        backgroundColor: theme.bottomNavigationBarTheme.backgroundColor,
+        selectedItemColor: theme.bottomNavigationBarTheme.selectedItemColor,
+        unselectedItemColor: theme.bottomNavigationBarTheme.unselectedItemColor,
         selectedFontSize: 10,
         unselectedFontSize: 10,
         showUnselectedLabels: true,

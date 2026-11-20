@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
 import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_ket_qua.dart';
 
@@ -7,39 +8,39 @@ class ManHinhLamBai extends StatelessWidget {
   const ManHinhLamBai({super.key});
 
   Future<bool> _hienHopThoaiXacNhanThoat(BuildContext context) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final ketQua = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Row(
+        backgroundColor: isDark ? const Color(0xFF303030) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.warning_amber_rounded,
               color: Color(0xFFF59E0B),
               size: 28,
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Bạn muốn thoát?',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
-                  color: Color(0xFF1E293B),
+                  color: isDark ? Colors.white : const Color(0xFF1E293B),
                 ),
               ),
             ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Nếu thoát ngay bây giờ, tiến trình và kết quả bài làm hiện tại sẽ không được lưu.',
           style: TextStyle(
             fontSize: 14,
-            color: Color(0xFF475569),
+            color: isDark ? Colors.white70 : const Color(0xFF475569),
             height: 1.4,
           ),
         ),
@@ -92,6 +93,7 @@ class ManHinhLamBai extends StatelessWidget {
         ],
       ),
     );
+
     return ketQua ?? false;
   }
 
@@ -105,17 +107,26 @@ class ManHinhLamBai extends StatelessWidget {
   void _xuLyNopBai(BuildContext context, LamBaiViewModel vm) {
     final ketQua = vm.nopBai();
     DiemDanhViewModel.instance.congDiemSauKhiThi(ketQua.tongDiem);
+    KhamPhaViewModel.instance.ghiNhanThanhTich(
+      tenChuDe: vm.tenBoDe,
+      diemDatDuoc: ketQua.tongDiem,
+    );
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => ManHinhKetQua(ketQua: ketQua),
-      ),
+      MaterialPageRoute(builder: (_) => ManHinhKetQua(ketQua: ketQua)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = LamBaiViewModel.instance;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final mauNen = isDark ? const Color(0xFF181818) : const Color(0xFFF2F4F8);
+    final mauThe = isDark ? const Color(0xFF292929) : Colors.white;
+    final mauChu = isDark ? Colors.white : const Color(0xFF1E293B);
+    final mauChuPhu = isDark ? Colors.white70 : const Color(0xFF475569);
+    final mauVien = isDark ? const Color(0xFF484848) : const Color(0xFFCBD5E1);
 
     return ListenableBuilder(
       listenable: vm,
@@ -131,21 +142,21 @@ class ManHinhLamBai extends StatelessWidget {
             await _xuLyThoatBaiThi(context);
           },
           child: Scaffold(
-            backgroundColor: const Color(0xFFF2F4F8),
+            backgroundColor: mauNen,
             appBar: AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: mauThe,
               elevation: 0.5,
               centerTitle: true,
               leading: IconButton(
-                icon: const Icon(Icons.close, color: Colors.black87),
+                icon: Icon(Icons.close, color: mauChu),
                 onPressed: () => _xuLyThoatBaiThi(context),
               ),
               title: Text(
                 vm.tenBoDe,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.black87,
+                style: TextStyle(
+                  color: mauChu,
                   fontWeight: FontWeight.bold,
                   fontSize: 17,
                 ),
@@ -165,16 +176,20 @@ class ManHinhLamBai extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: tienDo,
                               minHeight: 10,
-                              backgroundColor: Colors.grey.shade300,
+                              backgroundColor: isDark
+                                  ? Colors.grey.shade700
+                                  : Colors.grey.shade300,
                               valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF1D6CE0)),
+                                Color(0xFF1D6CE0),
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Text(
                           '${vm.chiSoCauHienTai + 1}/$tongSoCau',
-                          style: const TextStyle(
+                          style: TextStyle(
+                            color: mauChu,
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
@@ -187,7 +202,9 @@ class ManHinhLamBai extends StatelessWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFEF4444),
                             borderRadius: BorderRadius.circular(20),
@@ -215,15 +232,20 @@ class ManHinhLamBai extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 6),
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF1D6CE0),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.lightbulb,
-                                    color: Colors.amber, size: 16),
+                                const Icon(
+                                  Icons.lightbulb,
+                                  color: Colors.amber,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   '${vm.soLanDungGoiY}/${vm.toiDaGoiY}',
@@ -244,9 +266,9 @@ class ManHinhLamBai extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: mauThe,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.grey.shade400),
+                        border: Border.all(color: mauVien),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,7 +276,8 @@ class ManHinhLamBai extends StatelessWidget {
                           Expanded(
                             child: Text(
                               'Câu ${vm.chiSoCauHienTai + 1}: ${cauHoi.noiDung}',
-                              style: const TextStyle(
+                              style: TextStyle(
+                                color: mauChu,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                                 height: 1.4,
@@ -264,20 +287,30 @@ class ManHinhLamBai extends StatelessWidget {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
+                              color: isDark
+                                  ? const Color(0xFF59451C)
+                                  : const Color(0xFFFEF3C7),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.amber),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.star,
-                                    color: Colors.amber, size: 14),
+                                const Icon(
+                                  Icons.star,
+                                  color: Colors.amber,
+                                  size: 14,
+                                ),
                                 const SizedBox(width: 2),
                                 Text(
                                   '+${cauHoi.diemThuong}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
                                   ),
@@ -289,21 +322,21 @@ class ManHinhLamBai extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Row(
+                    Row(
                       children: [
-                        Expanded(child: Divider(color: Colors.grey)),
+                        const Expanded(child: Divider(color: Colors.grey)),
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: Text(
                             'Chọn đáp án',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
-                              color: Colors.black87,
+                              color: mauChu,
                             ),
                           ),
                         ),
-                        Expanded(child: Divider(color: Colors.grey)),
+                        const Expanded(child: Divider(color: Colors.grey)),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -312,15 +345,22 @@ class ManHinhLamBai extends StatelessWidget {
                       final laDaChon = vm.maDapAnDaChonHienTai == dapAn.maDapAn;
                       final laDapAnDung = cauHoi.maDapAnDung == dapAn.maDapAn;
 
-                      Color mauNen = const Color(0xFFCBD5E1);
+                      Color mauDapAn = mauThe;
+                      Color mauChuDapAn = mauChu;
                       String? nhanPhu;
 
                       if (daTraLoi) {
                         if (laDapAnDung) {
-                          mauNen = const Color(0xFF86EFAC);
+                          mauDapAn = isDark
+                              ? const Color(0xFF14532D)
+                              : const Color(0xFF86EFAC);
+                          mauChuDapAn = isDark ? Colors.white : Colors.black87;
                           nhanPhu = 'Đáp án đúng';
                         } else if (laDaChon && !laDapAnDung) {
-                          mauNen = const Color(0xFFF87171);
+                          mauDapAn = isDark
+                              ? const Color(0xFF7F1D1D)
+                              : const Color(0xFFF87171);
+                          mauChuDapAn = isDark ? Colors.white : Colors.black87;
                           nhanPhu = 'Đã chọn';
                         }
                       }
@@ -332,22 +372,30 @@ class ManHinhLamBai extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
+                              horizontal: 14,
+                              vertical: 14,
+                            ),
                             decoration: BoxDecoration(
-                              color: mauNen,
+                              color: mauDapAn,
                               borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: daTraLoi && (laDapAnDung || laDaChon)
+                                    ? mauDapAn
+                                    : mauVien,
+                              ),
                             ),
                             child: Row(
                               children: [
                                 CircleAvatar(
                                   radius: 16,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.85),
+                                  backgroundColor: isDark
+                                      ? const Color(0xFF484848)
+                                      : Colors.white.withValues(alpha: 0.85),
                                   child: Text(
                                     dapAn.maDapAn,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
+                                      color: mauChuDapAn,
                                     ),
                                   ),
                                 ),
@@ -355,24 +403,29 @@ class ManHinhLamBai extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     dapAn.noiDung,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
-                                      color: Colors.black87,
+                                      color: mauChuDapAn,
                                     ),
                                   ),
                                 ),
                                 if (nhanPhu != null)
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 3),
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: isDark
+                                          ? const Color(0xFF303030)
+                                          : Colors.white,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
                                       nhanPhu,
-                                      style: const TextStyle(
+                                      style: TextStyle(
+                                        color: mauChu,
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -389,7 +442,8 @@ class ManHinhLamBai extends StatelessWidget {
               ),
             ),
             bottomNavigationBar: SafeArea(
-              child: Padding(
+              child: Container(
+                color: mauNen,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: Row(
                   children: [

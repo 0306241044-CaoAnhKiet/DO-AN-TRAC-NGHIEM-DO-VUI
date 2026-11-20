@@ -14,7 +14,17 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
   final BangXepHangViewModel viewModel = BangXepHangViewModel();
 
   final Color mauXanh = const Color(0xFF287BE5);
-  final Color mauNen = const Color(0xFFEEEEEE);
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get mauNen =>
+      _isDark ? const Color(0xFF181818) : const Color(0xFFEEEEEE);
+
+  Color get mauThe => _isDark ? const Color(0xFF292929) : Colors.white;
+
+  Color get mauChu => _isDark ? Colors.white : const Color(0xFF1E293B);
+
+  Color get mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF555B66);
 
   // AVATAR
   Widget avatar({double size = 42}) {
@@ -42,14 +52,14 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: dangChon ? mauXanh : Colors.white,
+          color: dangChon ? mauXanh : mauThe,
           borderRadius: BorderRadius.circular(20),
           border: dangChon
               ? null
               : Border.all(color: mauXanh.withOpacity(0.25)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.12),
+              color: Colors.black.withOpacity(_isDark ? 0.2 : 0.12),
               blurRadius: 3,
               offset: const Offset(0, 2),
             ),
@@ -59,7 +69,7 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
           viewModel.danhMuc[index],
           style: TextStyle(
             fontSize: 15,
-            color: dangChon ? Colors.white : mauXanh,
+            color: dangChon ? Colors.white : mauChu,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -80,7 +90,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
         children: [
           Text(
             '#${nguoi.hang}',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: mauChu,
+            ),
           ),
 
           const SizedBox(height: 5),
@@ -93,7 +107,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
             nguoi.ten,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: mauChu,
+            ),
           ),
 
           const SizedBox(height: 3),
@@ -103,7 +121,7 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
             children: [
               Text(
                 '${nguoi.diem}',
-                style: const TextStyle(fontSize: 16, color: Color(0xFF555B66)),
+                style: TextStyle(fontSize: 16, color: mauChuPhu),
               ),
               const SizedBox(width: 3),
               const Icon(Icons.star, color: Colors.orange, size: 27),
@@ -141,11 +159,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
       margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: mauThe,
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withOpacity(_isDark ? 0.2 : 0.2),
             blurRadius: 3,
             offset: const Offset(0, 2),
           ),
@@ -155,7 +173,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
         children: [
           Text(
             '#${nguoi.hang}',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+              color: mauChu,
+            ),
           ),
 
           const SizedBox(width: 9),
@@ -167,14 +189,18 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
           Expanded(
             child: Text(
               nguoi.ten,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: mauChu,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
 
           Text(
             '${nguoi.diem}',
-            style: const TextStyle(fontSize: 16, color: Color(0xFF555B66)),
+            style: TextStyle(fontSize: 16, color: mauChuPhu),
           ),
 
           const SizedBox(width: 8),
@@ -195,12 +221,16 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
             // TIÊU ĐỀ
             Container(
               width: double.infinity,
-              color: Colors.white,
+              color: mauThe,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Bảng Xếp Hạng',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: mauChu,
+                  ),
                 ),
               ),
             ),
