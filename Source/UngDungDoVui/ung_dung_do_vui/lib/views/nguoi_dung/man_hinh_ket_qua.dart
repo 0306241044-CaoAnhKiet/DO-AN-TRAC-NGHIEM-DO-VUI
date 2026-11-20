@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../models/diem_so.dart';
 import '../../models/lich_su.dart';
 import 'man_hinh_lam_bai.dart';
 import 'man_hinh_xem_lai_ket_qua.dart';
@@ -49,7 +50,6 @@ class ManHinhKetQua extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         child: Column(
           children: [
-            // Biểu tượng cúp vàng tròn
             Container(
               width: 72,
               height: 72,
@@ -70,9 +70,7 @@ class ManHinhKetQua extends StatelessWidget {
                 size: 38,
               ),
             ),
-
             const SizedBox(height: 12),
-
             Text(
               ketQua.danhGiaXepLoai,
               style: const TextStyle(
@@ -81,10 +79,7 @@ class ManHinhKetQua extends StatelessWidget {
                 color: Colors.black,
               ),
             ),
-
             const SizedBox(height: 14),
-
-            // Thẻ trắng vòng tròn TỔNG ĐIỂM + Combo + Độ chuẩn xác
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
@@ -240,10 +235,7 @@ class ManHinhKetQua extends StatelessWidget {
                 ],
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Chi tiết vòng thi
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -265,9 +257,7 @@ class ManHinhKetQua extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 10),
-
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -306,10 +296,7 @@ class ManHinhKetQua extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 18),
-
-            // Nút Chơi tiếp trận mới
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -347,10 +334,7 @@ class ManHinhKetQua extends StatelessWidget {
                 ),
               ),
             ),
-
             const SizedBox(height: 10),
-
-            // Nút Xem lại đáp án chi tiết
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -359,7 +343,18 @@ class ManHinhKetQua extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => ManHinhXemLaiKetQua(ketQua: ketQua),
+                      builder: (context) => ManHinhXemLaiKetQua(
+                        ketQua: KetQuaVongThi(
+                          tenBoDe: ketQua.tieuDeChuDe,
+                          tongDiem: ketQua.tongDiemDatDuoc,
+                          soCauDung: ketQua.soCauDung,
+                          tongSoCau: ketQua.tongSoCau,
+                          chuoiComboCaoNhat: ketQua.chuoiComboCaoNhat,
+                          thoiGianHoanThanh:
+                              Duration(seconds: ketQua.thoiGianLamGiay),
+                          chiTiet: ketQua.chiTiet,
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -385,10 +380,7 @@ class ManHinhKetQua extends StatelessWidget {
                 ),
               ),
             ),
-
             const SizedBox(height: 10),
-
-            // Hàng 2 nút Chia sẻ & Trang chủ
             Row(
               children: [
                 Expanded(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
+import 'man_hinh_lam_bai.dart';
 
 class ManHinhDanhSachChuDe extends StatefulWidget {
   final String tenNguoiDung;
@@ -42,14 +43,15 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       widget.onChonChuDe!(chuDe);
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Đã chọn chủ đề: ${chuDe.tenChuDe} (${chuDe.id})'),
-          duration: const Duration(seconds: 2),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ManHinhLamBai(
+          maChuDe: chuDe.id,
+          tieuDeHienThi: chuDe.tenChuDe,
         ),
-      );
+      ),
+    );
   }
 
   @override
@@ -147,7 +149,8 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                                 const SizedBox(height: 12),
                                 ElevatedButton.icon(
                                   onPressed: _khamPhaVM.taiDanhSachChuDe,
-                                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      size: 18),
                                   label: const Text('Thử lại'),
                                 ),
                               ],

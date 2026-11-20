@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../models/dap_an.dart';
-import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
+import 'package:ung_dung_do_vui/models/dap_an.dart';
+import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_ket_qua.dart';
 
 class ManHinhLamBai extends StatefulWidget {
@@ -27,6 +27,10 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
       maChuDe: widget.maChuDe,
       tieuDeHienThi: widget.tieuDeHienThi,
     );
+    _viewModel.onHetGio = () {
+      if (!mounted) return;
+      _thucHienNopBai();
+    };
   }
 
   @override
@@ -35,14 +39,18 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
     super.dispose();
   }
 
-  void _xuLyGoiY() {
-    final bool thanhCong = _viewModel.suDungGoiY();
+  void _xuLy5050() {
+    final bool thanhCong = _viewModel.suDung5050();
     if (!thanhCong) {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Bạn đã dùng gợi ý ở câu này hoặc hết lượt gợi ý!'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(
+            _viewModel.daDung5050
+                ? 'Bạn đã sử dụng quyền trợ giúp 50/50 rồi!'
+                : 'Không thể dùng 50/50 sau khi đã chọn đáp án!',
+          ),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -56,6 +64,21 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
   }
 
   void _xuLyNopBai() {
+    final thongBaoXacNhan = _viewModel.kiemTraXacNhanNopBai();
+    if (thongBaoXacNhan != null) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(thongBaoXacNhan),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+    _thucHienNopBai();
+  }
+
+  void _thucHienNopBai() {
     final ketQua = _viewModel.nopBai();
     Navigator.pushReplacement(
       context,
@@ -95,7 +118,40 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
+          if (_viewModel.dangTai) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (_viewModel.thongBaoLoi != null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _viewModel.thongBaoLoi!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: _viewModel.taiDanhSachCauHoi,
+                      child: const Text('Thử lại'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           final cauHoi = _viewModel.cauHienTai;
+          if (cauHoi == null) {
+            return const Center(
+              child: Text('Chủ đề này chưa có câu hỏi trong cơ sở dữ liệu.'),
+            );
+          }
+
           final int? indexDaChon = _viewModel.dapAnDaChonHienTai;
           final bool daTraLoi = _viewModel.daTraLoiCauHienTai;
 
@@ -106,7 +162,6 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
                   child: Column(
                     children: [
-                      // Thanh tiến độ + số câu 11/30
                       Row(
                         children: [
                           Expanded(
@@ -133,10 +188,7 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 12),
-
-                      // Pill thời gian đỏ + nút gợi ý bóng đèn xanh dương
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -159,27 +211,31 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                             ),
                           ),
                           GestureDetector(
-                            onTap: _xuLyGoiY,
+                            onTap: _xuLy5050,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 7,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF2575E6),
+                                color: _viewModel.daDung5050
+                                    ? const Color(0xFF94A3B8)
+                                    : const Color(0xFF2575E6),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.lightbulb_rounded,
+                                    Icons.filter_2_rounded,
                                     color: Color(0xFFFACC15),
                                     size: 16,
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    '${_viewModel.soLanDungGoiY}/${_viewModel.toiDaGoiY}',
+                                    _viewModel.daDung5050
+                                        ? '50/50 (0/1)'
+                                        : '50/50 (1/1)',
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
@@ -192,13 +248,10 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 14),
-
-                      // Khung nội dung câu hỏi + điểm + hình minh họa
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: const Color(0xFFE5E5E5),
                           borderRadius: BorderRadius.circular(18),
@@ -207,116 +260,57 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                             width: 1.1,
                           ),
                         ),
-                        child: Column(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Câu ${_viewModel.cauHienTaiIndex + 1}: ${cauHoi.noiDung}',
+                            Expanded(
+                              child: Text(
+                                'Câu ${_viewModel.cauHienTaiIndex + 1}: ${cauHoi.noiDung}',
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFF475569),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    color: Color(0xFFF59E0B),
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '+${cauHoi.diemThuong}',
                                     style: const TextStyle(
-                                      fontSize: 13.5,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
                                       color: Colors.black,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: const Color(0xFF475569),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.star_rounded,
-                                        color: Color(0xFFF59E0B),
-                                        size: 14,
-                                      ),
-                                      const SizedBox(width: 2),
-                                      Text(
-                                        '+${cauHoi.diemThuong}',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w900,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Center(
-                              child: Container(
-                                width: 200,
-                                height: 112,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Color(0xFF451A03),
-                                      Color(0xFF92400E),
-                                      Color(0xFFD97706),
-                                    ],
-                                  ),
-                                ),
-                                child: const Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.wb_incandescent_rounded,
-                                      color: Color(0xFFFEF08A),
-                                      size: 54,
-                                    ),
-                                  ],
-                                ),
+                                ],
                               ),
                             ),
-                            if (_viewModel.daHienGoiYOCauHienTai) ...[
-                              const SizedBox(height: 10),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFEF9C3),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: const Color(0xFFF59E0B),
-                                  ),
-                                ),
-                                child: Text(
-                                  'Gợi ý: ${cauHoi.goiY}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF854D0E),
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 14),
-
-                      // Đường kẻ "--- Chọn đáp án ---"
                       const Row(
                         children: [
                           Expanded(
@@ -344,11 +338,12 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 14),
-
-                      // Danh sách 4 đáp án A, B, C, D
                       ...List.generate(cauHoi.danhSachDapAn.length, (index) {
+                        if (_viewModel.laDapAnBiAn5050(index)) {
+                          return const SizedBox.shrink();
+                        }
+
                         final DapAn dapAn = cauHoi.danhSachDapAn[index];
                         final bool laDaChon = indexDaChon == index;
                         final bool laDapAnDung = dapAn.laDapAnDung;
@@ -449,8 +444,6 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                   ),
                 ),
               ),
-
-              // Thanh đáy: Câu tiếp theo >> & NỘP BÀI
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 color: Colors.white,
@@ -488,16 +481,21 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                         child: ElevatedButton(
                           onPressed: _xuLyNopBai,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFEF6B6B),
+                            backgroundColor: _viewModel.choXacNhanNop
+                                ? const Color(0xFFF59E0B)
+                                : const Color(0xFFEF6B6B),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
                             elevation: 2,
                           ),
-                          child: const Text(
-                            'NỘP BÀI',
-                            style: TextStyle(
-                              fontSize: 14.5,
+                          child: Text(
+                            _viewModel.choXacNhanNop
+                                ? 'XÁC NHẬN NỘP'
+                                : 'NỘP BÀI',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w900,
                               color: Colors.black,
                             ),
