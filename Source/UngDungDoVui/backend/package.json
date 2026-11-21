@@ -14,6 +14,7 @@
     "express": "^4.21.2",
     "firebase-admin": "^14.5.1",
     "jsonwebtoken": "^9.0.2",
+    "msnodesqlv8": "^6.2.2",
     "mssql": "^11.0.1"
   },
   "devDependencies": {

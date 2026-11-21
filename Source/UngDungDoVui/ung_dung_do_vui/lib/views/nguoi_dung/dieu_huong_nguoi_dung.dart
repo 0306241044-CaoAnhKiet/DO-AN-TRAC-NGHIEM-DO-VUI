@@ -6,7 +6,10 @@ import 'man_hinh_bang_xep_hang.dart';
 import 'man_hinh_ho_so.dart';
 
 class DieuHuongNguoiDung extends StatefulWidget {
-  const DieuHuongNguoiDung({super.key});
+  static int? maNguoiDungMacDinh;
+  final int? maNguoiDungHienTai;
+
+  const DieuHuongNguoiDung({super.key, this.maNguoiDungHienTai});
 
   @override
   State<DieuHuongNguoiDung> createState() => _DieuHuongNguoiDungState();
@@ -15,11 +18,14 @@ class DieuHuongNguoiDung extends StatefulWidget {
 class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
   int selectedIndex = 0;
 
-  final List<Widget> screens = const [
-    ManHinhTrangChu(),
-    ManHinhDanhSachChuDe(),
-    ManHinhBangXepHang(),
-    ManHinhHoSo(),
+  late final List<Widget> screens = [
+    const ManHinhTrangChu(),
+    const ManHinhDanhSachChuDe(),
+    ManHinhBangXepHang(
+      maNguoiDungHienTai:
+          widget.maNguoiDungHienTai ?? DieuHuongNguoiDung.maNguoiDungMacDinh,
+    ),
+    const ManHinhHoSo(),
   ];
 
   @override
@@ -28,9 +34,7 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-
       body: IndexedStack(index: selectedIndex, children: screens),
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {

@@ -84,7 +84,6 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
       }
       return;
     }
-
     // Bước 5: Chuyển hướng theo quyền (Quản trị viên hoặc Người dùng)
     if (viewModel.laQuanTriVien) {
       Navigator.pushReplacement(

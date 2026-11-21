@@ -7,6 +7,8 @@ const nguoiDungRoutes = require('./routes/nguoiDungRoutes');
 const diemDanhRoutes = require('./routes/diemDanhRoutes');
 const chuDeRoutes = require('./routes/chuDeRoutes');
 
+const xepHangRoutes = require('./routes/xepHangRoutes');
+
 const app = express();
 
 app.use(cors());
@@ -22,6 +24,9 @@ app.use('/api/nguoi-dung', nguoiDungRoutes);
 
 // Route điểm danh
 app.use('/api/diem-danh', diemDanhRoutes);
+
+// Route bảng xếp hạng
+app.use('/api/xep-hang', xepHangRoutes);
 
 // Kiểm tra API
 app.get('/', (req, res) => {
