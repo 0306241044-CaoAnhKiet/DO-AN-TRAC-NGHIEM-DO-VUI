@@ -12,6 +12,9 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
   bool dangDoiMatKhau = false;
   String? loiDoiMatKhau;
 
+  bool dangCapNhatHoSo = false;
+  String? loiCapNhatHoSo;
+
   // Lấy thông tin hồ sơ từ API
   Future<void> layThongTinHoSo(int maNguoiDung) async {
     dangTai = true;
@@ -38,6 +41,46 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
       loi = 'Không thể kết nối đến máy chủ!';
     } finally {
       dangTai = false;
+      notifyListeners();
+    }
+  }
+
+  // Cập nhật tên hiển thị và số điện thoại
+  Future<bool> capNhatThongTinHoSo({
+    required int maNguoiDung,
+    String? tenHienThi,
+    String? soDienThoai,
+  }) async {
+    dangCapNhatHoSo = true;
+    loiCapNhatHoSo = null;
+    notifyListeners();
+
+    try {
+      final response = await http
+          .put(
+            Uri.parse('http://10.0.2.2:3000/api/nguoi-dung/ho-so/$maNguoiDung'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'tenHienThi': tenHienThi,
+              'soDienThoai': soDienThoai,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+
+      final Map<String, dynamic> data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        await layThongTinHoSo(maNguoiDung);
+        return true;
+      }
+
+      loiCapNhatHoSo = data['message'] ?? 'Không thể cập nhật thông tin hồ sơ!';
+      return false;
+    } catch (e) {
+      loiCapNhatHoSo = 'Không thể kết nối đến máy chủ!';
+      return false;
+    } finally {
+      dangCapNhatHoSo = false;
       notifyListeners();
     }
   }

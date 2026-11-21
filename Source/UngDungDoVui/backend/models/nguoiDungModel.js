@@ -198,8 +198,10 @@ class NguoiDungModel {
                 ND.MaNguoiDung AS maNguoiDung,
                 ND.TenTaiKhoan AS tenTaiKhoan,
                 ND.TenHienThi AS tenHienThi,
+                ND.SDT AS soDienThoai,
                 ND.AnhDaiDien AS anhDaiDien,
                 ND.DiemSo AS diemSo,
+                
 
                 CB.TenCapBac AS tenCapBac,
 
@@ -258,6 +260,65 @@ class NguoiDungModel {
 
         return result.recordset[0];
     }
+
+
+    // Cập nhật tên hiển thị và số điện thoại
+    static async capNhatThongTinHoSo(maNguoiDung, tenHienThi, soDienThoai) {
+        const pool = await connectDB();
+
+        // Kiểm tra người dùng có tồn tại và đang hoạt động
+        const nguoiDung = await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+                SELECT MaNguoiDung
+                FROM NguoiDung
+                WHERE MaNguoiDung = @maNguoiDung
+                  AND TrangThai = 1
+                  AND (DaXoa = 0 OR DaXoa IS NULL)
+            `);
+
+        if (nguoiDung.recordset.length === 0) {
+            const error = new Error('Không tìm thấy tài khoản người dùng!');
+            error.statusCode = 404;
+            throw error;
+        }
+
+        // Kiểm tra số điện thoại đã thuộc tài khoản khác chưa
+        if (soDienThoai) {
+            const trungSDT = await pool.request()
+                .input('maNguoiDung', sql.Int, maNguoiDung)
+                .input('sdt', sql.VarChar(15), soDienThoai)
+                .query(`
+                    SELECT MaNguoiDung
+                    FROM NguoiDung
+                    WHERE SDT = @sdt
+                      AND MaNguoiDung <> @maNguoiDung
+                      AND (DaXoa = 0 OR DaXoa IS NULL)
+                `);
+
+            if (trungSDT.recordset.length > 0) {
+                const error = new Error('Số điện thoại đã được sử dụng!');
+                error.statusCode = 409;
+                throw error;
+            }
+        }
+
+        // Chỉ cập nhật những trường được nhập
+        await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .input('tenHienThi', sql.NVarChar(200), tenHienThi)
+            .input('sdt', sql.VarChar(15), soDienThoai)
+            .query(`
+                UPDATE NguoiDung
+                SET
+                    TenHienThi = COALESCE(@tenHienThi, TenHienThi),
+                    SDT = COALESCE(@sdt, SDT)
+                WHERE MaNguoiDung = @maNguoiDung
+            `);
+
+        return true;
+    }
+
 }
 
 module.exports = NguoiDungModel;

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
+import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 
 class ManHinhChinhSuaThongTin extends StatefulWidget {
   final String tenHienThi;
@@ -21,6 +23,8 @@ class _ManHinhChinhSuaThongTinState extends State<ManHinhChinhSuaThongTin> {
   final TextEditingController _tenController = TextEditingController();
   final TextEditingController _sdtController = TextEditingController();
 
+  final ThongTinCaNhanViewModel _viewModel = ThongTinCaNhanViewModel();
+
   static const Color xanh = Color(0xFF2879E8);
 
   @override
@@ -34,6 +38,7 @@ class _ManHinhChinhSuaThongTinState extends State<ManHinhChinhSuaThongTin> {
   void dispose() {
     _tenController.dispose();
     _sdtController.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
@@ -84,7 +89,6 @@ class _ManHinhChinhSuaThongTinState extends State<ManHinhChinhSuaThongTin> {
                           : _anhMacDinh(),
                     ),
                   ),
-
                   Positioned(
                     right: -2,
                     bottom: -2,
@@ -155,20 +159,40 @@ class _ManHinhChinhSuaThongTinState extends State<ManHinhChinhSuaThongTin> {
               SizedBox(
                 width: 178,
                 height: 34,
-                child: ElevatedButton(
-                  onPressed: _luuThayDoi,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: xanh,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                  ),
-                  child: const Text(
-                    'Lưu thay đổi',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
+                child: AnimatedBuilder(
+                  animation: _viewModel,
+                  builder: (context, child) {
+                    return ElevatedButton(
+                      onPressed: _viewModel.dangCapNhatHoSo
+                          ? null
+                          : _luuThayDoi,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: xanh,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: xanh.withValues(alpha: 0.6),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                      ),
+                      child: _viewModel.dangCapNhatHoSo
+                          ? const SizedBox(
+                              width: 19,
+                              height: 19,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Lưu thay đổi',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    );
+                  },
                 ),
               ),
 
@@ -255,21 +279,58 @@ class _ManHinhChinhSuaThongTinState extends State<ManHinhChinhSuaThongTin> {
     );
   }
 
-  void _luuThayDoi() {
+  Future<void> _luuThayDoi() async {
     final ten = _tenController.text.trim();
     final sdt = _sdtController.text.trim();
 
-    if (ten.isEmpty) {
-      _thongBao('Vui lòng nhập tên hiển thị');
+    // Chỉ gửi những trường thực sự thay đổi
+    final tenMoi = ten == widget.tenHienThi.trim() ? null : ten;
+    final sdtMoi = sdt == widget.soDienThoai.trim() ? null : sdt;
+
+    if (tenMoi == null && sdtMoi == null) {
+      _thongBao('Bạn chưa thay đổi thông tin nào!');
       return;
     }
 
-    if (sdt.isEmpty) {
-      _thongBao('Vui lòng nhập số điện thoại');
+    if (tenMoi != null && tenMoi.isEmpty) {
+      _thongBao('Tên hiển thị không được để trống!');
       return;
     }
 
-    _thongBao('Thông tin hợp lệ, đang chờ kết nối API.');
+    if (sdtMoi != null && sdtMoi.isEmpty) {
+      _thongBao('Số điện thoại không được để trống!');
+      return;
+    }
+
+    if (sdtMoi != null && !RegExp(r'^[0-9]{9,15}$').hasMatch(sdtMoi)) {
+      _thongBao('Số điện thoại phải có từ 9 đến 15 chữ số!');
+      return;
+    }
+
+    final maNguoiDung = DangNhapViewModel.maNguoiDungHienTai;
+
+    if (maNguoiDung == null) {
+      _thongBao('Không tìm thấy mã người dùng!');
+      return;
+    }
+
+    final thanhCong = await _viewModel.capNhatThongTinHoSo(
+      maNguoiDung: maNguoiDung,
+      tenHienThi: tenMoi,
+      soDienThoai: sdtMoi,
+    );
+
+    if (!mounted) return;
+
+    if (thanhCong) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cập nhật thông tin thành công!')),
+      );
+
+      Navigator.pop(context, true);
+    } else {
+      _thongBao(_viewModel.loiCapNhatHoSo ?? 'Không thể cập nhật thông tin!');
+    }
   }
 
   void _thongBao(String noiDung) {

@@ -596,13 +596,27 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   // CHỈNH SỬA THÔNG TIN
   Widget _chinhSuaThongTin() {
     return InkWell(
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        final ketQua = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const ManHinhChinhSuaThongTin(),
+            builder: (context) => ManHinhChinhSuaThongTin(
+              tenHienThi: nguoiDung.hoTen,
+              soDienThoai: nguoiDung.soDienThoai,
+              anhDaiDien: nguoiDung.anhDaiDien,
+            ),
           ),
         );
+
+        if (!mounted) return;
+
+        if (ketQua == true) {
+          final maNguoiDung = DangNhapViewModel.maNguoiDungHienTai;
+
+          if (maNguoiDung != null) {
+            await _viewModel.layThongTinHoSo(maNguoiDung);
+          }
+        }
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -630,7 +644,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                   ),
                   SizedBox(height: 3),
                   Text(
-                    'Tên, ngày sinh, email liên hệ',
+                    'Tên hiển thị, số điện thoại',
                     style: TextStyle(fontSize: 14, color: Color(0xFF454557)),
                   ),
                 ],

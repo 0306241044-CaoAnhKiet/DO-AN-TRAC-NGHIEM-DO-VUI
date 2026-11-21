@@ -1,5 +1,6 @@
 class NguoiDungModel {
   final String hoTen;
+  final String soDienThoai;
   final String anhDaiDien;
   final int soNgayChuoi;
   final String capBac;
@@ -10,6 +11,7 @@ class NguoiDungModel {
 
   NguoiDungModel({
     required this.hoTen,
+    required this.soDienThoai,
     required this.anhDaiDien,
     required this.soNgayChuoi,
     required this.capBac,
@@ -50,6 +52,8 @@ class NguoiDungModel {
                   json['TenTaiKhoan'] ??
                   '')
               .toString(),
+
+      soDienThoai: (json['soDienThoai'] ?? json['SDT'] ?? '').toString(),
 
       anhDaiDien: (json['anhDaiDien'] ?? json['AnhDaiDien'] ?? '').toString(),
 
