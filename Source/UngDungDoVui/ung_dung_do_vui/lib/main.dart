@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'views/quan_tri/dieu_huong_quan_tri.dart';
-import 'services/theme_manager.dart';
+import 'config/theme_manager.dart';
 import 'viewmodels/quan_tri/cai_dat_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Tải giao diện đã lưu từ SQL Server
   try {
     final viewModel = CaiDatViewModel();
     final giaoDien = await viewModel.layGiaoDien();
@@ -33,7 +32,8 @@ class UngDungQuanTri extends StatelessWidget {
           title: 'Quản Trị Hệ Thống',
           debugShowCheckedModeBanner: false,
           themeMode: themeMode,
-
+          scrollBehavior: const MaterialScrollBehavior().copyWith(
+          overscroll: false,),
           theme: ThemeData(
             primarySwatch: Colors.blue,
             scaffoldBackgroundColor: const Color(0xFFF4F6FA),

@@ -68,11 +68,7 @@ Widget build(BuildContext context) {
   final mauNenThe = colors.surface;
   final mauChuChinh = colors.onSurface;
   final mauChuPhu = colors.onSurfaceVariant;
-
-  // Màu xanh chủ đạo
   const mauXanh = Color(0xFF0A49B5);
-
-  // Icon xanh ở cả hai giao diện
   final mauIcon = theme.brightness == Brightness.dark
       ? const Color(0xFF60A5FA)
       : const Color(0xFF0A49B5);
@@ -90,7 +86,7 @@ Widget build(BuildContext context) {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // BANNER XIN CHÀO
+              
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -169,7 +165,7 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 20),
 
-                // TỔNG QUAN HỆ THỐNG
+     
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -214,7 +210,7 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 12),
 
-                // ĐANG TẢI DỮ LIỆU
+              
                 if (viewModel.dangTai && viewModel.tongQuan == null)
                   Center(
                     child: Padding(
@@ -225,7 +221,7 @@ Widget build(BuildContext context) {
                     ),
                   ),
 
-                // THÔNG BÁO LỖI
+              
                 if (viewModel.loi != null)
                   Container(
                     width: double.infinity,
@@ -265,7 +261,7 @@ Widget build(BuildContext context) {
                     ),
                   ),
 
-                // HAI THẺ THỐNG KÊ
+           
                 Row(
                   children: [
                     Expanded(
@@ -312,7 +308,7 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 12),
 
-                // THỐNG KÊ CÂU HỎI
+       
                 _buildStatCard(
                   icon: Icons.quiz_outlined,
                   value: dinhDangSo(viewModel.tongSoCauHoi),
@@ -331,7 +327,7 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 20),
 
-                // THAO TÁC NHANH
+             
                 Text(
                   'Thao tác nhanh',
                   style: TextStyle(
@@ -346,7 +342,7 @@ Widget build(BuildContext context) {
                
 Row(
   children: [
-    // THÊM CÂU HỎI MỚI
+
     Expanded(
       child: GestureDetector(
         onTap: () {
@@ -406,7 +402,6 @@ Navigator.push(
 
     const SizedBox(width: 12),
 
-    // QUẢN LÝ TÀI KHOẢN
     Expanded(
       child: GestureDetector(
         onTap: () {
@@ -470,7 +465,6 @@ Navigator.push(
     );
   }
 
-  // BADGE
   Widget _buildBadge({
     required String text,
     required Color color,
@@ -496,7 +490,7 @@ Navigator.push(
     );
   }
 
-  // THẺ THỐNG KÊ
+
   Widget _buildStatCard({
     required IconData icon,
     required String value,
