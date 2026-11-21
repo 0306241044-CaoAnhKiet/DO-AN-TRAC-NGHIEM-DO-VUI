@@ -186,6 +186,78 @@ class NguoiDungModel {
 
         return result.recordset[0];
     }
+
+    // Lấy thông tin hồ sơ người dùng
+    static async layThongTinHoSo(maNguoiDung) {
+        const pool = await connectDB();
+
+        const result = await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+            SELECT
+                ND.MaNguoiDung AS maNguoiDung,
+                ND.TenTaiKhoan AS tenTaiKhoan,
+                ND.TenHienThi AS tenHienThi,
+                ND.AnhDaiDien AS anhDaiDien,
+                ND.DiemSo AS diemSo,
+
+                CB.TenCapBac AS tenCapBac,
+
+                ISNULL(DD.ChuoiDiemDanh, 0) AS chuoiNgay,
+
+                ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
+                ISNULL(TK.TongCauDung, 0) AS tongCauDung,
+                ISNULL(TK.TongCauSai, 0) AS tongCauSai
+
+            FROM NguoiDung ND
+
+            LEFT JOIN CapBac CB
+                ON ND.MaCapBac = CB.MaCapBac
+
+            OUTER APPLY (
+                SELECT TOP 1
+                    ChuoiDiemDanh
+                FROM DiemDanhHangNgay
+                WHERE MaNguoiDung = ND.MaNguoiDung
+                ORDER BY NgayDiemDanh DESC
+            ) DD
+
+            OUTER APPLY (
+                SELECT TOP 1
+                    SoCauDaTraLoi,
+                    TongCauDung,
+                    TongCauSai
+                FROM ThongKeNguoiDung
+                WHERE MaNguoiDung = ND.MaNguoiDung
+                ORDER BY MaThongKe DESC
+            ) TK
+
+            WHERE ND.MaNguoiDung = @maNguoiDung
+                AND ND.TrangThai = 1
+                AND (ND.DaXoa = 0 OR ND.DaXoa IS NULL)
+        `);
+
+        return result.recordset[0];
+    }
+
+    // Tìm người dùng theo mã người dùng để đổi mật khẩu
+    static async timNguoiDungTheoMa(maNguoiDung) {
+        const pool = await connectDB();
+
+        const result = await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+            SELECT
+                MaNguoiDung,
+                MatKhau,
+                TrangThai,
+                DaXoa
+            FROM NguoiDung
+            WHERE MaNguoiDung = @maNguoiDung
+        `);
+
+        return result.recordset[0];
+    }
 }
 
 module.exports = NguoiDungModel;

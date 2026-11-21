@@ -16,4 +16,7 @@ router.post('/quen-mat-khau/kiem-tra-sdt', AuthController.kiemTraSoDienThoai);
 // Quên mật khẩu: xác minh OTP và đổi mật khẩu
 router.post('/quen-mat-khau/doi-mat-khau', AuthController.doiMatKhau);
 
+// Đổi mật khẩu trong hồ sơ
+router.put('/doi-mat-khau', AuthController.doiMatKhauHoSo);
+
 module.exports = router;

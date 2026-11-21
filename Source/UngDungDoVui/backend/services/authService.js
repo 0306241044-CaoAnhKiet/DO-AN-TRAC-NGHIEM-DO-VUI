@@ -224,6 +224,66 @@ class AuthService {
 
         return true;
     }
+
+    // ĐỔI MẬT KHẨU TRONG HỒ SƠ
+    static async doiMatKhauHoSo(maNguoiDung, matKhauCu, matKhauMoi) {
+        if (!maNguoiDung || !Number.isInteger(Number(maNguoiDung))) {
+            throw taoLoi('Mã người dùng không hợp lệ!', 400);
+        }
+
+        if (!matKhauCu || !matKhauMoi) {
+            throw taoLoi('Vui lòng nhập đầy đủ thông tin!', 400);
+        }
+
+        if (matKhauMoi.length < 6) {
+            throw taoLoi('Mật khẩu mới phải có ít nhất 6 ký tự!', 400);
+        }
+
+        if (matKhauCu === matKhauMoi) {
+            throw taoLoi('Mật khẩu mới không được trùng mật khẩu hiện tại!', 400);
+        }
+
+        const nguoiDung = await NguoiDungModel.timNguoiDungTheoMa(
+            Number(maNguoiDung)
+        );
+
+        if (!nguoiDung || nguoiDung.DaXoa === true || nguoiDung.DaXoa === 1) {
+            throw taoLoi('Không tìm thấy tài khoản!', 404);
+        }
+
+        if (nguoiDung.TrangThai === false || nguoiDung.TrangThai === 0) {
+            throw taoLoi('Tài khoản đang bị khóa!', 403);
+        }
+
+        // Kiểm tra mật khẩu hiện tại
+        const laMatKhauMaHoa = /^\$2[aby]\$/.test(nguoiDung.MatKhau);
+
+        let matKhauHopLe = false;
+
+        if (laMatKhauMaHoa) {
+            matKhauHopLe = await bcrypt.compare(
+                matKhauCu,
+                nguoiDung.MatKhau
+            );
+        } else {
+            // Hỗ trợ tài khoản cũ chưa mã hóa mật khẩu
+            matKhauHopLe = matKhauCu === nguoiDung.MatKhau;
+        }
+
+        if (!matKhauHopLe) {
+            throw taoLoi('Mật khẩu hiện tại không chính xác!', 400);
+        }
+
+        // Mã hóa mật khẩu mới trước khi lưu SQL
+        const matKhauMaHoa = await bcrypt.hash(matKhauMoi, 10);
+
+        await NguoiDungModel.capNhatMatKhau(
+            nguoiDung.MaNguoiDung,
+            matKhauMaHoa
+        );
+
+        return true;
+    }
 }
 
 module.exports = AuthService;

@@ -14,6 +14,8 @@ class DangNhapViewModel extends ChangeNotifier {
   String? token;
   Map<String, dynamic>? nguoiDung;
 
+  static int? maNguoiDungHienTai;
+
   // Kiểm tra định dạng tài khoản / số điện thoại (Ngoại lệ 4a)
   String? _kiemTraTaiKhoan(String value) {
     final taiKhoan = value.trim();
@@ -88,7 +90,9 @@ class DangNhapViewModel extends ChangeNotifier {
       final response = await http
           .post(
             // Uri.parse('http://localhost:3000/api/auth/dang-nhap'), // chạy trên Chrome
-            Uri.parse('http://10.0.2.2:3000/api/auth/dang-nhap'), // chạy trên Android ảo
+            Uri.parse(
+              'http://10.0.2.2:3000/api/auth/dang-nhap',
+            ), // chạy trên Android ảo
             // Uri.parse('http://192.168.2.3:3000/api/auth/dang-nhap'), // chạy trên điện thoại thật
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
@@ -103,6 +107,9 @@ class DangNhapViewModel extends ChangeNotifier {
       if (response.statusCode == 200 && data['success'] == true) {
         token = data['data']['token'];
         nguoiDung = Map<String, dynamic>.from(data['data']['nguoiDung']);
+
+        maNguoiDungHienTai = int.tryParse(nguoiDung!['maNguoiDung'].toString());
+
         return true;
       }
 
