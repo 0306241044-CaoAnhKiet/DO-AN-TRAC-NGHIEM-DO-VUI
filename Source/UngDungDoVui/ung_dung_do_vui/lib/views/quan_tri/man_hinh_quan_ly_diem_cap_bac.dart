@@ -15,16 +15,14 @@ class ManHinhQuanLyDiemCapBac extends StatefulWidget {
 
 class _ManHinhQuanLyDiemCapBacState
     extends State<ManHinhQuanLyDiemCapBac> {
-  static const Color xanh = Color(0xFF064BC2);
+  static const Color xanh = Color(0xFF0A49B5);
   static const Color xanhDam = Color(0xFF0345B5);
-  static const Color xanhNhat = Color(0xFFEEF2FF);
-  static const Color nen = Color(0xFFF4F6FA);
-  static const Color chu = Color(0xFF1E293B);
-  static const Color chuPhu = Color(0xFF64748B);
 
   final CapBacViewModel capBacVM = CapBacViewModel();
   final TextEditingController timKiemCtrl = TextEditingController();
-
+final TextEditingController _tenRankCtrl = TextEditingController();
+final TextEditingController _diemRankCtrl = TextEditingController();
+final TextEditingController _suaDiemCtrl = TextEditingController();
   List<CapBac> danhSachRank = [];
   List<NguoiDung> danhSachNguoiDung = [];
 
@@ -32,8 +30,28 @@ class _ManHinhQuanLyDiemCapBacState
   bool dangXuLy = false;
   String? loi;
 
-  // Icon dành riêng cho cấp bậc.
-  // Vẫn lưu IconKey dạng String trong SQL Server.
+  Color get _mauNen =>
+      Theme.of(context).scaffoldBackgroundColor;
+
+  Color get _mauThe =>
+      Theme.of(context).colorScheme.surface;
+
+  Color get _mauChu =>
+      Theme.of(context).colorScheme.onSurface;
+
+  Color get _mauChuPhu =>
+      Theme.of(context).colorScheme.onSurfaceVariant;
+
+  Color get _mauNenPhu =>
+      Theme.of(context).colorScheme.surfaceContainerHighest;
+
+  Color get _mauVien => _dangToi
+    ? const Color(0xFF293548)
+    : const Color(0xFFF1F3F5);
+
+  bool get _dangToi =>
+      Theme.of(context).brightness == Brightness.dark;
+
   final List<Map<String, dynamic>> iconsList = [
     {
       'icon': Icons.military_tech,
@@ -68,15 +86,19 @@ class _ManHinhQuanLyDiemCapBacState
     taiDuLieu();
   }
 
-  @override
-  void dispose() {
-    timKiemCtrl.dispose();
-    super.dispose();
-  }
+@override
+void dispose() {
+  timKiemCtrl.dispose();
 
-  // =========================================================
-  // TẢI DỮ LIỆU
-  // =========================================================
+  _tenRankCtrl.dispose();
+  _diemRankCtrl.dispose();
+  _suaDiemCtrl.dispose();
+
+  capBacVM.dispose();
+
+  super.dispose();
+}
+
 
   Future<void> taiDuLieu() async {
     if (!mounted) return;
@@ -121,14 +143,14 @@ class _ManHinhQuanLyDiemCapBacState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
+        backgroundColor: _dangToi
+            ? const Color(0xFF334155)
+            : xanh,
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  // =========================================================
-  // HÀM HỖ TRỢ
-  // =========================================================
 
   String dinhDangDiem(int diem) {
     return diem.toString().replaceAllMapped(
@@ -137,8 +159,6 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  // Tìm IconData theo IconKey từ database.
-  // Các key cũ như park_outlined, stars sẽ hiển thị icon huy hiệu mặc định.
   IconData iconTuKey(String? key) {
     final index = iconsList.indexWhere(
       (item) => item['key'] == key,
@@ -175,8 +195,6 @@ class _ManHinhQuanLyDiemCapBacState
     return colors[index % colors.length];
   }
 
-  // Lấy chữ viết tắt từ tên người dùng.
-  // Ví dụ: Trần Minh Quân -> MQ.
   String vietTatTen(String ten) {
     final parts = ten
         .trim()
@@ -185,6 +203,7 @@ class _ManHinhQuanLyDiemCapBacState
         .toList();
 
     if (parts.isEmpty) return '?';
+
     if (parts.length == 1) {
       return parts.first.substring(0, 1).toUpperCase();
     }
@@ -202,12 +221,12 @@ class _ManHinhQuanLyDiemCapBacState
   InputDecoration _input(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
+      hintStyle: TextStyle(
         fontSize: 13,
-        color: Color(0xFF94A3B8),
+        color: _mauChuPhu,
       ),
       filled: true,
-      fillColor: xanhNhat,
+      fillColor: _mauNenPhu,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 14,
         vertical: 12,
@@ -222,23 +241,20 @@ class _ManHinhQuanLyDiemCapBacState
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: xanh, width: 1.3),
+        borderSide: const BorderSide(
+          color: xanh,
+          width: 1.3,
+        ),
       ),
     );
   }
 
-  // =========================================================
-  // THÊM / SỬA CẤP BẬC
-  // =========================================================
-
   Future<void> moPopupRank({CapBac? rank}) async {
-    final tenCtrl = TextEditingController(
-      text: rank?.tenCapBac ?? '',
-    );
+ final tenCtrl = _tenRankCtrl
+  ..text = rank?.tenCapBac ?? '';
 
-    final diemCtrl = TextEditingController(
-      text: rank?.diemYeuCau.toString() ?? '0',
-    );
+final diemCtrl = _diemRankCtrl
+  ..text = rank?.diemYeuCau.toString() ?? '0';
 
     int selectedIconIdx = iconsList.indexWhere(
       (item) => item['key'] == rank?.iconKey,
@@ -249,9 +265,12 @@ class _ManHinhQuanLyDiemCapBacState
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return Dialog(
+              backgroundColor: colors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -274,31 +293,39 @@ class _ManHinhQuanLyDiemCapBacState
                             rank == null
                                 ? 'Thêm cấp bậc'
                                 : 'Sửa cấp bậc',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
+                              color: colors.onSurface,
                             ),
                           ),
                         ),
                         IconButton(
                           onPressed: () =>
                               Navigator.pop(dialogContext),
-                          icon: const Icon(Icons.close),
+                          icon: Icon(
+                            Icons.close,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
 
                     const SizedBox(height: 12),
 
-                    const Text(
+                    Text(
                       'Tên cấp bậc *',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
                     ),
                     const SizedBox(height: 6),
 
                     TextField(
                       controller: tenCtrl,
                       maxLength: 50,
+                      style: TextStyle(color: colors.onSurface),
                       decoration: _input(
                         'Nhập tên cấp bậc',
                       ).copyWith(counterText: ''),
@@ -306,15 +333,19 @@ class _ManHinhQuanLyDiemCapBacState
 
                     const SizedBox(height: 10),
 
-                    const Text(
+                    Text(
                       'Điểm yêu cầu *',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
                     ),
                     const SizedBox(height: 6),
 
                     TextField(
                       controller: diemCtrl,
                       keyboardType: TextInputType.number,
+                      style: TextStyle(color: colors.onSurface),
                       decoration: _input(
                         'Nhập điểm tối thiểu',
                       ).copyWith(suffixText: 'điểm'),
@@ -322,9 +353,12 @@ class _ManHinhQuanLyDiemCapBacState
 
                     const SizedBox(height: 14),
 
-                    const Text(
+                    Text(
                       'Biểu tượng cấp bậc',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
                     ),
 
                     const SizedBox(height: 10),
@@ -333,7 +367,7 @@ class _ManHinhQuanLyDiemCapBacState
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: nen,
+                        color: _mauNenPhu,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
@@ -341,19 +375,20 @@ class _ManHinhQuanLyDiemCapBacState
                           Row(
                             children: [
                               CircleAvatar(
-                                backgroundColor: xanhNhat,
+                                backgroundColor: colors.primaryContainer,
                                 child: Icon(
                                   iconsList[selectedIconIdx]['icon']
                                       as IconData,
-                                  color: xanh,
+                                  color: colors.primary,
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Text(
                                 iconsList[selectedIconIdx]['label']
                                     as String,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w600,
+                                  color: colors.onSurface,
                                 ),
                               ),
                             ],
@@ -384,13 +419,13 @@ class _ManHinhQuanLyDiemCapBacState
                                     decoration: BoxDecoration(
                                       color: selected
                                           ? xanh
-                                          : Colors.white,
+                                          : colors.surface,
                                       borderRadius:
                                           BorderRadius.circular(10),
                                       border: Border.all(
                                         color: selected
                                             ? xanh
-                                            : const Color(0xFFE2E8F0),
+                                            : colors.outlineVariant,
                                       ),
                                     ),
                                     child: Icon(
@@ -398,7 +433,7 @@ class _ManHinhQuanLyDiemCapBacState
                                           as IconData,
                                       color: selected
                                           ? Colors.white
-                                          : xanh,
+                                          : colors.primary,
                                       size: 25,
                                     ),
                                   ),
@@ -468,8 +503,7 @@ class _ManHinhQuanLyDiemCapBacState
       },
     );
 
-    tenCtrl.dispose();
-    diemCtrl.dispose();
+    
 
     if (result == null || !mounted) return;
 
@@ -509,34 +543,40 @@ class _ManHinhQuanLyDiemCapBacState
     }
   }
 
-  // =========================================================
-  // XÓA CẤP BẬC
-  // =========================================================
 
   Future<void> xacNhanXoaRank(CapBac rank) async {
     final dongY = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Xóa cấp bậc?'),
-        content: Text(
-          'Bạn có chắc muốn xóa cấp bậc "${rank.tenCapBac}"? '
-          'Nếu có người dùng đang sử dụng, hệ thống sẽ không cho xóa.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+      builder: (ctx) {
+        final colors = Theme.of(ctx).colorScheme;
+
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          title: Text(
+            'Xóa cấp bậc?',
+            style: TextStyle(color: colors.onSurface),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          content: Text(
+            'Bạn có chắc muốn xóa cấp bậc "${rank.tenCapBac}"? '
+            'Nếu có người dùng đang sử dụng, hệ thống sẽ không cho xóa.',
+            style: TextStyle(color: colors.onSurfaceVariant),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Hủy'),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xóa'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Xóa'),
+            ),
+          ],
+        );
+      },
     );
 
     if (dongY != true || !mounted) return;
@@ -558,14 +598,10 @@ class _ManHinhQuanLyDiemCapBacState
     }
   }
 
-  // =========================================================
-  // POPUP SỬA ĐIỂM NGƯỜI DÙNG
-  // =========================================================
 
   Future<void> suaDiemNguoiDung(NguoiDung user) async {
-    final ctrl = TextEditingController(
-      text: user.diemSo.toString(),
-    );
+    final ctrl = _suaDiemCtrl
+  ..text = user.diemSo.toString();
 
     final ten = tenNguoiDung(user);
 
@@ -573,7 +609,10 @@ class _ManHinhQuanLyDiemCapBacState
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
         return Dialog(
+          backgroundColor: colors.surface,
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 24,
@@ -588,7 +627,7 @@ class _ManHinhQuanLyDiemCapBacState
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Tiêu đề popup
+     
                     Row(
                       children: [
                         const Icon(
@@ -597,7 +636,7 @@ class _ManHinhQuanLyDiemCapBacState
                           size: 27,
                         ),
                         const SizedBox(width: 8),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment:
                                 CrossAxisAlignment.start,
@@ -607,13 +646,14 @@ class _ManHinhQuanLyDiemCapBacState
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
+                                  color: colors.onSurface,
                                 ),
                               ),
                               Text(
                                 'Cập nhật điểm theo chủ đề và xét hạng',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: chuPhu,
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -622,17 +662,20 @@ class _ManHinhQuanLyDiemCapBacState
                         IconButton(
                           onPressed: () =>
                               Navigator.pop(dialogContext),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close,
-                            color: chuPhu,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
 
-                    const Divider(height: 18),
+                    Divider(
+                      height: 18,
+                      color: colors.outlineVariant,
+                    ),
 
-                    // Thông tin người dùng
+          
                     Row(
                       children: [
                         CircleAvatar(
@@ -660,9 +703,10 @@ class _ManHinhQuanLyDiemCapBacState
                                       ten,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
+                                        color: colors.onSurface,
                                       ),
                                     ),
                                   ),
@@ -675,7 +719,7 @@ class _ManHinhQuanLyDiemCapBacState
                                         vertical: 3,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: xanhNhat,
+                                        color: colors.primaryContainer,
                                         borderRadius:
                                             BorderRadius.circular(5),
                                       ),
@@ -683,8 +727,8 @@ class _ManHinhQuanLyDiemCapBacState
                                         user.tenCapBac,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: xanh,
+                                        style: TextStyle(
+                                          color: colors.onPrimaryContainer,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -695,9 +739,9 @@ class _ManHinhQuanLyDiemCapBacState
                               ),
                               Text(
                                 'ID: ${user.maHienThi}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: chuPhu,
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -715,11 +759,11 @@ class _ManHinhQuanLyDiemCapBacState
                                 color: xanh,
                               ),
                             ),
-                            const Text(
+                            Text(
                               'Tổng điểm hiện tại',
                               style: TextStyle(
                                 fontSize: 10,
-                                color: chuPhu,
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -729,11 +773,12 @@ class _ManHinhQuanLyDiemCapBacState
 
                     const SizedBox(height: 12),
 
-                    // Ô nhập điểm
+           
                     TextField(
                       controller: ctrl,
                       autofocus: true,
                       keyboardType: TextInputType.number,
+                      style: TextStyle(color: colors.onSurface),
                       decoration: _input('').copyWith(
                         hintText: 'Nhập điểm mới',
                         suffixText: 'điểm',
@@ -747,7 +792,7 @@ class _ManHinhQuanLyDiemCapBacState
 
                     const SizedBox(height: 14),
 
-                    // Nút hủy và lưu
+              
                     Row(
                       children: [
                         Expanded(
@@ -755,9 +800,8 @@ class _ManHinhQuanLyDiemCapBacState
                             height: 44,
                             child: TextButton(
                               style: TextButton.styleFrom(
-                                backgroundColor:
-                                    const Color(0xFFE7EDFF),
-                                foregroundColor: chu,
+                                backgroundColor: colors.surfaceContainerHighest,
+                                foregroundColor: colors.onSurface,
                                 shape: RoundedRectangleBorder(
                                   borderRadius:
                                       BorderRadius.circular(10),
@@ -821,7 +865,7 @@ class _ManHinhQuanLyDiemCapBacState
       },
     );
 
-    ctrl.dispose();
+   
 
     if (diem == null || !mounted) return;
 
@@ -849,36 +893,42 @@ class _ManHinhQuanLyDiemCapBacState
     }
   }
 
-  // =========================================================
-  // RESET MÙA MỚI
-  // =========================================================
 
   Future<void> resetMuaMoi() async {
     final dongY = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Reset xếp hạng mùa mới?'),
-        content: const Text(
-          'Tất cả người dùng không phải Admin sẽ được đưa về '
-          '0 điểm và cấp bậc thấp nhất. Tài khoản Admin không '
-          'bị ảnh hưởng. Lịch sử trong BaiLam, ChiTietLamBai '
-          'và LichSuTraLoi được giữ nguyên.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+      builder: (ctx) {
+        final colors = Theme.of(ctx).colorScheme;
+
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          title: Text(
+            'Reset xếp hạng mùa mới?',
+            style: TextStyle(color: colors.onSurface),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          content: Text(
+            'Tất cả người dùng không phải Admin sẽ được đưa về '
+            '0 điểm và cấp bậc thấp nhất. Tài khoản Admin không '
+            'bị ảnh hưởng. Lịch sử trong BaiLam, ChiTietLamBai '
+            'và LichSuTraLoi được giữ nguyên.',
+            style: TextStyle(color: colors.onSurfaceVariant),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Hủy'),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xác nhận reset'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Xác nhận reset'),
+            ),
+          ],
+        );
+      },
     );
 
     if (dongY != true || !mounted) return;
@@ -905,9 +955,6 @@ class _ManHinhQuanLyDiemCapBacState
     }
   }
 
-  // =========================================================
-  // GIAO DIỆN DANH SÁCH CẤP BẬC
-  // =========================================================
 
   Widget _buildDanhSachRank() {
     return _khung(
@@ -916,7 +963,7 @@ class _ManHinhQuanLyDiemCapBacState
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -925,13 +972,14 @@ class _ManHinhQuanLyDiemCapBacState
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: _mauChu,
                       ),
                     ),
                     Text(
                       'Quản lý tên, mốc điểm và biểu tượng',
                       style: TextStyle(
                         fontSize: 12,
-                        color: chuPhu,
+                        color: _mauChuPhu,
                       ),
                     ),
                   ],
@@ -953,7 +1001,10 @@ class _ManHinhQuanLyDiemCapBacState
           const SizedBox(height: 14),
 
           if (danhSachRank.isEmpty)
-            const Text('Chưa có cấp bậc nào.'),
+            Text(
+              'Chưa có cấp bậc nào.',
+              style: TextStyle(color: _mauChuPhu),
+            ),
 
           ...danhSachRank.asMap().entries.map((entry) {
             final i = entry.key;
@@ -966,7 +1017,7 @@ class _ManHinhQuanLyDiemCapBacState
                 vertical: 12,
               ),
               decoration: BoxDecoration(
-                color: nen,
+                color: _mauNenPhu,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -990,18 +1041,18 @@ class _ManHinhQuanLyDiemCapBacState
                       children: [
                         Text(
                           rank.tenCapBac,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
-                            color: chu,
+                            color: _mauChu,
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           'Từ ${dinhDangDiem(rank.diemYeuCau)} điểm',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: chuPhu,
+                            color: _mauChuPhu,
                           ),
                         ),
                       ],
@@ -1036,25 +1087,26 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  // =========================================================
-  // GIAO DIỆN RESET MÙA MỚI
-  // =========================================================
 
   Widget _buildResetMuaMoi() {
     return _khung(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.restart_alt, color: Colors.red),
-              SizedBox(width: 8),
+              const Icon(
+                Icons.restart_alt,
+                color: Colors.red,
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Reset Xếp Hạng Mùa Mới',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    color: _mauChu,
                   ),
                 ),
               ),
@@ -1063,12 +1115,12 @@ class _ManHinhQuanLyDiemCapBacState
 
           const SizedBox(height: 8),
 
-          const Text(
+          Text(
             'Reset tất cả người dùng trừ Admin về 0 điểm '
             'và cấp bậc thấp nhất. Không xóa lịch sử làm bài.',
             style: TextStyle(
               fontSize: 12,
-              color: chuPhu,
+              color: _mauChuPhu,
             ),
           ),
 
@@ -1094,9 +1146,6 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  // =========================================================
-  // THẺ NGƯỜI DÙNG
-  // =========================================================
 
   Widget _buildUserCard(NguoiDung user) {
     final ten = tenNguoiDung(user);
@@ -1121,12 +1170,13 @@ class _ManHinhQuanLyDiemCapBacState
           vertical: 12,
         ),
         decoration: BoxDecoration(
-          color: xanhNhat,
+          color: _mauThe,
           borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: _mauVien),
         ),
         child: Row(
           children: [
-            // Avatar
+           
             CircleAvatar(
               radius: 25,
               backgroundColor: mauAvatar,
@@ -1142,7 +1192,6 @@ class _ManHinhQuanLyDiemCapBacState
 
             const SizedBox(width: 11),
 
-            // Tên, cấp bậc và mã người dùng
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1154,10 +1203,10 @@ class _ManHinhQuanLyDiemCapBacState
                     children: [
                       Text(
                         ten,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: chu,
+                          color: _mauChu,
                         ),
                       ),
 
@@ -1167,15 +1216,19 @@ class _ManHinhQuanLyDiemCapBacState
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD6E4FF),
+                          color: _dangToi
+                              ? const Color(0xFF1E3A5F)
+                              : const Color(0xFFD6E4FF),
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
                           user.tenCapBac.isEmpty
                               ? 'Chưa xếp hạng'
                               : user.tenCapBac,
-                          style: const TextStyle(
-                            color: xanhDam,
+                          style: TextStyle(
+                            color: _dangToi
+                                ? const Color(0xFF93C5FD)
+                                : xanhDam,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1188,9 +1241,9 @@ class _ManHinhQuanLyDiemCapBacState
 
                   Text(
                     'ID: ${user.maHienThi}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF475569),
+                      color: _mauChuPhu,
                     ),
                   ),
                 ],
@@ -1199,7 +1252,6 @@ class _ManHinhQuanLyDiemCapBacState
 
             const SizedBox(width: 8),
 
-            // Điểm căn phải
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -1211,11 +1263,11 @@ class _ManHinhQuanLyDiemCapBacState
                     color: xanh,
                   ),
                 ),
-                const Text(
+                Text(
                   'điểm',
                   style: TextStyle(
                     fontSize: 11,
-                    color: chuPhu,
+                    color: _mauChuPhu,
                   ),
                 ),
               ],
@@ -1226,30 +1278,28 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  // =========================================================
-  // QUẢN LÝ ĐIỂM NGƯỜI DÙNG
-  // =========================================================
 
   Widget _buildQuanLyNguoiDung(List<NguoiDung> users) {
     return _khung(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Quản Lý Điểm Người Dùng',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
+              color: _mauChu,
             ),
           ),
 
           const SizedBox(height: 4),
 
-          const Text(
+          Text(
             'Dữ liệu lấy trực tiếp từ SQL Server.',
             style: TextStyle(
               fontSize: 12,
-              color: chuPhu,
+              color: _mauChuPhu,
             ),
           ),
 
@@ -1258,12 +1308,13 @@ class _ManHinhQuanLyDiemCapBacState
           TextField(
             controller: timKiemCtrl,
             onChanged: (_) => setState(() {}),
+            style: TextStyle(color: _mauChu),
             decoration: _input(
               'Tìm theo tên, tài khoản, SĐT hoặc mã người dùng',
             ).copyWith(
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search,
-                color: chuPhu,
+                color: _mauChuPhu,
               ),
               suffixIcon: timKiemCtrl.text.isNotEmpty
                   ? IconButton(
@@ -1271,7 +1322,10 @@ class _ManHinhQuanLyDiemCapBacState
                         timKiemCtrl.clear();
                         setState(() {});
                       },
-                      icon: const Icon(Icons.close),
+                      icon: Icon(
+                        Icons.close,
+                        color: _mauChuPhu,
+                      ),
                     )
                   : null,
             ),
@@ -1280,10 +1334,13 @@ class _ManHinhQuanLyDiemCapBacState
           const SizedBox(height: 12),
 
           if (users.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(18),
+            Padding(
+              padding: const EdgeInsets.all(18),
               child: Center(
-                child: Text('Không có người dùng phù hợp.'),
+                child: Text(
+                  'Không có người dùng phù hợp.',
+                  style: TextStyle(color: _mauChuPhu),
+                ),
               ),
             ),
 
@@ -1293,24 +1350,28 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  // =========================================================
-  // KHUNG GIAO DIỆN
-  // =========================================================
 
   Widget _khung({required Widget child}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _mauVien),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(
+              _dangToi ? 0.12 : 0.035,
+            ),
+            blurRadius: 7,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: child,
     );
   }
 
-  // =========================================================
-  // BUILD
-  // =========================================================
 
   @override
   Widget build(BuildContext context) {
@@ -1325,7 +1386,7 @@ class _ManHinhQuanLyDiemCapBacState
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: _mauNen,
       appBar: buildAdminAppBar(
         title: 'Xét Điểm & Hạng',
       ),
@@ -1334,7 +1395,9 @@ class _ManHinhQuanLyDiemCapBacState
               danhSachRank.isEmpty &&
               danhSachNguoiDung.isEmpty
           ? const Center(
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(
+                color: xanh,
+              ),
             )
           : loi != null &&
                   danhSachRank.isEmpty &&
@@ -1354,6 +1417,7 @@ class _ManHinhQuanLyDiemCapBacState
                         Text(
                           loi!,
                           textAlign: TextAlign.center,
+                          style: TextStyle(color: _mauChu),
                         ),
                         const SizedBox(height: 12),
                         ElevatedButton.icon(
@@ -1368,6 +1432,7 @@ class _ManHinhQuanLyDiemCapBacState
               : Stack(
                   children: [
                     RefreshIndicator(
+                      color: xanh,
                       onRefresh: taiDuLieu,
                       child: ListView(
                         padding: const EdgeInsets.all(16),
@@ -1392,7 +1457,9 @@ class _ManHinhQuanLyDiemCapBacState
                         child: Container(
                           color: Colors.black.withOpacity(0.08),
                           child: const Center(
-                            child: CircularProgressIndicator(),
+                            child: CircularProgressIndicator(
+                              color: xanh,
+                            ),
                           ),
                         ),
                       ),
