@@ -1,11 +1,11 @@
 import '../models/cau_hoi.dart';
-import '../services/api_service.dart';
+import '../services/cau_hoi_service.dart';
 
 class CauHoiRepository {
-  final ApiService apiService;
+  final CauHoiService apiService;
 
-  CauHoiRepository({ApiService? apiService})
-      : apiService = apiService ?? ApiService();
+  CauHoiRepository({CauHoiService? apiService})
+      : apiService = apiService ?? CauHoiService();
 
   Future<Map<String, dynamic>> getDanhSach({
     int page = 1,

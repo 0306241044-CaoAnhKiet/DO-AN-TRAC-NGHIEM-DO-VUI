@@ -25,10 +25,22 @@ class _ManHinhQuanLyCauHoiDapAnState
     extends State<ManHinhQuanLyCauHoiDapAn> {
   static const Color xanh = Color(0xFF0A49B5);
   static const Color xanhButton = Color(0xFF1D6CE0);
-  static const Color xanhNhat = Color(0xFFD6E4FF);
-  static const Color nen = Color(0xFFF8FAFC);
-  static const Color chuDam = Color(0xFF0F172A);
-  static const Color chuPhu = Color(0xFF64748B);
+  Color get nen => Theme.of(context).scaffoldBackgroundColor;
+  Color get chuDam => Theme.of(context).colorScheme.onSurface;
+  Color get chuPhu => Theme.of(context).colorScheme.onSurfaceVariant;
+  Color get xanhNhat => _dangToi
+      ? Color(0xFF1E3A5F)
+      : Color(0xFFD6E4FF);
+
+  bool get _dangToi =>
+      Theme.of(context).brightness == Brightness.dark;
+  Color get _mauThe => Theme.of(context).colorScheme.surface;
+  Color get _mauNenPhu => _dangToi
+      ? Color(0xFF263449)
+      : Color(0xFFF1F5F9);
+  Color get _mauVien => _dangToi
+      ? Color(0xFF293548)
+      : Color(0xFFE2E8F0);
 
   late final CauHoiViewModel cauHoiVM;
   final ChuDeRepository chuDeRepository = ChuDeRepository();
@@ -107,7 +119,7 @@ class _ManHinhQuanLyCauHoiDapAnState
     searchDebounce?.cancel();
 
     searchDebounce = Timer(
-      const Duration(milliseconds: 450),
+      Duration(milliseconds: 450),
       () {
         if (!mounted) return;
 
@@ -156,9 +168,9 @@ class _ManHinhQuanLyCauHoiDapAnState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(noiDung),
-        backgroundColor: loi ? const Color(0xFFDC2626) : const Color(0xFF15803D),
+        backgroundColor: loi ? Color(0xFFDC2626) : Color(0xFF15803D),
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
+        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -191,13 +203,13 @@ class _ManHinhQuanLyCauHoiDapAnState
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              backgroundColor: Colors.white,
-              insetPadding: const EdgeInsets.symmetric(
+              backgroundColor: _mauThe,
+              insetPadding: EdgeInsets.symmetric(
                 horizontal: 18,
                 vertical: 24,
               ),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,11 +220,11 @@ class _ManHinhQuanLyCauHoiDapAnState
                       subtitle: 'Tạo câu hỏi cho ngân hàng đề thi',
                     ),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
 
                     _buildLabel('Chủ đề'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     _buildTopicDropdown(
                       value: selectedMaChuDe,
@@ -223,11 +235,11 @@ class _ManHinhQuanLyCauHoiDapAnState
                       },
                     ),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     _buildLabel('Nội dung câu hỏi'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     _buildQuestionInput(
                       controller: questionCtrl,
@@ -235,11 +247,11 @@ class _ManHinhQuanLyCauHoiDapAnState
                       onChanged: () => setDialogState(() {}),
                     ),
 
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
 
                     _buildAnswerTitle(),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
 
                     ...List.generate(4, (index) {
                       return _buildAnswerInput(
@@ -254,7 +266,7 @@ class _ManHinhQuanLyCauHoiDapAnState
                       );
                     }),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     Row(
                       children: [
@@ -267,7 +279,7 @@ class _ManHinhQuanLyCauHoiDapAnState
                           ),
                         ),
 
-                        const SizedBox(width: 12),
+                        SizedBox(width: 12),
 
                         Expanded(
                           child: _buildPrimaryButton(
@@ -402,13 +414,13 @@ _hienThongBao('Thêm câu hỏi thành công.');
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              backgroundColor: Colors.white,
-              insetPadding: const EdgeInsets.symmetric(
+              backgroundColor: _mauThe,
+              insetPadding: EdgeInsets.symmetric(
                 horizontal: 18,
                 vertical: 24,
               ),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,11 +431,11 @@ _hienThongBao('Thêm câu hỏi thành công.');
                       subtitle: 'Mã câu hỏi: ${cauHoi.maCauHoi}',
                     ),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
 
                     _buildLabel('Chủ đề'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     _buildTopicDropdown(
                       value: selectedMaChuDe,
@@ -434,11 +446,11 @@ _hienThongBao('Thêm câu hỏi thành công.');
                       },
                     ),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     _buildLabel('Nội dung câu hỏi'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     _buildQuestionInput(
                       controller: questionCtrl,
@@ -446,11 +458,11 @@ _hienThongBao('Thêm câu hỏi thành công.');
                       onChanged: () => setDialogState(() {}),
                     ),
 
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
 
                     _buildAnswerTitle(),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
 
                     ...List.generate(4, (index) {
                       return _buildAnswerInput(
@@ -465,7 +477,7 @@ _hienThongBao('Thêm câu hỏi thành công.');
                       );
                     }),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     Row(
                       children: [
@@ -478,7 +490,7 @@ _hienThongBao('Thêm câu hỏi thành công.');
                           ),
                         ),
 
-                        const SizedBox(width: 12),
+                        SizedBox(width: 12),
 
                         Expanded(
                           child: _buildPrimaryButton(
@@ -594,28 +606,28 @@ await widget.onDuLieuThayDoi?.call();
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              backgroundColor: Colors.white,
+              backgroundColor: _mauThe,
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: const BoxDecoration(
+                      padding: EdgeInsets.all(14),
+                      decoration: BoxDecoration(
                         color: Color(0xFFFEE2E2),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.delete_forever_outlined,
                         color: Color(0xFFDC2626),
                         size: 30,
                       ),
                     ),
 
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
 
-                    const Text(
+                    Text(
                       'Xóa câu hỏi này?',
                       style: TextStyle(
                         fontSize: 18,
@@ -624,19 +636,19 @@ await widget.onDuLieuThayDoi?.call();
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     Text(
                       'Bạn có chắc muốn xóa câu hỏi #${cauHoi.maCauHoi} khỏi ngân hàng đề?',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF475569),
+                        color: chuPhu,
                         height: 1.5,
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
 
                     Row(
                       children: [
@@ -649,7 +661,7 @@ await widget.onDuLieuThayDoi?.call();
                           ),
                         ),
 
-                        const SizedBox(width: 12),
+                        SizedBox(width: 12),
 
                         Expanded(
                           child: ElevatedButton.icon(
@@ -691,9 +703,9 @@ await widget.onDuLieuThayDoi?.call();
                                     }
                                   },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFDC2626),
+                              backgroundColor: Color(0xFFDC2626),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 vertical: 14,
                               ),
                               shape: RoundedRectangleBorder(
@@ -702,21 +714,21 @@ await widget.onDuLieuThayDoi?.call();
                               elevation: 0,
                             ),
                             icon: dangXoa
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 16,
                                     height: 16,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: _mauThe,
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.delete_outline,
                                     size: 18,
                                   ),
                             label: Text(
                               dangXoa ? 'Đang xóa' : 'Xác nhận xóa',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -746,8 +758,8 @@ await widget.onDuLieuThayDoi?.call();
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.all(10),
+          decoration: BoxDecoration(
             color: xanhNhat,
             shape: BoxShape.circle,
           ),
@@ -758,7 +770,7 @@ await widget.onDuLieuThayDoi?.call();
           ),
         ),
 
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
 
         Expanded(
           child: Column(
@@ -766,16 +778,16 @@ await widget.onDuLieuThayDoi?.call();
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: chuDam,
                 ),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: chuPhu,
                 ),
@@ -791,12 +803,12 @@ await widget.onDuLieuThayDoi?.call();
     return RichText(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.bold,
           color: chuDam,
         ),
-        children: const [
+        children: [
           TextSpan(
             text: ' *',
             style: TextStyle(
@@ -813,12 +825,12 @@ await widget.onDuLieuThayDoi?.call();
     required ValueChanged<int?> onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: _mauNenPhu,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: _mauVien,
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -827,14 +839,14 @@ await widget.onDuLieuThayDoi?.call();
               ? value
               : null,
           isExpanded: true,
-          hint: const Text(
+          hint: Text(
             'Chọn chủ đề',
             style: TextStyle(
               fontSize: 13,
               color: chuPhu,
             ),
           ),
-          icon: const Icon(
+          icon: Icon(
             Icons.keyboard_arrow_down,
             color: chuPhu,
           ),
@@ -844,7 +856,7 @@ await widget.onDuLieuThayDoi?.call();
               child: Text(
                 chuDe.tenChuDe,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: chuDam,
                 ),
@@ -863,12 +875,12 @@ await widget.onDuLieuThayDoi?.call();
     required VoidCallback onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         horizontal: 12,
         vertical: 8,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: _mauNenPhu,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -879,23 +891,23 @@ await widget.onDuLieuThayDoi?.call();
             maxLines: 3,
             maxLength: maxLength,
             onChanged: (_) => onChanged(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.4,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               border: InputBorder.none,
               counterText: '',
               hintText: 'Nhập nội dung câu hỏi...',
               hintStyle: TextStyle(
-                color: Color(0xFF94A3B8),
+                color: chuPhu,
                 fontSize: 13,
               ),
             ),
           ),
           Text(
             '${controller.text.length}/$maxLength',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: chuPhu,
             ),
@@ -906,7 +918,7 @@ await widget.onDuLieuThayDoi?.call();
   }
 
   Widget _buildAnswerTitle() {
-    return const Row(
+    return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
@@ -939,110 +951,110 @@ await widget.onDuLieuThayDoi?.call();
     );
   }
 
-  Widget _buildAnswerInput({
-    required int index,
-    required TextEditingController controller,
-    required bool isCorrect,
-    required VoidCallback onSelect,
-  }) {
-    const letters = ['A', 'B', 'C', 'D'];
+  
+Widget _buildAnswerInput({
+  required int index,
+  required TextEditingController controller,
+  required bool isCorrect,
+  required VoidCallback onSelect,
+}) {
+  const letters = ['A', 'B', 'C', 'D'];
 
-    return GestureDetector(
-      onTap: onSelect,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 6,
-        ),
-        decoration: BoxDecoration(
+  return GestureDetector(
+    onTap: onSelect,
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: isCorrect
+            ? (_dangToi
+                ? const Color(0xFF1E3A5F)
+                : const Color(0xFFEBF2FF))
+            : _mauNenPhu,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
           color: isCorrect
-              ? const Color(0xFFEBF2FF)
-              : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isCorrect
-                ? const Color(0xFF93C5FD)
-                : const Color(0xFFE2E8F0),
-          ),
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 13,
-              backgroundColor:
-                  isCorrect ? xanh : const Color(0xFFE2E8F0),
-              child: Text(
-                letters[index],
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: isCorrect ? Colors.white : const Color(0xFF475569),
-                ),
-              ),
-            ),
-
-            const SizedBox(width: 10),
-
-            Expanded(
-              child: TextField(
-                controller: controller,
-                onTap: onSelect,
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  hintText: 'Nhập phương án...',
-                  hintStyle: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF94A3B8),
-                  ),
-                  isDense: true,
-                ),
-                style: const TextStyle(
-                  fontSize: 13,
-                ),
-              ),
-            ),
-
-            if (isCorrect)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6EE7B7),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.check,
-                      size: 12,
-                      color: Color(0xFF065F46),
-                    ),
-                    SizedBox(width: 3),
-                    Text(
-                      'Đúng',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF065F46),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              const Icon(
-                Icons.radio_button_unchecked,
-                size: 20,
-                color: Color(0xFF94A3B8),
-              ),
-          ],
+              ? (_dangToi
+                  ? const Color(0xFF60A5FA)
+                  : const Color(0xFF93C5FD))
+              : _mauVien,
         ),
       ),
-    );
-  }
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 13,
+            backgroundColor: isCorrect ? xanh : _mauVien,
+            child: Text(
+              letters[index],
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: isCorrect ? Colors.white : chuPhu,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onTap: onSelect,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: 'Nhập phương án...',
+                hintStyle: TextStyle(
+                  fontSize: 13,
+                  color: chuPhu,
+                ),
+                isDense: true,
+              ),
+              style: TextStyle(
+                fontSize: 13,
+                color: chuDam,
+              ),
+              cursorColor: xanh,
+            ),
+          ),
+          if (isCorrect)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: _dangToi
+                    ? const Color(0xFF065F46)
+                    : const Color(0xFF6EE7B7),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.check,
+                    size: 12,
+                    color: Colors.white,
+                  ),
+                  SizedBox(width: 3),
+                  Text(
+                    'Đúng',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 
   Widget _buildCancelButton({
     required String text,
@@ -1051,16 +1063,16 @@ await widget.onDuLieuThayDoi?.call();
     return TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        backgroundColor: const Color(0xFFE9EEF6),
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        backgroundColor: _mauNenPhu,
+        padding: EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Color(0xFF334155),
+        style: TextStyle(
+          color: chuDam,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -1078,26 +1090,26 @@ await widget.onDuLieuThayDoi?.call();
       style: ElevatedButton.styleFrom(
         backgroundColor: xanhButton,
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
         elevation: 0,
       ),
       icon: loading
-          ? const SizedBox(
+          ? SizedBox(
               width: 17,
               height: 17,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: _mauThe,
               ),
             )
           : Icon(icon, size: 18),
       label: Text(
         loading ? 'Đang lưu' : text,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: _mauThe,
           fontWeight: FontWeight.bold,
           fontSize: 12,
         ),
@@ -1111,9 +1123,9 @@ await widget.onDuLieuThayDoi?.call();
 
   Widget _buildBanner() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9EEF6),
+        color: _mauNenPhu,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -1122,7 +1134,7 @@ await widget.onDuLieuThayDoi?.call();
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     SizedBox(
                       width: 8,
@@ -1146,18 +1158,18 @@ await widget.onDuLieuThayDoi?.call();
                   ],
                 ),
 
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
 
                 Text(
                   '${cauHoiVM.tongSoCauHoi} câu hỏi khả dụng',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: chuDam,
                   ),
                 ),
 
-                const Text(
+                Text(
                   'Sẵn sàng phân bổ cho các phòng thi',
                   style: TextStyle(
                     fontSize: 11,
@@ -1168,7 +1180,7 @@ await widget.onDuLieuThayDoi?.call();
             ),
           ),
 
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
 
           ElevatedButton.icon(
             onPressed: dangXuLy ? null : _hienThiPopupThemCauHoi,
@@ -1178,16 +1190,16 @@ await widget.onDuLieuThayDoi?.call();
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 12,
               ),
             ),
-            icon: const Icon(
+            icon: Icon(
               Icons.add_circle_outline,
               size: 18,
             ),
-            label: const Text(
+            label: Text(
               'Tạo mới',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -1208,7 +1220,7 @@ await widget.onDuLieuThayDoi?.call();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'TÌM KIẾM CÂU HỎI',
           style: TextStyle(
             fontSize: 11,
@@ -1217,17 +1229,17 @@ await widget.onDuLieuThayDoi?.call();
           ),
         ),
 
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
 
         TextField(
           controller: searchCtrl,
           decoration: InputDecoration(
             hintText: 'Nhập nội dung câu hỏi cần tìm...',
-            hintStyle: const TextStyle(
-              color: Color(0xFF94A3B8),
+            hintStyle: TextStyle(
+              color: chuPhu,
               fontSize: 13,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search,
               color: chuPhu,
             ),
@@ -1236,33 +1248,33 @@ await widget.onDuLieuThayDoi?.call();
                     onPressed: () {
                       searchCtrl.clear();
                     },
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
                       size: 18,
                     ),
                   )
                 : null,
             filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 0),
+            fillColor: _mauThe,
+            contentPadding: EdgeInsets.symmetric(vertical: 0),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Color(0xFFCBD5E1),
+              borderSide: BorderSide(
+                color: _mauVien,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
+              borderSide: BorderSide(
                 color: xanh,
               ),
             ),
           ),
         ),
 
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
 
-        const Text(
+        Text(
           'LỌC THEO CHỦ ĐỀ',
           style: TextStyle(
             fontSize: 11,
@@ -1271,34 +1283,34 @@ await widget.onDuLieuThayDoi?.call();
           ),
         ),
 
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
 
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _mauThe,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFFCBD5E1),
+              color: _mauVien,
             ),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<int?>(
               value: maChuDeDangLoc,
               isExpanded: true,
-              hint: const Text(
+              hint: Text(
                 'Tất cả chủ đề',
                 style: TextStyle(
                   fontSize: 13,
                   color: chuPhu,
                 ),
               ),
-              icon: const Icon(
+              icon: Icon(
                 Icons.keyboard_arrow_down,
                 color: chuPhu,
               ),
               items: [
-                const DropdownMenuItem<int?>(
+                DropdownMenuItem<int?>(
                   value: null,
                   child: Text(
                     'Tất cả chủ đề',
@@ -1311,7 +1323,7 @@ await widget.onDuLieuThayDoi?.call();
                     child: Text(
                       chuDe.tenChuDe,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13),
+                      style: TextStyle(fontSize: 13),
                     ),
                   );
                 }),
@@ -1336,18 +1348,18 @@ await widget.onDuLieuThayDoi?.call();
     );
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: _mauVien,
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.025),
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -1362,7 +1374,7 @@ await widget.onDuLieuThayDoi?.call();
         children: [
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: 10,
                 vertical: 6,
               ),
@@ -1374,7 +1386,7 @@ await widget.onDuLieuThayDoi?.call();
                 cauHoi.tenChuDe,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: xanh,
@@ -1383,11 +1395,11 @@ await widget.onDuLieuThayDoi?.call();
             ),
           ),
 
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
 
           Text(
             '#${cauHoi.maCauHoi}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: chuPhu,
             ),
@@ -1405,7 +1417,7 @@ await widget.onDuLieuThayDoi?.call();
           onTap: () => _hienThiPopupSuaCauHoi(cauHoi),
         ),
 
-        const SizedBox(width: 8),
+        SizedBox(width: 8),
 
         _buildCardAction(
           icon: Icons.delete_outline,
@@ -1416,11 +1428,11 @@ await widget.onDuLieuThayDoi?.call();
   ],
 ),
 
-          const SizedBox(height: 13),
+          SizedBox(height: 13),
 
           Text(
             cauHoi.noiDungCauHoi,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
               height: 1.45,
@@ -1428,10 +1440,10 @@ await widget.onDuLieuThayDoi?.call();
             ),
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
 
           if (cauHoi.dapAn.isEmpty)
-            const Text(
+            Text(
               'Câu hỏi chưa có đáp án.',
               style: TextStyle(
                 fontSize: 12,
@@ -1446,19 +1458,19 @@ await widget.onDuLieuThayDoi?.call();
                 final isCorrect = index == correctIndex;
 
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(
+                  margin: EdgeInsets.only(bottom: 8),
+                  padding: EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
                     color: isCorrect
-                        ? const Color(0xFFD1FAE5)
-                        : const Color(0xFFF1F5F9),
+                        ? Color(0xFFD1FAE5)
+                        : _mauNenPhu,
                     borderRadius: BorderRadius.circular(12),
                     border: isCorrect
                         ? Border.all(
-                            color: const Color(0xFF15803D),
+                            color: Color(0xFF15803D),
                             width: 1.2,
                           )
                         : null,
@@ -1468,7 +1480,7 @@ await widget.onDuLieuThayDoi?.call();
                       CircleAvatar(
                         radius: 12,
                         backgroundColor: isCorrect
-                            ? const Color(0xFF15803D)
+                            ? Color(0xFF15803D)
                             : xanhNhat,
                         child: Text(
                           letters[index],
@@ -1482,7 +1494,7 @@ await widget.onDuLieuThayDoi?.call();
                         ),
                       ),
 
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
 
                       Expanded(
                         child: Text(
@@ -1493,14 +1505,14 @@ await widget.onDuLieuThayDoi?.call();
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                             color: isCorrect
-                                ? const Color(0xFF14532D)
-                                : const Color(0xFF334155),
+                                ? Color(0xFF14532D)
+                                : chuDam,
                           ),
                         ),
                       ),
 
                       if (isCorrect)
-                        const Icon(
+                        Icon(
                           Icons.check_circle_outline,
                           color: Color(0xFF15803D),
                           size: 20,
@@ -1524,11 +1536,11 @@ await widget.onDuLieuThayDoi?.call();
       borderRadius: BorderRadius.circular(20),
       child: CircleAvatar(
         radius: 15,
-        backgroundColor: const Color(0xFFE9EEF6),
+        backgroundColor: _mauNenPhu,
         child: Icon(
           icon,
           size: 16,
-          color: const Color(0xFF334155),
+          color: chuDam,
         ),
       ),
     );
@@ -1539,7 +1551,7 @@ await widget.onDuLieuThayDoi?.call();
   // =========================================================
 
   Widget _buildLoading() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(30),
       child: Center(
         child: CircularProgressIndicator(
@@ -1552,20 +1564,20 @@ await widget.onDuLieuThayDoi?.call();
   Widget _buildEmpty() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         horizontal: 20,
         vertical: 40,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.quiz_outlined,
             size: 45,
-            color: Color(0xFF94A3B8),
+            color: chuPhu,
           ),
           SizedBox(height: 12),
           Text(
@@ -1593,22 +1605,22 @@ await widget.onDuLieuThayDoi?.call();
   Widget _buildError() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.cloud_off_outlined,
             color: Color(0xFFDC2626),
             size: 40,
           ),
 
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
 
-          const Text(
+          Text(
             'Không thể tải dữ liệu câu hỏi',
             style: TextStyle(
               fontWeight: FontWeight.bold,
@@ -1616,25 +1628,25 @@ await widget.onDuLieuThayDoi?.call();
             ),
           ),
 
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
 
           Text(
             cauHoiVM.loi ?? 'Đã xảy ra lỗi.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: chuPhu,
             ),
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
 
           ElevatedButton.icon(
             onPressed: () {
               cauHoiVM.taiDanhSach(lamMoi: true);
             },
-            icon: const Icon(Icons.refresh),
-            label: const Text('Thử lại'),
+            icon: Icon(Icons.refresh),
+            label: Text('Thử lại'),
             style: ElevatedButton.styleFrom(
               backgroundColor: xanh,
               foregroundColor: Colors.white,
@@ -1649,9 +1661,32 @@ await widget.onDuLieuThayDoi?.call();
   // BUILD
   // =========================================================
 
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
+
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+     backgroundColor: nen,
+  appBar: AppBar(
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    foregroundColor: chuDam,
+    elevation: 0,
+    leading: IconButton(
+      icon: const Icon(Icons.arrow_back),
+      tooltip: 'Quay lại',
+      onPressed: () {
+        Navigator.pop(context);
+      },
+    ),
+    title: Text(
+      'Quản lý câu hỏi và đáp án',
+      style: TextStyle(
+        color: chuDam,
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  ),
+    body: AnimatedBuilder(
       animation: cauHoiVM,
       builder: (context, child) {
         final danhSach = cauHoiVM.danhSachCauHoi;
@@ -1700,7 +1735,7 @@ await widget.onDuLieuThayDoi?.call();
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'DANH SÁCH CÂU HỎI',
                           style: TextStyle(
@@ -1712,7 +1747,7 @@ await widget.onDuLieuThayDoi?.call();
                       ),
                       Text(
                         '${cauHoiVM.tongSoCauHoi} câu hỏi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: xanh,
@@ -1755,8 +1790,8 @@ await widget.onDuLieuThayDoi?.call();
               if (danhSach.isNotEmpty &&
                   cauHoiVM.coTheTaiThem &&
                   index == soPhanTu - 1) {
-                return const Padding(
-                  padding: EdgeInsets.all(18),
+                return Padding(
+                  padding: const EdgeInsets.all(18),
                   child: Center(
                     child: CircularProgressIndicator(
                       color: xanh,
@@ -1770,6 +1805,8 @@ await widget.onDuLieuThayDoi?.call();
           ),
         );
       },
-    );
-  }
+    ),
+  );
+}
+
 }
