@@ -177,7 +177,7 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
   }
 }
 
-
+// AppBar dùng chung cho các màn hình quản trị
 PreferredSizeWidget buildAdminAppBar({
   required String title,
   bool showLogo = false,

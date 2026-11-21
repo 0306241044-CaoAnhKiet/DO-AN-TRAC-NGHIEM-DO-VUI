@@ -7,6 +7,7 @@ import 'viewmodels/quan_tri/cai_dat_viewmodel.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Tải giao diện đã lưu từ SQL Server
   try {
     final viewModel = CaiDatViewModel();
     final giaoDien = await viewModel.layGiaoDien();
@@ -16,7 +17,6 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Không tải được cài đặt: $e');
   }
-
   runApp(const UngDungQuanTri());
 }
 

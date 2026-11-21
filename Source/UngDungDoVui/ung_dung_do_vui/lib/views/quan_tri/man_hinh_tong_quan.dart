@@ -68,7 +68,9 @@ Widget build(BuildContext context) {
   final mauNenThe = colors.surface;
   final mauChuChinh = colors.onSurface;
   final mauChuPhu = colors.onSurfaceVariant;
+
   const mauXanh = Color(0xFF0A49B5);
+
   final mauIcon = theme.brightness == Brightness.dark
       ? const Color(0xFF60A5FA)
       : const Color(0xFF0A49B5);
@@ -86,7 +88,7 @@ Widget build(BuildContext context) {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              
+             
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -165,7 +167,6 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 20),
 
-     
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -210,7 +211,6 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 12),
 
-              
                 if (viewModel.dangTai && viewModel.tongQuan == null)
                   Center(
                     child: Padding(
@@ -221,7 +221,6 @@ Widget build(BuildContext context) {
                     ),
                   ),
 
-              
                 if (viewModel.loi != null)
                   Container(
                     width: double.infinity,
@@ -261,7 +260,6 @@ Widget build(BuildContext context) {
                     ),
                   ),
 
-           
                 Row(
                   children: [
                     Expanded(
@@ -308,7 +306,6 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 12),
 
-       
                 _buildStatCard(
                   icon: Icons.quiz_outlined,
                   value: dinhDangSo(viewModel.tongSoCauHoi),
@@ -327,7 +324,6 @@ Widget build(BuildContext context) {
 
                 const SizedBox(height: 20),
 
-             
                 Text(
                   'Thao tác nhanh',
                   style: TextStyle(
@@ -489,7 +485,6 @@ Navigator.push(
       ),
     );
   }
-
 
   Widget _buildStatCard({
     required IconData icon,
