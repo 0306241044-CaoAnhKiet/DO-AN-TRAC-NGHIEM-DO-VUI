@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dieu_huong_quan_tri.dart';
-
+import '../../services/theme_manager.dart';
+import '../../viewmodels/quan_tri/cai_dat_viewmodel.dart';
 class ManHinhCaiDatQuanTri extends StatefulWidget {
   const ManHinhCaiDatQuanTri({super.key});
 
@@ -9,7 +10,12 @@ class ManHinhCaiDatQuanTri extends StatefulWidget {
 }
 
 class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
-  bool _isLightTheme = true;
+final CaiDatViewModel viewModel = CaiDatViewModel();
+
+bool _dangCapNhat = false;
+
+bool get _isLightTheme =>
+    themeModeNotifier.value == ThemeMode.light;
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +46,44 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
                     ),
                   ),
                   Switch(
-                    value: _isLightTheme, activeColor: const Color(0xFF0A49B5),
-                    onChanged: (val) => setState(() => _isLightTheme = val),
-                  ),
+  value: _isLightTheme,
+  onChanged: _dangCapNhat
+      ? null
+      : (value) async {
+          final giaoDien = value ? 'Sáng' : 'Tối';
+
+          setState(() {
+            _dangCapNhat = true;
+          });
+
+          try {
+            // Lưu vào SQL Server trước
+            await viewModel.capNhatGiaoDien(giaoDien);
+
+            if (!mounted) return;
+
+            // Lưu thành công mới đổi giao diện toàn ứng dụng
+            themeModeNotifier.value =
+                value ? ThemeMode.light : ThemeMode.dark;
+
+            setState(() {});
+          } catch (e) {
+            if (!mounted) return;
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Không thể lưu giao diện: $e'),
+              ),
+            );
+          } finally {
+            if (mounted) {
+              setState(() {
+                _dangCapNhat = false;
+              });
+            }
+          }
+        },
+)
                 ],
               ),
             ),
