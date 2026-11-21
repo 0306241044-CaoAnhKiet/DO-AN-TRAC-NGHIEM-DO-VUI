@@ -52,6 +52,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
       chuDeId: chuDe?.id,
       tenChuDe: chuDe?.tenChuDe ?? 'Đấu Trường Trí Tuệ',
     );
+
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
@@ -80,17 +81,18 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   const SizedBox(height: 14),
                   _buildBannerDauTruong(),
                   const SizedBox(height: 18),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.grid_view_rounded,
                             color: Color(0xFF1E73E8),
                             size: 22,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
                             'Chủ đề',
                             style: TextStyle(
@@ -101,6 +103,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                           ),
                         ],
                       ),
+
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -123,7 +126,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
+
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -173,6 +178,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 child: Icon(Icons.person, color: Colors.white, size: 26),
               ),
               const SizedBox(width: 12),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +207,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
           Row(
             children: [
               _buildChipChiSo(
@@ -308,14 +316,12 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               children: [
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.calendar_month_rounded,
                       color: Color(0xFFD97706),
                       size: 20,
                     ),
-
-                    SizedBox(width: 6),
-
+                    const SizedBox(width: 6),
                     Text(
                       'Điểm Danh 7 Ngày',
                       style: TextStyle(
@@ -328,15 +334,14 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     Icon(Icons.chevron_right, size: 18, color: _chuPhu),
                   ],
                 ),
+
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: _isDark
-                        ? const Color(0xFF254B3B)
-                        : const Color(0xFFD1FAE5),
+                    color: _nenNgayDaDiemDanh,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -350,7 +355,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 ),
               ],
             ),
+
             const SizedBox(height: 12),
+
             Row(
               children: List.generate(_diemDanhVM.danhSach7Ngay.length, (
                 index,
@@ -364,10 +371,8 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: item.daDiemDanh
-                          ? const Color(0xFFD1FAE5)
-                          : (laHomNay
-                                ? const Color(0xFFEDE9FE)
-                                : const Color(0xFFF1F5F9)),
+                          ? _nenNgayDaDiemDanh
+                          : (laHomNay ? _nenNgayHomNay : _nenNgayChuaDiemDanh),
                       borderRadius: BorderRadius.circular(10),
                       border: laHomNay
                           ? Border.all(
@@ -388,7 +393,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                             color: _chu,
                           ),
                         ),
+
                         const SizedBox(height: 4),
+
                         Icon(
                           item.daDiemDanh
                               ? Icons.check_circle
@@ -402,7 +409,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                                     ? const Color(0xFF4F46E5)
                                     : Colors.grey),
                         ),
+
                         const SizedBox(height: 4),
+
                         Text(
                           '+${item.diemThucNhan}',
                           style: TextStyle(
@@ -417,7 +426,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 );
               }),
             ),
+
             const SizedBox(height: 12),
+
             SizedBox(
               width: double.infinity,
               height: 42,
@@ -514,7 +525,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 8),
+
                     const Text(
                       'Đấu Trường Trí Tuệ',
                       style: TextStyle(
@@ -523,7 +536,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+
                     const SizedBox(height: 4),
+
                     const Text(
                       'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và giành vị trí xếp hạng cao nhất!',
                       style: TextStyle(color: Colors.white70, fontSize: 12),
@@ -531,7 +546,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   ],
                 ),
               ),
+
               const SizedBox(width: 8),
+
               Icon(
                 Icons.psychology_rounded,
                 size: 64,
@@ -539,7 +556,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               ),
             ],
           ),
+
           const SizedBox(height: 14),
+
           SizedBox(
             width: double.infinity,
             height: 44,
@@ -591,11 +610,14 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: chuDe.mauSac,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
                 ),
                 child: Icon(chuDe.icon, size: 42, color: Colors.white),
               ),
             ),
+
             Expanded(
               flex: 2,
               child: Center(
