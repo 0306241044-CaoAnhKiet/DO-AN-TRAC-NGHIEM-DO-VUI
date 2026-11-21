@@ -18,15 +18,28 @@ class DieuHuongNguoiDung extends StatefulWidget {
 class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
   int selectedIndex = 0;
 
-  late final List<Widget> screens = [
-    const ManHinhTrangChu(),
-    const ManHinhDanhSachChuDe(),
-    ManHinhBangXepHang(
-      maNguoiDungHienTai:
-          widget.maNguoiDungHienTai ?? DieuHuongNguoiDung.maNguoiDungMacDinh,
-    ),
-    const ManHinhHoSo(),
-  ];
+  Widget _layManHinh(int index) {
+    switch (index) {
+      case 0:
+        return const ManHinhTrangChu();
+
+      case 1:
+        return const ManHinhDanhSachChuDe();
+
+      case 2:
+        return ManHinhBangXepHang(
+          maNguoiDungHienTai:
+              widget.maNguoiDungHienTai ??
+              DieuHuongNguoiDung.maNguoiDungMacDinh,
+        );
+
+      case 3:
+        return const ManHinhHoSo();
+
+      default:
+        return const ManHinhTrangChu();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,13 +47,18 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      body: IndexedStack(index: selectedIndex, children: screens),
+
+      // Chỉ hiển thị màn hình đang chọn
+      body: _layManHinh(selectedIndex),
+
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
+          if (selectedIndex != index) {
+            setState(() {
+              selectedIndex = index;
+            });
+          }
         },
         type: BottomNavigationBarType.fixed,
         backgroundColor: theme.bottomNavigationBarTheme.backgroundColor,

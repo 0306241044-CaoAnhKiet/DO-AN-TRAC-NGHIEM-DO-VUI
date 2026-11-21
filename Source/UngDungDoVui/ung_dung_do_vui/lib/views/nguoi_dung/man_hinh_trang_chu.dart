@@ -45,6 +45,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     super.initState();
     _diemDanhVM.kiemTraChuoiKhiMoApp();
     _chuDeVM.taiDanhSachChuDe();
+     _diemDanhVM.taiThongTinNguoiDung();
   }
 
   void _moManHinhLamBai({ChuDe? chuDe}) {
