@@ -1,12 +1,12 @@
 
 import '../models/chu_de.dart';
-import '../services/api_service.dart';
+import '../services/chu_de_service.dart';
 
 class ChuDeRepository {
-  final ApiService apiService;
+  final ChuDeService  apiService;
 
-  ChuDeRepository({ApiService? apiService})
-      : apiService = apiService ?? ApiService();
+  ChuDeRepository({ChuDeService ? apiService})
+      : apiService = apiService ?? ChuDeService ();
 
   Future<List<ChuDe>> getDanhSach() async {
     final result = await apiService.getDanhSachChuDe();

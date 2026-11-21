@@ -7,7 +7,7 @@ import 'package:ung_dung_do_vui/models/chu_de.dart';
 
 
 class ManHinhQuanLyChuDe extends StatefulWidget {
-  const ManHinhQuanLyChuDe({super.key});
+  ManHinhQuanLyChuDe({super.key});
 
   @override
   State<ManHinhQuanLyChuDe> createState() =>
@@ -22,8 +22,19 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
 
   bool _isTopicTab = true;
 
-  final Color xanh = const Color(0xFF0A49B5);
-  final Color xanhDam = const Color(0xFF065F46);
+  static const Color xanh = Color(0xFF0A49B5);
+  static const Color xanhDam = Color(0xFF0A49B5);
+
+  Color get _mauNen => Theme.of(context).scaffoldBackgroundColor;
+  Color get _mauThe => Theme.of(context).colorScheme.surface;
+  Color get _mauChu => Theme.of(context).colorScheme.onSurface;
+  Color get _mauChuPhu => Theme.of(context).colorScheme.onSurfaceVariant;
+  Color get _mauNenPhu => Theme.of(context).colorScheme.surfaceContainerHighest;
+  Color get _mauVien => _dangToi
+      ? Color(0xFF293548)
+      : Color(0xFFF1F3F5);
+  bool get _dangToi =>
+      Theme.of(context).brightness == Brightness.dark;
 
   final ChuDeViewModel chuDeVM = ChuDeViewModel();
 
@@ -94,19 +105,19 @@ final List<Map<String, dynamic>> iconsList = [
       final List<Map<String, dynamic>> danhSachMoi = [];
 
       final List<Color> mauIcon = [
-        const Color(0xFF15803D),
-        const Color(0xFF0A49B5),
-        const Color(0xFFB91C1C),
-        const Color(0xFF7C3AED),
-        const Color(0xFFEA580C),
+        Color(0xFF15803D),
+        Color(0xFF0A49B5),
+        Color(0xFFB91C1C),
+        Color(0xFF7C3AED),
+        Color(0xFFEA580C),
       ];
 
       final List<Color> mauNen = [
-        const Color(0xFFD1FAE5),
-        const Color(0xFFD6E4FF),
-        const Color(0xFFFEE2E2),
-        const Color(0xFFEDE9FE),
-        const Color(0xFFFFEDD5),
+        Color(0xFFD1FAE5),
+        Color(0xFFD6E4FF),
+        Color(0xFFFEE2E2),
+        Color(0xFFEDE9FE),
+        Color(0xFFFFEDD5),
       ];
 
       for (int i = 0; i < ketQua.length; i++) {
@@ -167,8 +178,8 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return Dialog(
-              backgroundColor: Colors.white,
-              insetPadding: const EdgeInsets.symmetric(
+              backgroundColor: _mauThe,
+              insetPadding: EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 24,
               ),
@@ -176,7 +187,7 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                 borderRadius: BorderRadius.circular(20),
               ),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,11 +198,11 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                       'Tạo danh mục mới cho bài thi',
                     ),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
 
                     _buildLabel('Tên chủ đề *'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     TextField(
                       controller: tenCtrl,
@@ -201,13 +212,13 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     Row(
                       mainAxisAlignment:
                           MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Biểu tượng đại diện',
                           style: TextStyle(
                             fontSize: 13,
@@ -225,15 +236,15 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                       ],
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
 
                     GridView.builder(
                       shrinkWrap: true,
                       physics:
-                          const NeverScrollableScrollPhysics(),
+                          NeverScrollableScrollPhysics(),
                       itemCount: iconsList.length,
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                          SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 4,
                         crossAxisSpacing: 8,
                         mainAxisSpacing: 8,
@@ -253,8 +264,8 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                           child: Container(
                             decoration: BoxDecoration(
                               color: selected
-                                  ? const Color(0xFFD1FAE5)
-                                  : const Color(0xFFF1F5F9),
+                                  ? Color(0xFFD1FAE5)
+                                  : _mauNenPhu,
                               borderRadius:
                                   BorderRadius.circular(12),
                               border: Border.all(
@@ -271,10 +282,10 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                                   iconsList[index]['icon'],
                                   color: selected
                                       ? xanhDam
-                                      : const Color(0xFF334155),
+                                      : _mauChuPhu,
                                   size: 24,
                                 ),
-                                const SizedBox(height: 4),
+                                SizedBox(height: 4),
                                 Text(
                                   iconsList[index]['label'],
                                   style: TextStyle(
@@ -291,11 +302,11 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                       },
                     ),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     _buildLabel('Mô tả ngắn (Tùy chọn)'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     TextField(
                       controller: moTaCtrl,
@@ -305,7 +316,7 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                       ),
                     ),
 
-                    const SizedBox(height: 22),
+                    SizedBox(height: 22),
 
                     _buildPopupButtons(
                       cancelText: 'Hủy',
@@ -318,7 +329,7 @@ final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
                         if (ten.isEmpty) {
                           ScaffoldMessenger.of(context)
                               .showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
                                 'Vui lòng nhập tên chủ đề!',
                               ),
@@ -406,8 +417,8 @@ try {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return Dialog(
-              backgroundColor: Colors.white,
-              insetPadding: const EdgeInsets.symmetric(
+              backgroundColor: _mauThe,
+              insetPadding: EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 24,
               ),
@@ -415,7 +426,7 @@ try {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,11 +437,11 @@ try {
                       'Mã: ${chuDe['code']}',
                     ),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
 
                     _buildLabel('Tên chủ đề'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     TextField(
                       controller: tenCtrl,
@@ -440,11 +451,11 @@ try {
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     _buildLabel('Mô tả ngắn'),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     TextField(
                       controller: moTaCtrl,
@@ -454,16 +465,16 @@ try {
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
 
                     _buildLabel('Biểu tượng đại diện'),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
 
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: _mauNenPhu,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -474,7 +485,7 @@ try {
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFD1FAE5),
+                                  color: _mauNenPhu,
                                   borderRadius:
                                       BorderRadius.circular(12),
                                 ),
@@ -484,11 +495,11 @@ try {
                                   size: 25,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   'Biểu tượng: ${iconsList[selectedIconIdx]['label']}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -497,7 +508,7 @@ try {
                             ],
                           ),
 
-                          const SizedBox(height: 14),
+                          SizedBox(height: 14),
 
                           Wrap(
                             spacing: 10,
@@ -522,7 +533,7 @@ try {
                                     decoration: BoxDecoration(
                                       color: selected
                                           ? xanhDam
-                                          : const Color(0xFFE2E8F0),
+                                          : _mauVien,
                                       borderRadius:
                                           BorderRadius.circular(10),
                                     ),
@@ -530,7 +541,7 @@ try {
                                       iconsList[i]['icon'],
                                       color: selected
                                           ? Colors.white
-                                          : const Color(0xFF475569),
+                                          : _mauChuPhu,
                                     ),
                                   ),
                                 );
@@ -541,7 +552,7 @@ try {
                       ),
                     ),
 
-                    const SizedBox(height: 22),
+                    SizedBox(height: 22),
 
                     _buildPopupButtons(
                       cancelText: 'Hủy bỏ',
@@ -554,7 +565,7 @@ try {
                         if (ten.isEmpty) {
                           ScaffoldMessenger.of(context)
                               .showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
                                 'Vui lòng nhập tên chủ đề!',
                               ),
@@ -628,63 +639,63 @@ try {
       context: context,
       builder: (dialogContext) {
         return Dialog(
-          backgroundColor: Colors.white,
+          backgroundColor: _mauThe,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: const BoxDecoration(
+                  padding: EdgeInsets.all(14),
+                  decoration: BoxDecoration(
                     color: Color(0xFFFEE2E2),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.delete_forever_outlined,
                     color: Color(0xFFDC2626),
                     size: 30,
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
 
-                const Text(
+                Text(
                   'Xóa chủ đề này?',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
 
                 Text.rich(
                   TextSpan(
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF475569),
+                      color: _mauChuPhu,
                     ),
                     children: [
-                      const TextSpan(text: 'Bạn có chắc muốn xóa '),
+                      TextSpan(text: 'Bạn có chắc muốn xóa '),
                       TextSpan(
                         text: chuDe['title'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                          color: _mauChu,
                         ),
                       ),
-                      const TextSpan(text: '?'),
+                      TextSpan(text: '?'),
                     ],
                   ),
                   textAlign: TextAlign.center,
                 ),
 
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
 
                 _buildPopupButtons(
                   cancelText: 'Hủy',
@@ -747,9 +758,9 @@ try {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFFD6E4FF),
+            color: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
@@ -758,25 +769,25 @@ try {
             size: 24,
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
+                  color: _mauChu,
                 ),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF64748B),
+                  color: _mauChuPhu,
                 ),
               ),
             ],
@@ -789,10 +800,10 @@ try {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF0F172A),
+        color: _mauChu,
       ),
     );
   }
@@ -803,24 +814,24 @@ try {
   ]) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
+      hintStyle: TextStyle(
+        color: _mauChuPhu,
         fontSize: 13,
       ),
       prefixIcon: icon == null
           ? null
           : Icon(
               icon,
-              color: const Color(0xFF64748B),
+              color: _mauChuPhu,
               size: 20,
             ),
       filled: true,
-      fillColor: const Color(0xFFF1F5F9),
+      fillColor: _mauNenPhu,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
       ),
-      contentPadding: const EdgeInsets.symmetric(
+      contentPadding: EdgeInsets.symmetric(
         horizontal: 14,
         vertical: 13,
       ),
@@ -840,32 +851,32 @@ try {
           child: TextButton(
             onPressed: onCancel,
             style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFFE9EEF6),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              backgroundColor: _mauNenPhu,
+              padding: EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
             child: Text(
               cancelText,
-              style: const TextStyle(
-                color: Color(0xFF334155),
+              style: TextStyle(
+                color: _mauChuPhu,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
         ),
 
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
 
         Expanded(
           child: ElevatedButton(
             onPressed: onConfirm,
             style: ElevatedButton.styleFrom(
               backgroundColor: isDelete
-                  ? const Color(0xFFDC2626)
+                  ? Color(0xFFDC2626)
                   : xanh,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -874,7 +885,7 @@ try {
             child: Text(
               confirmText,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
@@ -901,7 +912,7 @@ try {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: _mauNen,
 
       appBar: buildAdminAppBar(
         title: _isTopicTab
@@ -912,11 +923,11 @@ try {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Container(
-              padding: const EdgeInsets.all(4),
+              padding: EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFFE9EEF6),
+                color: _mauNenPhu,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Row(
@@ -970,7 +981,7 @@ try {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11),
+          padding: EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
             color: selected ? xanh : Colors.transparent,
             borderRadius: BorderRadius.circular(26),
@@ -983,9 +994,9 @@ try {
                 size: 18,
                 color: selected
                     ? Colors.white
-                    : const Color(0xFF475569),
+                    : _mauChuPhu,
               ),
-              const SizedBox(width: 7),
+              SizedBox(width: 7),
               Flexible(
                 child: Text(
                   title,
@@ -995,7 +1006,7 @@ try {
                     fontWeight: FontWeight.bold,
                     color: selected
                         ? Colors.white
-                        : const Color(0xFF475569),
+                        : _mauChuPhu,
                   ),
                 ),
               ),
@@ -1012,29 +1023,29 @@ try {
 
   Widget _buildTopicList() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       child: Column(
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Danh mục chính',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
               ),
 
               Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD6E4FF),
+                  color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -1049,22 +1060,22 @@ try {
             ],
           ),
 
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
 
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: dangXuLy ? null : _hienThiPopupThemChuDe,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1D6CE0),
+                backgroundColor: Color(0xFF1D6CE0),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              icon: const Icon(Icons.add_circle_outline),
-              label: const Text(
+              icon: Icon(Icons.add_circle_outline),
+              label: Text(
                 'Thêm chủ đề',
                 style: TextStyle(
                   fontSize: 13,
@@ -1074,11 +1085,11 @@ try {
             ),
           ),
 
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
 
           
           if (dangTaiDuLieu)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(30),
               child: Center(
                 child: CircularProgressIndicator(),
@@ -1086,43 +1097,43 @@ try {
             )
           else if (loiTaiDuLieu != null)
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.error_outline,
                     size: 45,
                     color: Colors.red,
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                   Text(
                     'Không tải được chủ đề:\n$loiTaiDuLieu',
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   ElevatedButton.icon(
                     onPressed: _taiDanhSachChuDe,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Thử lại'),
+                    icon: Icon(Icons.refresh),
+                    label: Text('Thử lại'),
                   ),
                 ],
               ),
             )
           else if (danhSachChuDe.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(30),
               child: Column(
                 children: [
                   Icon(
                     Icons.folder_open,
                     size: 50,
-                    color: Color(0xFF94A3B8),
+                    color: _mauChuPhu,
                   ),
                   SizedBox(height: 10),
                   Text(
                     'Chưa có chủ đề nào',
                     style: TextStyle(
-                      color: Color(0xFF64748B),
+                      color: _mauChuPhu,
                     ),
                   ),
                 ],
@@ -1133,7 +1144,7 @@ try {
               danhSachChuDe.length,
               (index) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12),
                   child: _buildTopicCard(index),
                 );
               },
@@ -1148,12 +1159,12 @@ try {
     final item = danhSachChuDe[index];
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: _mauVien,
         ),
       ),
       child: Row(
@@ -1173,7 +1184,7 @@ try {
             ),
           ),
 
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
 
           Expanded(
             child: Column(
@@ -1181,57 +1192,57 @@ try {
               children: [
                 Text(
                   item['title'],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
 
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
 
                 Text(
                   item['subtitle'],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF475569),
+                    color: _mauChuPhu,
                     height: 1.4,
                   ),
                 ),
 
-                const SizedBox(height: 9),
+                SizedBox(height: 9),
 
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.tag,
                       size: 13,
-                      color: Color(0xFF64748B),
+                      color: _mauChuPhu,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Text(
                       item['code'],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF64748B),
+                        color: _mauChuPhu,
                       ),
                     ),
 
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
 
-                    const Icon(
+                    Icon(
                       Icons.format_list_numbered,
                       size: 13,
-                      color: Color(0xFF334155),
+                      color: _mauChuPhu,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Flexible(
                       child: Text(
                         item['count'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF334155),
+                          color: _mauChuPhu,
                         ),
                       ),
                     ),
@@ -1241,34 +1252,34 @@ try {
             ),
           ),
 
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
 
           Column(
             children: [
               IconButton(
                 visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(
+                constraints: BoxConstraints(
                   minWidth: 34,
                   minHeight: 34,
                 ),
                 onPressed: () =>
                     _hienThiPopupSuaChuDe(index),
-                icon: const Icon(
+                icon: Icon(
                   Icons.edit_outlined,
                   size: 20,
-                  color: Color(0xFF334155),
+                  color: _mauChuPhu,
                 ),
               ),
 
               IconButton(
                 visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(
+                constraints: BoxConstraints(
                   minWidth: 34,
                   minHeight: 34,
                 ),
                 onPressed: () =>
                     _hienThiPopupXoaChuDe(index),
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   size: 20,
                   color: Color(0xFFB91C1C),
