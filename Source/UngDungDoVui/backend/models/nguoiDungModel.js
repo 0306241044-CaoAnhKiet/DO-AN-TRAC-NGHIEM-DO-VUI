@@ -63,14 +63,20 @@ class NguoiDungModel {
     }
 
     // Thêm người dùng mới
+
     static async taoNguoiDung(tenTaiKhoan, matKhau, sdt) {
         const pool = await connectDB();
+        const transaction = new sql.Transaction(pool);
 
-        const result = await pool.request()
-            .input('tenTaiKhoan', sql.VarChar(50), tenTaiKhoan)
-            .input('matKhau', sql.VarChar(255), matKhau)
-            .input('sdt', sql.VarChar(15), sdt)
-            .query(`
+        await transaction.begin();
+
+        try {
+            // 1. Tạo tài khoản người dùng
+            const result = await new sql.Request(transaction)
+                .input('tenTaiKhoan', sql.VarChar(50), tenTaiKhoan)
+                .input('matKhau', sql.VarChar(255), matKhau)
+                .input('sdt', sql.VarChar(15), sdt)
+                .query(`
                 INSERT INTO NguoiDung (
                     TenTaiKhoan,
                     MatKhau,
@@ -96,8 +102,54 @@ class NguoiDungModel {
                 )
             `);
 
-        return result.recordset[0].MaNguoiDung;
+            const maNguoiDung = result.recordset[0].MaNguoiDung;
+
+            // 2. Tạo xếp hạng 0 điểm cho tất cả chủ đề
+            await new sql.Request(transaction)
+                .input('maNguoiDung', sql.Int, maNguoiDung)
+                .query(`
+                INSERT INTO XepHangChuDe (
+                    MaNguoiDung,
+                    MaChuDe,
+                    DiemSo,
+                    MaCapBac
+                )
+                SELECT
+                    @maNguoiDung,
+                    MaChuDe,
+                    0,
+                    1
+                FROM ChuDe
+            `);
+
+            // 3. Tạo thống kê mặc định cho người dùng
+            await new sql.Request(transaction)
+                .input('maNguoiDung', sql.Int, maNguoiDung)
+                .query(`
+                INSERT INTO ThongKeNguoiDung (
+                    MaNguoiDung,
+                    SoCauDaTraLoi,
+                    TongCauDung,
+                    TongCauSai
+                )
+                VALUES (
+                    @maNguoiDung,
+                    0,
+                    0,
+                    0
+                )
+            `);
+
+            await transaction.commit();
+
+            return maNguoiDung;
+
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
+        }
     }
+
 
     // Cập nhật mật khẩu đã mã hóa
     static async capNhatMatKhau(maNguoiDung, matKhauMoi) {
