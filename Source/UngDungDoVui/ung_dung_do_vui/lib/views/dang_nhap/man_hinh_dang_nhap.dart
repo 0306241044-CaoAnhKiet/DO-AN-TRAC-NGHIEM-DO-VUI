@@ -3,8 +3,6 @@ import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_ky.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_quen_mat_khau.dart';
 import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
-import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
-import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 
 // import 'package:ung_dung_do_vui/views/quan_tri/dieu_huong_quan_tri.dart';
 
@@ -84,7 +82,6 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          // TODO: Thay bằng màn hình quản trị viên của bạn, ví dụ: const DieuHuongQuanTri()
           builder: (context) => const DieuHuongNguoiDung(),
         ),
       );

@@ -21,6 +21,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   void initState() {
     super.initState();
     _diemDanhVM.kiemTraChuoiKhiMoApp();
+    _chuDeVM.taiDanhSachChuDe();
   }
 
   void _moManHinhLamBai({ChuDe? chuDe}) {
@@ -37,7 +38,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _diemDanhVM,
+      listenable: Listenable.merge([_diemDanhVM, _chuDeVM]),
       builder: (context, _) {
         final user = _diemDanhVM.nguoiDung;
 
@@ -61,8 +62,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.grid_view_rounded,
-                              color: Color(0xFF1E73E8), size: 22),
+                          Icon(
+                            Icons.grid_view_rounded,
+                            color: Color(0xFF1E73E8),
+                            size: 22,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             'Chủ đề',
@@ -76,7 +80,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFDBEAFE),
                           borderRadius: BorderRadius.circular(12),
@@ -99,11 +105,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     itemCount: _chuDeVM.danhSachChuDe.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.25,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1.25,
+                        ),
                     itemBuilder: (context, index) {
                       final chuDe = _chuDeVM.danhSachChuDe[index];
                       return _buildTheChuDe(chuDe);
@@ -276,8 +282,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.calendar_month_rounded,
-                        color: Color(0xFFD97706), size: 20),
+                    Icon(
+                      Icons.calendar_month_rounded,
+                      color: Color(0xFFD97706),
+                      size: 20,
+                    ),
                     SizedBox(width: 6),
                     Text(
                       'Điểm Danh 7 Ngày',
@@ -291,8 +300,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   ],
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFD1FAE5),
                     borderRadius: BorderRadius.circular(12),
@@ -310,7 +321,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
             ),
             const SizedBox(height: 12),
             Row(
-              children: List.generate(_diemDanhVM.danhSach7Ngay.length, (index) {
+              children: List.generate(_diemDanhVM.danhSach7Ngay.length, (
+                index,
+              ) {
                 final item = _diemDanhVM.danhSach7Ngay[index];
                 final laHomNay = index == _diemDanhVM.chiSoHomNay;
                 return Expanded(
@@ -321,12 +334,14 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       color: item.daDiemDanh
                           ? const Color(0xFFD1FAE5)
                           : (laHomNay
-                              ? const Color(0xFFEDE9FE)
-                              : const Color(0xFFF1F5F9)),
+                                ? const Color(0xFFEDE9FE)
+                                : const Color(0xFFF1F5F9)),
                       borderRadius: BorderRadius.circular(10),
                       border: laHomNay
                           ? Border.all(
-                              color: const Color(0xFF4F46E5), width: 1.5)
+                              color: const Color(0xFF4F46E5),
+                              width: 1.5,
+                            )
                           : null,
                     ),
                     child: Column(
@@ -345,14 +360,14 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                           item.daDiemDanh
                               ? Icons.check_circle
                               : (item.ngayThu == 7
-                                  ? Icons.card_giftcard
-                                  : Icons.stars_rounded),
+                                    ? Icons.card_giftcard
+                                    : Icons.stars_rounded),
                           size: 16,
                           color: item.daDiemDanh
                               ? const Color(0xFF15803D)
                               : (laHomNay
-                                  ? const Color(0xFF4F46E5)
-                                  : Colors.grey),
+                                    ? const Color(0xFF4F46E5)
+                                    : Colors.grey),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -449,7 +464,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 3),
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
@@ -475,10 +492,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     const SizedBox(height: 4),
                     const Text(
                       'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và giành vị trí xếp hạng cao nhất!',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ),
@@ -541,15 +555,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               flex: 3,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF1D6CE0),
+                decoration: BoxDecoration(
+                  color: chuDe.mauSac,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
-                child: Icon(
-                  chuDe.icon,
-                  size: 42,
-                  color: Colors.white,
-                ),
+                child: Icon(chuDe.icon, size: 42, color: Colors.white),
               ),
             ),
             Expanded(
