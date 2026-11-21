@@ -91,9 +91,27 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
         MaterialPageRoute(builder: (context) => const DieuHuongQuanTri()),
       );
     } else {
+      // Lấy mã người dùng từ dữ liệu đăng nhập API
+      final maNguoiDung = int.tryParse(
+        viewModel.nguoiDung?['maNguoiDung']?.toString() ?? '',
+      );
+
+      if (maNguoiDung == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không lấy được mã người dùng!')),
+        );
+        return;
+      }
+
+      // Lưu mã người dùng hiện tại
+      DieuHuongNguoiDung.maNguoiDungMacDinh = maNguoiDung;
+
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const DieuHuongNguoiDung()),
+        MaterialPageRoute(
+          builder: (context) =>
+              DieuHuongNguoiDung(maNguoiDungHienTai: maNguoiDung),
+        ),
       );
     }
   }

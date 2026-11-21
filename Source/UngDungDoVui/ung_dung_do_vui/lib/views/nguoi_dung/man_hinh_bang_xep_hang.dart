@@ -179,24 +179,30 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
   }
 
   Widget taoDongXepHang(XepHangModel nguoi) {
+    // Chỉ làm nổi bật tài khoản hiện tại từ hạng 4 trở đi
     final bool laBanThanTuHang4 =
         viewModel.maNguoiDungHienTai != null &&
         nguoi.hang >= 4 &&
         nguoi.maNguoiDung == viewModel.maNguoiDungHienTai;
 
+    final mauNenDong = laBanThanTuHang4
+        ? (_isDark ? const Color(0xFF3A3A3A) : const Color(0xFFE0E0E0))
+        : mauThe;
+
+    final mauVien = laBanThanTuHang4
+        ? (_isDark ? Colors.grey.shade600 : Colors.grey.shade400)
+        : Colors.transparent;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       decoration: BoxDecoration(
-        color: laBanThanTuHang4 ? Colors.grey.shade300 : Colors.white,
+        color: mauNenDong,
         borderRadius: BorderRadius.circular(30),
-        border: laBanThanTuHang4
-            ? Border.all(color: Colors.grey.shade500, width: 1.2)
-            : null,
+        border: Border.all(color: mauVien, width: laBanThanTuHang4 ? 1.2 : 0),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(_isDark ? 0.2 : 0.2),
-
+            color: Colors.black.withOpacity(_isDark ? 0.2 : 0.12),
             blurRadius: 3,
             offset: const Offset(0, 2),
           ),
@@ -208,7 +214,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
             constraints: const BoxConstraints(minWidth: 46),
             child: Text(
               '#${nguoi.hang}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: mauChu,
+              ),
             ),
           ),
           const SizedBox(width: 6),
@@ -219,17 +229,23 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
               nguoi.ten,
               style: TextStyle(
                 fontSize: 16,
-
                 fontWeight: laBanThanTuHang4
                     ? FontWeight.bold
                     : FontWeight.w500,
+                color: mauChu,
               ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           Text(
             '${nguoi.diem}',
-            style: TextStyle(fontSize: 16, color: mauChuPhu),
+            style: TextStyle(
+              fontSize: 16,
+              color: mauChuPhu,
+              fontWeight: laBanThanTuHang4
+                  ? FontWeight.bold
+                  : FontWeight.normal,
+            ),
           ),
           const SizedBox(width: 8),
           const Icon(Icons.star, color: Colors.orange, size: 25),

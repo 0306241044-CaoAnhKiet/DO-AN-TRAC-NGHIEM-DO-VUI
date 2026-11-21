@@ -62,42 +62,77 @@ class NguoiDungModel {
         return result.recordset.length > 0;
     }
 
-    // Thêm người dùng mới
+
+    // Thêm người dùng mới và tạo xếp hạng cho tất cả chủ đề
     static async taoNguoiDung(tenTaiKhoan, matKhau, sdt) {
         const pool = await connectDB();
+        const transaction = new sql.Transaction(pool);
 
-        const result = await pool.request()
-            .input('tenTaiKhoan', sql.VarChar(50), tenTaiKhoan)
-            .input('matKhau', sql.VarChar(255), matKhau)
-            .input('sdt', sql.VarChar(15), sdt)
-            .query(`
-                INSERT INTO NguoiDung (
-                    TenTaiKhoan,
-                    MatKhau,
-                    QuyenTruyCap,
-                    SDT,
-                    TenHienThi,
-                    DiemSo,
-                    MaCapBac,
-                    TrangThai,
-                    DaXoa
-                )
-                OUTPUT INSERTED.MaNguoiDung
-                VALUES (
-                    @tenTaiKhoan,
-                    @matKhau,
-                    N'User',
-                    @sdt,
-                    @tenTaiKhoan,
-                    0,
-                    1,
-                    1,
-                    0
-                )
-            `);
+        await transaction.begin();
 
-        return result.recordset[0].MaNguoiDung;
+        try {
+            // 1. Tạo tài khoản người dùng
+            const result = await new sql.Request(transaction)
+                .input('tenTaiKhoan', sql.VarChar(50), tenTaiKhoan)
+                .input('matKhau', sql.VarChar(255), matKhau)
+                .input('sdt', sql.VarChar(15), sdt)
+                .query(`
+                    INSERT INTO NguoiDung (
+                        TenTaiKhoan,
+                        MatKhau,
+                        QuyenTruyCap,
+                        SDT,
+                        TenHienThi,
+                        DiemSo,
+                        MaCapBac,
+                        TrangThai,
+                        DaXoa
+                    )
+                    OUTPUT INSERTED.MaNguoiDung
+                    VALUES (
+                        @tenTaiKhoan,
+                        @matKhau,
+                        N'User',
+                        @sdt,
+                        @tenTaiKhoan,
+                        0,
+                        1,
+                        1,
+                        0
+                    )
+                `);
+
+            const maNguoiDung = result.recordset[0].MaNguoiDung;
+
+            // 2. Tạo xếp hạng cho tất cả chủ đề
+            await new sql.Request(transaction)
+                .input('maNguoiDung', sql.Int, maNguoiDung)
+                .query(`
+                    INSERT INTO XepHangChuDe (
+                        MaNguoiDung,
+                        MaChuDe,
+                        DiemSo,
+                        MaCapBac
+                    )
+                    SELECT
+                        @maNguoiDung,
+                        MaChuDe,
+                        0,
+                        1
+                    FROM ChuDe
+                `);
+
+            // 3. Hoàn tất giao dịch
+            await transaction.commit();
+
+            return maNguoiDung;
+
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
+        }
     }
+
 
     // Cập nhật mật khẩu đã mã hóa
     static async capNhatMatKhau(maNguoiDung, matKhauMoi) {
@@ -134,8 +169,6 @@ class NguoiDungModel {
 
         return result.recordset[0];
     }
-
-    // Lấy thông tin người dùng từ SQL Server
 
     // Lấy thông tin người dùng từ SQL Server
     static async layThongTin(maNguoiDung) {
