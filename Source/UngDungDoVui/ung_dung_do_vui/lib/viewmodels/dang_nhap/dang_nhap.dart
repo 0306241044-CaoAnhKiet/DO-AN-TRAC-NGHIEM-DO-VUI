@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+
 import '../../models/nguoi_dung.dart';
 import '../nguoi_dung/diem_danh_viewmodel.dart';
 
@@ -16,22 +18,29 @@ class DangNhapViewModel extends ChangeNotifier {
   String? token;
   Map<String, dynamic>? nguoiDung;
 
-  // Kiểm tra định dạng tài khoản / số điện thoại (Ngoại lệ 4a)
+  static int? maNguoiDungHienTai;
+
+  // Kiểm tra định dạng tài khoản / số điện thoại
   String? _kiemTraTaiKhoan(String value) {
     final taiKhoan = value.trim();
+
     if (taiKhoan.isEmpty) {
       return 'Vui lòng nhập tên tài khoản hoặc số điện thoại!';
     }
+
     if (taiKhoan.length > 50) {
       return 'Tên tài khoản hoặc số điện thoại tối đa 50 ký tự!';
     }
 
     final laSoDienThoai = RegExp(r'^\+?\d+$').hasMatch(taiKhoan);
+
     if (laSoDienThoai) {
       String sdt = taiKhoan.replaceAll(RegExp(r'\D'), '');
+
       if (sdt.startsWith('84')) {
         sdt = '0${sdt.substring(2)}';
       }
+
       if (!RegExp(r'^0\d{9,10}$').hasMatch(sdt)) {
         return 'Số điện thoại không đúng định dạng!';
       }
@@ -42,14 +51,16 @@ class DangNhapViewModel extends ChangeNotifier {
     return null;
   }
 
-  // Kiểm tra định dạng mật khẩu (Ngoại lệ 4a)
+  // Kiểm tra định dạng mật khẩu
   String? _kiemTraMatKhau(String value) {
     if (value.isEmpty) {
       return 'Vui lòng nhập mật khẩu!';
     }
+
     if (value.length < 5 || value.length > 255) {
       return 'Mật khẩu phải có từ 5 đến 255 ký tự!';
     }
+
     return null;
   }
 
@@ -89,11 +100,9 @@ class DangNhapViewModel extends ChangeNotifier {
     try {
       final response = await http
           .post(
-            // Uri.parse('http://localhost:3000/api/auth/dang-nhap'), // chạy trên Chrome
-            Uri.parse(
-              'http://10.0.2.2:3000/api/auth/dang-nhap',
-            ), // chạy trên Android ảo
-            // Uri.parse('http://192.168.2.3:3000/api/auth/dang-nhap'), // chạy trên điện thoại thật
+            // Uri.parse('http://localhost:3000/api/auth/dang-nhap'),
+            Uri.parse('http://10.0.2.2:3000/api/auth/dang-nhap'),
+            // Uri.parse('http://192.168.2.3:3000/api/auth/dang-nhap'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'tenTaiKhoan': taiKhoan.trim(),
@@ -109,11 +118,14 @@ class DangNhapViewModel extends ChangeNotifier {
 
         nguoiDung = Map<String, dynamic>.from(data['data']['nguoiDung']);
 
+        // Lưu mã người dùng hiện tại để sử dụng ở màn hình hồ sơ
+        maNguoiDungHienTai = int.tryParse(nguoiDung!['maNguoiDung'].toString());
+
+        // Cập nhật người dùng và token cho chức năng điểm danh
         final user = NguoiDung.fromJson(nguoiDung!);
 
         final diemDanhVM = DiemDanhViewModel.instance;
 
-        // Cập nhật người dùng và token sau khi đăng nhập
         diemDanhVM.capNhatNguoiDung(user, token!);
 
         // Tải lại chuỗi điểm danh và trạng thái điểm danh hôm nay từ SQL Server
@@ -135,17 +147,18 @@ class DangNhapViewModel extends ChangeNotifier {
         } else {
           loiChung = data['message'] ?? 'Thông tin đăng nhập không hợp lệ!';
         }
+
         return false;
       }
 
-      // Lỗi máy chủ (500+) -> Ngoại lệ 4d
+      // Lỗi máy chủ (500+)
       if (response.statusCode >= 500) {
         laLoiKetNoi = true;
         loiChung = data['message'] ?? 'Máy chủ gặp sự cố, vui lòng thử lại!';
         return false;
       }
 
-      // Lỗi sai tài khoản/mật khẩu (401) hoặc tài khoản bị khóa/xóa (403) -> Ngoại lệ 4b, 4c
+      // Lỗi sai tài khoản/mật khẩu hoặc tài khoản bị khóa/xóa
       loiChung = data['message'] ?? 'Đăng nhập thất bại!';
       return false;
     } on TimeoutException {

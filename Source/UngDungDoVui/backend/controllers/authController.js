@@ -147,6 +147,39 @@ class AuthController {
             });
         }
     }
+
+    // ĐỔI MẬT KHẨU TRONG HỒ SƠ
+    static async doiMatKhauHoSo(req, res) {
+        try {
+            const { maNguoiDung, matKhauCu, matKhauMoi } = req.body;
+
+            if (!maNguoiDung || !matKhauCu || !matKhauMoi) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Vui lòng nhập đầy đủ thông tin!'
+                });
+            }
+
+            await AuthService.doiMatKhauHoSo(
+                maNguoiDung,
+                matKhauCu,
+                matKhauMoi
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Đổi mật khẩu thành công!'
+            });
+
+        } catch (error) {
+            return res.status(error.statusCode || 500).json({
+                success: false,
+                message: error.statusCode
+                    ? error.message
+                    : 'Không thể đổi mật khẩu. Vui lòng thử lại!'
+            });
+        }
+    }
 }
 
 module.exports = AuthController;

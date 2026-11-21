@@ -1,7 +1,7 @@
 
 const express = require('express');
 const cors = require('cors');
-
+const nguoiDungRoutes = require('./routes/nguoiDungRoutes');
 const authRoutes = require('./routes/authRoutes');
 const nguoiDungRoutes = require('./routes/nguoiDungRoutes');
 const diemDanhRoutes = require('./routes/diemDanhRoutes');
@@ -14,7 +14,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 app.use('/api/chu-de', chuDeRoutes);
+app.use('/api/nguoi-dung', nguoiDungRoutes);
+
 
 // Route xác thực
 app.use('/api/auth', authRoutes);
