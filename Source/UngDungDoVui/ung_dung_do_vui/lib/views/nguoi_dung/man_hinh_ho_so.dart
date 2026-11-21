@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/chinh_sua_thong_tin.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -481,13 +482,13 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
 
   // LỊCH SỬ TRẢ LỜI
   Widget _lichSuTraLoi() {
-     return GestureDetector(
+    return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const ManHinhLichSuTraLoi()),
         );
-      },  
+      },
       child: Container(
         width: double.infinity,
         height: 70,
@@ -527,7 +528,12 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   Widget _chinhSuaThongTin() {
     return InkWell(
       onTap: () {
-        _thongBao('Chức năng chỉnh sửa thông tin cá nhân');
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ManHinhChinhSuaThongTin(),
+          ),
+        );
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
