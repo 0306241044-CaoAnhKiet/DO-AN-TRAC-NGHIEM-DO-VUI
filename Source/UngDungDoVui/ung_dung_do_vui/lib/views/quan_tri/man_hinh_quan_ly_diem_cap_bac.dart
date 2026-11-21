@@ -1,4 +1,8 @@
+
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/models/cap_bac.dart';
+import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
+import 'package:ung_dung_do_vui/viewmodels/quan_tri/cap_bac_viewmodel.dart';
 import 'dieu_huong_quan_tri.dart';
 
 class ManHinhQuanLyDiemCapBac extends StatefulWidget {
@@ -11,103 +15,58 @@ class ManHinhQuanLyDiemCapBac extends StatefulWidget {
 
 class _ManHinhQuanLyDiemCapBacState
     extends State<ManHinhQuanLyDiemCapBac> {
-  static const Color xanh = Color(0xFF0A49B5);
-  static const Color xanhNhat = Color(0xFFD6E4FF);
+  static const Color xanh = Color(0xFF064BC2);
+  static const Color xanhDam = Color(0xFF0345B5);
+  static const Color xanhNhat = Color(0xFFEEF2FF);
   static const Color nen = Color(0xFFF4F6FA);
+  static const Color chu = Color(0xFF1E293B);
+  static const Color chuPhu = Color(0xFF64748B);
 
-  String chuDeDangChon = 'Cây cối & Thực vật';
-  String quyTacReset = 'Hạ 1 bậc rank toàn bộ người dùng';
+  final CapBacViewModel capBacVM = CapBacViewModel();
   final TextEditingController timKiemCtrl = TextEditingController();
 
-  final List<String> danhSachChuDe = [
-    'Cây cối & Thực vật',
-    'Động vật',
-    'Ẩm thực',
-    'Âm nhạc',
-    'Thể thao',
-    'Khoa học',
-    'Địa lý',
-  ];
+  List<CapBac> danhSachRank = [];
+  List<NguoiDung> danhSachNguoiDung = [];
 
-  final Map<String, Map<String, int>> diemTheoChuDe = {
-    'Cây cối & Thực vật': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    'Động vật': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    'Ẩm thực': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    'Âm nhạc': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    'Thể thao': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    'Khoa học': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    'Địa lý': {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-  };
+  bool dangTai = true;
+  bool dangXuLy = false;
+  String? loi;
 
-  final List<Map<String, dynamic>> danhSachRank = [
+  // Icon dành riêng cho cấp bậc.
+  // Vẫn lưu IconKey dạng String trong SQL Server.
+  final List<Map<String, dynamic>> iconsList = [
     {
-      'ten': 'Cao Thủ',
-      'moTa': 'Top tinh hoa học sinh',
-      'diem': 2500,
-      'icon': Icons.workspace_premium,
-      'mauIcon': Colors.white,
-      'mauNen': xanh,
-    },
-    {
-      'ten': 'Kim Cương',
-      'moTa': 'Năng lực xuất sắc',
-      'diem': 1800,
-      'icon': Icons.diamond,
-      'mauIcon': xanh,
-      'mauNen': Color(0xFF93C5FD),
-    },
-    {
-      'ten': 'Vàng',
-      'moTa': 'Nắm vững kiến thức',
-      'diem': 1000,
       'icon': Icons.military_tech,
-      'mauIcon': xanh,
-      'mauNen': Color(0xFFDBEAFE),
+      'label': 'Huy hiệu',
+      'key': 'military_tech',
     },
     {
-      'ten': 'Bạc',
-      'moTa': 'Tiến bộ tích cực',
-      'diem': 500,
+      'icon': Icons.diamond,
+      'label': 'Kim cương',
+      'key': 'diamond',
+    },
+    {
+      'icon': Icons.workspace_premium,
+      'label': 'Cúp cao cấp',
+      'key': 'workspace_premium',
+    },
+    {
+      'icon': Icons.emoji_events,
+      'label': 'Cúp chiến thắng',
+      'key': 'emoji_events',
+    },
+    {
       'icon': Icons.shield,
-      'mauIcon': Color(0xFF475569),
-      'mauNen': Color(0xFFE2E8F0),
-    },
-    {
-      'ten': 'Đồng',
-      'moTa': 'Khởi đầu thử thách',
-      'diem': 0,
-      'icon': Icons.stars,
-      'mauIcon': Color(0xFF78350F),
-      'mauNen': Color(0xFFFEE2E2),
+      'label': 'Khiên',
+      'key': 'shield',
     },
   ];
 
-  final List<Map<String, dynamic>> danhSachNguoiDung = [
-    {
-      'initials': 'MQ',
-      'ten': 'Trần Minh Quân',
-      'rank': 'Cao Thủ',
-      'sub': 'ID: TS-9021 • Lớp 12A1',
-      'diem': 2840,
-      'chuDe': 'Cây cối & Thực vật',
-    },
-    {
-      'initials': 'BC',
-      'ten': 'Lê Bảo Châu',
-      'rank': 'Cao Thủ',
-      'sub': 'ID: TS-8842 • Lớp 12A2',
-      'diem': 2510,
-      'chuDe': 'Động vật',
-    },
-    {
-      'initials': 'ĐK',
-      'ten': 'Nguyễn Đăng Khôi',
-      'rank': 'Kim Cương',
-      'sub': 'ID: TS-7619 • Lớp 11B3',
-      'diem': 2380,
-      'chuDe': 'Địa lý',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    taiDuLieu();
+  }
 
   @override
   void dispose() {
@@ -115,14 +74,61 @@ class _ManHinhQuanLyDiemCapBacState
     super.dispose();
   }
 
-  void thongBao(String noiDung) {
+  // =========================================================
+  // TẢI DỮ LIỆU
+  // =========================================================
+
+  Future<void> taiDuLieu() async {
+    if (!mounted) return;
+
+    setState(() {
+      dangTai = true;
+      loi = null;
+    });
+
+    try {
+      final ketQua = await Future.wait([
+        capBacVM.layDanhSachCapBac(),
+        capBacVM.layDanhSachNguoiDung(),
+      ]);
+
+      if (!mounted) return;
+
+      setState(() {
+        danhSachRank = ketQua[0] as List<CapBac>;
+        danhSachNguoiDung = ketQua[1] as List<NguoiDung>;
+
+        danhSachRank.sort(
+          (a, b) => b.diemYeuCau.compareTo(a.diemYeuCau),
+        );
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          loi = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => dangTai = false);
+      }
+    }
+  }
+
+  void thongBao(String message) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(noiDung),
+        content: Text(message),
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
+
+  // =========================================================
+  // HÀM HỖ TRỢ
+  // =========================================================
 
   String dinhDangDiem(int diem) {
     return diem.toString().replaceAllMapped(
@@ -131,1391 +137,1086 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  InputDecoration inputStyle(String hint, {Widget? prefix, String? suffix}) {
+  // Tìm IconData theo IconKey từ database.
+  // Các key cũ như park_outlined, stars sẽ hiển thị icon huy hiệu mặc định.
+  IconData iconTuKey(String? key) {
+    final index = iconsList.indexWhere(
+      (item) => item['key'] == key,
+    );
+
+    if (index == -1) {
+      return Icons.military_tech;
+    }
+
+    return iconsList[index]['icon'] as IconData;
+  }
+
+  Color mauNenRank(int index) {
+    const colors = [
+      Color(0xFFDBEAFE),
+      Color(0xFFE0E7FF),
+      Color(0xFFFEF3C7),
+      Color(0xFFE2E8F0),
+      Color(0xFFFEE2E2),
+    ];
+
+    return colors[index % colors.length];
+  }
+
+  Color mauHuyHieu(int index) {
+    const colors = [
+      Color(0xFF064BC2),
+      Color(0xFF0870B5),
+      Color(0xFFD69B00),
+      Color(0xFF64748B),
+      Color(0xFFB45353),
+    ];
+
+    return colors[index % colors.length];
+  }
+
+  // Lấy chữ viết tắt từ tên người dùng.
+  // Ví dụ: Trần Minh Quân -> MQ.
+  String vietTatTen(String ten) {
+    final parts = ten
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+
+    return '${parts[parts.length - 2][0]}${parts.last[0]}'
+        .toUpperCase();
+  }
+
+  String tenNguoiDung(NguoiDung user) {
+    return user.tenHienThi.trim().isEmpty
+        ? user.tenTaiKhoan
+        : user.tenHienThi;
+  }
+
+  InputDecoration _input(String hint) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: prefix,
-      suffixText: suffix,
+      hintStyle: const TextStyle(
+        fontSize: 13,
+        color: Color(0xFF94A3B8),
+      ),
       filled: true,
-      fillColor: const Color(0xFFF1F4FF),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      fillColor: xanhNhat,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 12,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
       ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: xanh, width: 1.3),
+      ),
     );
   }
 
-  // ------------------------------------------------------------
-  // POPUP: THÊM / SỬA BẬC RANK
-  // ------------------------------------------------------------
+  // =========================================================
+  // THÊM / SỬA CẤP BẬC
+  // =========================================================
 
-  Future<void> moPopupRank({int? index}) async {
-    final bool dangSua = index != null;
-    final Map<String, dynamic>? rankCu =
-        dangSua ? danhSachRank[index] : null;
-
+  Future<void> moPopupRank({CapBac? rank}) async {
     final tenCtrl = TextEditingController(
-      text: rankCu?['ten'] ?? '',
+      text: rank?.tenCapBac ?? '',
     );
+
     final diemCtrl = TextEditingController(
-      text: (rankCu?['diem'] ?? 450).toString(),
-    );
-    final moTaCtrl = TextEditingController(
-      text: rankCu?['moTa'] ?? '',
+      text: rank?.diemYeuCau.toString() ?? '0',
     );
 
-    final List<IconData> icons = [
-      Icons.workspace_premium,
-      Icons.military_tech,
-      Icons.diamond,
-      Icons.stars,
-      Icons.emoji_events,
-      Icons.shield,
-    ];
+    int selectedIconIdx = iconsList.indexWhere(
+      (item) => item['key'] == rank?.iconKey,
+    );
 
-    int iconIndex = rankCu == null
-        ? 0
-        : icons.indexOf(rankCu['icon'] as IconData);
-    if (iconIndex < 0) iconIndex = 0;
+    if (selectedIconIdx < 0) selectedIconIdx = 0;
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: xanhNhat,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        dangSua ? Icons.edit_note : Icons.military_tech,
-                        color: xanh,
-                        size: 25,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            dangSua ? 'Sửa Bậc Rank' : 'Thêm Bậc Rank Mới',
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.military_tech,
+                          color: xanh,
+                          size: 26,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            rank == null
+                                ? 'Thêm cấp bậc'
+                                : 'Sửa cấp bậc',
                             style: const TextStyle(
-                              fontSize: 17,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Text(
-                            dangSua
-                                ? 'Cập nhật thông tin bậc xếp hạng'
-                                : 'Cấu hình cấp bậc & mốc điểm tích lũy',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF64748B),
+                        ),
+                        IconButton(
+                          onPressed: () =>
+                              Navigator.pop(dialogContext),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    const Text(
+                      'Tên cấp bậc *',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+
+                    TextField(
+                      controller: tenCtrl,
+                      maxLength: 50,
+                      decoration: _input(
+                        'Nhập tên cấp bậc',
+                      ).copyWith(counterText: ''),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    const Text(
+                      'Điểm yêu cầu *',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+
+                    TextField(
+                      controller: diemCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: _input(
+                        'Nhập điểm tối thiểu',
+                      ).copyWith(suffixText: 'điểm'),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    const Text(
+                      'Biểu tượng cấp bậc',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: nen,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: xanhNhat,
+                                child: Icon(
+                                  iconsList[selectedIconIdx]['icon']
+                                      as IconData,
+                                  color: xanh,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                iconsList[selectedIconIdx]['label']
+                                    as String,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          Wrap(
+                            spacing: 9,
+                            runSpacing: 9,
+                            children: List.generate(
+                              iconsList.length,
+                              (i) {
+                                final selected =
+                                    selectedIconIdx == i;
+
+                                return InkWell(
+                                  onTap: () {
+                                    setDialogState(() {
+                                      selectedIconIdx = i;
+                                    });
+                                  },
+                                  borderRadius:
+                                      BorderRadius.circular(10),
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? xanh
+                                          : Colors.white,
+                                      borderRadius:
+                                          BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: selected
+                                            ? xanh
+                                            : const Color(0xFFE2E8F0),
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      iconsList[i]['icon']
+                                          as IconData,
+                                      color: selected
+                                          ? Colors.white
+                                          : xanh,
+                                      size: 25,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                const Text('Tên bậc rank *'),
-                const SizedBox(height: 7),
-                TextField(
-                  controller: tenCtrl,
-                  maxLength: 24,
-                  decoration: inputStyle('Nhập tên bậc rank').copyWith(
-                    counterText: '',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text('Mô tả bậc rank'),
-                const SizedBox(height: 7),
-                TextField(
-                  controller: moTaCtrl,
-                  decoration: inputStyle('Nhập mô tả ngắn'),
-                ),
-                const SizedBox(height: 14),
-                const Text('Điểm tối thiểu *'),
-                const SizedBox(height: 7),
-                TextField(
-                  controller: diemCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: inputStyle('Nhập điểm', suffix: 'điểm'),
-                ),
-                const SizedBox(height: 18),
-                const Text('Biểu tượng huy hiệu'),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: List.generate(icons.length, (i) {
-                    final selected = iconIndex == i;
-                    return InkWell(
-                      onTap: () => setDialogState(() => iconIndex = i),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: selected ? xanhNhat : nen,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: selected ? xanh : Colors.transparent,
+
+                    const SizedBox(height: 20),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext),
+                            child: const Text('Hủy'),
                           ),
                         ),
-                        child: Icon(
-                          icons[i],
-                          color: xanh,
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-                const SizedBox(height: 22),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(dialogContext),
-                        child: const Text('Hủy bỏ'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          final ten = tenCtrl.text.trim();
-                          final diem = int.tryParse(diemCtrl.text.trim());
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: xanh,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () {
+                              final ten = tenCtrl.text.trim();
+                              final diem = int.tryParse(
+                                diemCtrl.text.trim(),
+                              );
 
-                          if (ten.isEmpty || diem == null || diem < 0) {
-                            thongBao('Vui lòng nhập tên và điểm hợp lệ!');
-                            return;
-                          }
+                              if (ten.isEmpty ||
+                                  diem == null ||
+                                  diem < 0) {
+                                thongBao(
+                                  'Vui lòng nhập tên và điểm hợp lệ.',
+                                );
+                                return;
+                              }
 
-                          Navigator.pop(dialogContext, {
-                            'ten': ten,
-                            'moTa': moTaCtrl.text.trim().isEmpty
-                                ? 'Chưa có mô tả'
-                                : moTaCtrl.text.trim(),
-                            'diem': diem,
-                            'icon': icons[iconIndex],
-                          });
-                        },
-                        icon: Icon(
-                          dangSua ? Icons.save_outlined : Icons.add,
-                          size: 18,
+                              Navigator.pop(
+                                dialogContext,
+                                {
+                                  'ten': ten,
+                                  'diem': diem,
+                                  'iconKey':
+                                      iconsList[selectedIconIdx]
+                                          ['key'],
+                                },
+                              );
+                            },
+                            child: const Text('Lưu'),
+                          ),
                         ),
-                        label: Text(dangSua ? 'Lưu thay đổi' : 'Thêm bậc rank'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: xanh,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
 
     tenCtrl.dispose();
     diemCtrl.dispose();
-    moTaCtrl.dispose();
 
     if (result == null || !mounted) return;
 
-    setState(() {
-      if (dangSua) {
-        danhSachRank[index]
-          ..['ten'] = result['ten']
-          ..['moTa'] = result['moTa']
-          ..['diem'] = result['diem']
-          ..['icon'] = result['icon'];
+    setState(() => dangXuLy = true);
+
+    try {
+      if (rank == null) {
+        await capBacVM.themCapBac(
+          result['ten'] as String,
+          result['diem'] as int,
+          result['iconKey'] as String,
+        );
       } else {
-        danhSachRank.add({
-          ...result,
-          'mauIcon': xanh,
-          'mauNen': xanhNhat,
-        });
+        await capBacVM.suaCapBac(
+          rank.maCapBac,
+          result['ten'] as String,
+          result['diem'] as int,
+          result['iconKey'] as String,
+        );
       }
-    });
 
-    thongBao(dangSua ? 'Đã cập nhật bậc Rank!' : 'Đã thêm bậc Rank!');
-  }
+      await taiDuLieu();
 
-  Future<void> xacNhanXoaRank(int index) async {
-    final ten = danhSachRank[index]['ten'] as String;
-    final dongY = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Xóa bậc Rank?'),
-        content: Text('Bạn có chắc muốn xóa bậc "$ten" không?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Xác nhận xóa'),
-          ),
-        ],
-      ),
-    );
-
-    if (dongY == true && mounted) {
-      setState(() => danhSachRank.removeAt(index));
-      thongBao('Đã xóa bậc $ten');
-    }
-  }
-
-
-
-  Future<void> moPopupSuaDiem(String capDo) async {
-    final int diemHienTai =
-        diemTheoChuDe[chuDeDangChon]?[capDo] ?? 0;
-    final diemCtrl = TextEditingController(
-      text: diemHienTai.toString(),
-    );
-
-    final result = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.edit_square, color: xanh, size: 25),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Sửa Điểm Cấp Độ',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Chủ đề: $chuDeDangChon',
-                    style: const TextStyle(
-                      color: xanh,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    _levelChip('Dễ', '1đ', capDo == 'Dễ'),
-                    const SizedBox(width: 5),
-                    _levelChip('Trung bình', '3đ', capDo == 'Trung bình'),
-                    const SizedBox(width: 5),
-                    _levelChip('Khó', '5đ', capDo == 'Khó'),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F4FF),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton.filledTonal(
-                        onPressed: () {
-                          final value = int.tryParse(diemCtrl.text) ?? 0;
-                          if (value > 0) {
-                            setDialogState(() {
-                              diemCtrl.text = '${value - 1}';
-                            });
-                          }
-                        },
-                        icon: const Icon(Icons.remove),
-                      ),
-                      SizedBox(
-                        width: 95,
-                        child: TextField(
-                          controller: diemCtrl,
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          style: const TextStyle(
-                            color: xanh,
-                            fontSize: 27,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            suffixText: 'đ',
-                          ),
-                        ),
-                      ),
-                      IconButton.filled(
-                        onPressed: () {
-                          final value = int.tryParse(diemCtrl.text) ?? 0;
-                          setDialogState(() {
-                            diemCtrl.text = '${value + 1}';
-                          });
-                        },
-                        icon: const Icon(Icons.add),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Điểm này được tự động cộng vào bảng xếp hạng người dùng sau khi hoàn thành câu hỏi ở mức độ này.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF64748B),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      final value = int.tryParse(diemCtrl.text.trim());
-                      if (value == null || value < 0) {
-                        thongBao('Điểm phải là số nguyên không âm!');
-                        return;
-                      }
-                      Navigator.pop(dialogContext, value);
-                    },
-                    icon: const Icon(Icons.check),
-                    label: const Text('Cập nhật điểm'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: xanh,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    diemCtrl.dispose();
-    if (result == null || !mounted) return;
-
-    setState(() {
-      diemTheoChuDe[chuDeDangChon]![capDo] = result;
-    });
-    thongBao('Đã cập nhật điểm cấp độ $capDo!');
-  }
-
-  Widget _levelChip(String title, String diem, bool selected) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3),
-        decoration: BoxDecoration(
-          color: selected ? xanhNhat : nen,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? xanh : Colors.transparent,
-          ),
-        ),
-        child: Column(
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: selected ? xanh : const Color(0xFF475569),
-              ),
-            ),
-            Text(
-              diem,
-              style: const TextStyle(
-                fontSize: 10,
-                color: Color(0xFF64748B),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-
-  Future<void> moPopupCaiDatChuDe() async {
-    String topic = chuDeDangChon;
-    final Map<String, int> points = Map<String, int>.from(
-      diemTheoChuDe[topic] ?? {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-    );
-
-    final result = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.tune, color: xanh, size: 25),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Cài Đặt Điểm Theo Chủ Đề',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Chủ đề áp dụng',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 7),
-                DropdownButtonFormField<String>(
-                  value: topic,
-                  isExpanded: true,
-                  decoration: inputStyle('Chọn chủ đề'),
-                  items: danhSachChuDe.map((e) {
-                    return DropdownMenuItem(
-                      value: e,
-                      child: Text(e, overflow: TextOverflow.ellipsis),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setDialogState(() {
-                      topic = value;
-                      points
-                        ..clear()
-                        ..addAll(
-                          diemTheoChuDe[topic] ??
-                              {'Dễ': 1, 'Trung bình': 3, 'Khó': 5},
-                        );
-                    });
-                  },
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Điểm số theo 3 cấp độ',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
-                ...['Dễ', 'Trung bình', 'Khó'].map((level) {
-                  final color = level == 'Dễ'
-                      ? const Color(0xFF15803D)
-                      : level == 'Khó'
-                          ? const Color(0xFFDC2626)
-                          : const Color(0xFF3B82F6);
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 9),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F4FF),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.circle, size: 10, color: color),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Cấp độ $level',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            setDialogState(() {
-                              if ((points[level] ?? 0) > 0) {
-                                points[level] = points[level]! - 1;
-                              }
-                            });
-                          },
-                          icon: const Icon(Icons.remove_circle_outline),
-                        ),
-                        Text(
-                          '${points[level] ?? 0}đ',
-                          style: const TextStyle(
-                            color: xanh,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            setDialogState(() {
-                              points[level] = (points[level] ?? 0) + 1;
-                            });
-                          },
-                          icon: const Icon(Icons.add_circle_outline),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(dialogContext),
-                        child: const Text('Hủy'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(dialogContext, {
-                            'topic': topic,
-                            'points': points,
-                          });
-                        },
-                        icon: const Icon(Icons.check_circle_outline),
-                        label: const Text('Lưu quy tắc'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: xanh,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (result == null || !mounted) return;
-    setState(() {
-      chuDeDangChon = result['topic'] as String;
-      diemTheoChuDe[chuDeDangChon] = Map<String, int>.from(
-        result['points'] as Map,
+      thongBao(
+        rank == null
+            ? 'Đã thêm cấp bậc.'
+            : 'Đã cập nhật cấp bậc.',
       );
-    });
-    thongBao('Đã lưu quy tắc điểm cho $chuDeDangChon!');
-  }
-
-  // ------------------------------------------------------------
-  // POPUP: RESET MÙA MỚI
-  // ------------------------------------------------------------
-
-  Future<void> moPopupResetMuaMoi() async {
-    String rule = quyTacReset;
-
-    final result = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: Color(0xFFFEE2E2),
-                      child: Icon(Icons.sync, color: Color(0xFFDC2626)),
-                    ),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Reset Xếp Hạng Mùa Mới',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Quy tắc điều chỉnh thứ hạng',
-                  style: TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  value: rule,
-                  isExpanded: true,
-                  decoration: inputStyle('Chọn quy tắc'),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'Reset về mốc ban đầu',
-                      child: Text('Reset về mốc ban đầu'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Hạ 1 bậc rank toàn bộ người dùng',
-                      child: Text('Hạ 1 bậc rank toàn bộ người dùng'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Giữ nguyên điểm tích lũy',
-                      child: Text('Giữ nguyên điểm tích lũy'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setDialogState(() => rule = value);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  rule == 'Reset về mốc ban đầu'
-                      ? '0 điểm tích lũy • Trở lại bậc Đồng'
-                      : rule == 'Hạ 1 bậc rank toàn bộ người dùng'
-                          ? 'Mỗi người dùng sẽ giảm một bậc xếp hạng'
-                          : 'Giữ nguyên điểm hiện tại của người dùng',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(dialogContext),
-                        child: const Text('Hủy bỏ'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => Navigator.pop(dialogContext, rule),
-                        icon: const Icon(Icons.sync, size: 17),
-                        label: const Text('Xác nhận Reset'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2563EB),
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (result == null || !mounted) return;
-
-    setState(() {
-      quyTacReset = result;
-      if (result == 'Reset về mốc ban đầu') {
-        for (final user in danhSachNguoiDung) {
-          user['diem'] = 0;
-          user['rank'] = 'Đồng';
-        }
-      } else if (result == 'Hạ 1 bậc rank toàn bộ người dùng') {
-        const thuTu = ['Cao Thủ', 'Kim Cương', 'Vàng', 'Bạc', 'Đồng'];
-        for (final user in danhSachNguoiDung) {
-          final current = thuTu.indexOf(user['rank'] as String);
-          user['rank'] = thuTu[(current < 0 ? 4 : (current + 1).clamp(0, 4))];
-        }
-      }
-    });
-
-    thongBao('Đã áp dụng quy tắc mùa mới: $result');
-  }
-
-  // ------------------------------------------------------------
-  // POPUP: CHỈNH ĐIỂM NGƯỜI DÙNG
-  // ------------------------------------------------------------
-
-  Future<void> moPopupSuaDiemNguoiDung(int index) async {
-    final user = danhSachNguoiDung[index];
-    final diemCtrl = TextEditingController(
-      text: user['diem'].toString(),
-    );
-
-    final result = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Điều chỉnh điểm - ${user['ten']}'),
-        content: TextField(
-          controller: diemCtrl,
-          keyboardType: TextInputType.number,
-          decoration: inputStyle('Nhập điểm mới', suffix: 'điểm'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final value = int.tryParse(diemCtrl.text.trim());
-              if (value == null || value < 0) {
-                thongBao('Điểm không hợp lệ!');
-                return;
-              }
-              Navigator.pop(dialogContext, value);
-            },
-            child: const Text('Lưu'),
-          ),
-        ],
-      ),
-    );
-
-    diemCtrl.dispose();
-    if (result == null || !mounted) return;
-
-    setState(() {
-      danhSachNguoiDung[index]['diem'] = result;
-      danhSachNguoiDung[index]['rank'] = tinhRank(result);
-    });
-    thongBao('Đã cập nhật điểm người dùng!');
-  }
-
-  String tinhRank(int diem) {
-    final sorted = List<Map<String, dynamic>>.from(danhSachRank)
-      ..sort((a, b) => (b['diem'] as int).compareTo(a['diem'] as int));
-
-    for (final rank in sorted) {
-      if (diem >= (rank['diem'] as int)) {
-        return rank['ten'] as String;
+    } catch (e) {
+      thongBao(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => dangXuLy = false);
       }
     }
-    return 'Đồng';
   }
 
-  Future<void> xacNhanXoaNguoiDung(int index) async {
-    final ten = danhSachNguoiDung[index]['ten'] as String;
+  // =========================================================
+  // XÓA CẤP BẬC
+  // =========================================================
+
+  Future<void> xacNhanXoaRank(CapBac rank) async {
     final dongY = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Xóa dữ liệu điểm?'),
-        content: Text('Bạn muốn xóa dữ liệu điểm của $ten?'),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa cấp bậc?'),
+        content: Text(
+          'Bạn có chắc muốn xóa cấp bậc "${rank.tenCapBac}"? '
+          'Nếu có người dùng đang sử dụng, hệ thống sẽ không cho xóa.',
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Hủy'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
+            onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Xóa'),
           ),
         ],
       ),
     );
 
-    if (dongY == true && mounted) {
-      setState(() => danhSachNguoiDung.removeAt(index));
-      thongBao('Đã xóa dữ liệu điểm của $ten');
+    if (dongY != true || !mounted) return;
+
+    setState(() => dangXuLy = true);
+
+    try {
+      await capBacVM.xoaCapBac(rank.maCapBac);
+      await taiDuLieu();
+      thongBao('Đã xóa cấp bậc.');
+    } catch (e) {
+      thongBao(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => dangXuLy = false);
+      }
     }
   }
 
-  // ------------------------------------------------------------
-  // GIAO DIỆN CHÍNH
-  // ------------------------------------------------------------
+  // =========================================================
+  // POPUP SỬA ĐIỂM NGƯỜI DÙNG
+  // =========================================================
 
-  @override
-  Widget build(BuildContext context) {
-    final users = danhSachNguoiDung.where((user) {
-      final keyword = timKiemCtrl.text.trim().toLowerCase();
-      return user['ten'].toString().toLowerCase().contains(keyword) ||
-          user['chuDe'].toString().toLowerCase().contains(keyword) ||
-          user['sub'].toString().toLowerCase().contains(keyword);
-    }).toList();
+  Future<void> suaDiemNguoiDung(NguoiDung user) async {
+    final ctrl = TextEditingController(
+      text: user.diemSo.toString(),
+    );
 
-    final points = diemTheoChuDe[chuDeDangChon] ??
-        {'Dễ': 1, 'Trung bình': 3, 'Khó': 5};
+    final ten = tenNguoiDung(user);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: buildAdminAppBar(title: 'Xét Điểm & Hạng'),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // CÀI ĐẶT ĐIỂM THEO CHỦ ĐỀ
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.tune, color: xanh, size: 22),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Cài Đặt Điểm Theo Chủ Đề',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Sửa điểm số theo 3 cấp độ: Dễ, Trung bình, Khó',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ElevatedButton.icon(
-                        onPressed: moPopupCaiDatChuDe,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: xanh,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                        ),
-                        icon: const Icon(Icons.add, size: 16),
-                        label: const Text(
-                          'Thêm',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Chọn Chủ Đề Cần Sửa Điểm:',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF475569),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<String>(
-                    value: chuDeDangChon,
-                    isExpanded: true,
-                    decoration: inputStyle('Chọn chủ đề'),
-                    items: danhSachChuDe.map((topic) {
-                      return DropdownMenuItem(
-                        value: topic,
-                        child: Text(
-                          'Chủ đề: $topic',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => chuDeDangChon = value);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildPointBox(
-                          'Dễ',
-                          '${points['Dễ']} đ',
-                          Icons.check_circle_outline,
-                          const Color(0xFF15803D),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildPointBox(
-                          'Trung bình',
-                          '${points['Trung bình']} đ',
-                          Icons.bolt,
-                          xanh,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildPointBox(
-                          'Khó',
-                          '${points['Khó']} đ',
-                          Icons.local_fire_department_outlined,
-                          xanh,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Áp dụng tức thì cho đề kiểm tra & xếp hạng',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () => xacNhanXoaQuyTac(),
-                        child: const Row(
-                          children: [
-                            Icon(
-                              Icons.delete_outline,
-                              size: 15,
-                              color: Color(0xFFB91C1C),
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Xóa quy tắc',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFB91C1C),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // DANH SÁCH RANK
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Bậc Xếp Hạng (Rank)',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              'Các bậc hạng đang hoạt động',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => moPopupRank(),
-                        icon: const Icon(Icons.add, size: 16),
-                        label: const Text('Thêm bậc'),
-                        style: TextButton.styleFrom(
-                          backgroundColor: xanhNhat,
-                          foregroundColor: xanh,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  ...List.generate(danhSachRank.length, (index) {
-                    final rank = danhSachRank[index];
-                    return _buildRankRow(
-                      icon: rank['icon'] as IconData,
-                      iconFg: rank['mauIcon'] as Color,
-                      iconBg: rank['mauNen'] as Color,
-                      title: 'Bậc ${rank['ten']}',
-                      desc: rank['moTa'] as String,
-                      threshold: '≥ ${dinhDangDiem(rank['diem'] as int)} đ',
-                      highlightBadge: index == 0,
-                      onEdit: () => moPopupRank(index: index),
-                      onDelete: () => xacNhanXoaRank(index),
-                    );
-                  }),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => moPopupRank(),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: xanh,
-                        side: const BorderSide(color: Color(0xFFCBD5E1)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      icon: const Icon(Icons.add_circle_outline, size: 18),
-                      label: const Text(
-                        '+ Thêm bậc rank mới',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // RESET MÙA MỚI
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 18,
-                        backgroundColor: Color(0xFFFEE2E2),
-                        child: Icon(
-                          Icons.refresh,
-                          color: Color(0xFFB91C1C),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Reset Xếp Hạng Mùa Mới',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              'Hạ điểm & cập nhật lại bậc rank theo mùa thi đua',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: nen,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    final diem = await showDialog<int>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: StatefulBuilder(
+            builder: (context, setDialogState) {
+              return Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Tiêu đề popup
+                    Row(
                       children: [
-                        const Text(
-                          'Quy tắc mùa mới hiện tại:',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF475569),
+                        const Icon(
+                          Icons.edit_note,
+                          color: xanh,
+                          size: 27,
+                        ),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Sửa Điểm Người Dùng',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                'Cập nhật điểm theo chủ đề và xét hạng',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: chuPhu,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 7),
-                        Text(
-                          quyTacReset,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                        IconButton(
+                          onPressed: () =>
+                              Navigator.pop(dialogContext),
+                          icon: const Icon(
+                            Icons.close,
+                            color: chuPhu,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: moPopupResetMuaMoi,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: xanh,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      icon: const Icon(Icons.history, size: 18),
-                      label: const Text(
-                        'Reset Xếp Hạng Mùa Mới',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
 
-            const SizedBox(height: 16),
+                    const Divider(height: 18),
 
-            // QUẢN LÝ ĐIỂM NGƯỜI DÙNG
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Quản Lý Điểm Người Dùng',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    // Thông tin người dùng
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 19,
+                          backgroundColor: xanh,
+                          child: Text(
+                            vietTatTen(ten),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      ten,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Container(
+                                      padding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: xanhNhat,
+                                        borderRadius:
+                                            BorderRadius.circular(5),
+                                      ),
+                                      child: Text(
+                                        user.tenCapBac,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: xanh,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                'ID: ${user.maHienThi}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: chuPhu,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              dinhDangDiem(user.diemSo),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: xanh,
+                              ),
+                            ),
+                            const Text(
+                              'Tổng điểm hiện tại',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: chuPhu,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Thêm, sửa, xóa điểm theo người dùng & chủ đề',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: timKiemCtrl,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'Tìm kiếm theo tên người dùng, chủ đề...',
-                      hintStyle: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF64748B),
+
+                    const SizedBox(height: 12),
+
+                    // Ô nhập điểm
+                    TextField(
+                      controller: ctrl,
+                      autofocus: true,
+                      keyboardType: TextInputType.number,
+                      decoration: _input('').copyWith(
+                        hintText: 'Nhập điểm mới',
+                        suffixText: 'điểm',
+                        prefixIcon: const Icon(
+                          Icons.edit,
+                          color: xanh,
+                        ),
                       ),
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        color: Color(0xFF64748B),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      onChanged: (_) => setDialogState(() {}),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (users.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text('Không tìm thấy người dùng phù hợp.'),
+
+                    const SizedBox(height: 14),
+
+                    // Nút hủy và lưu
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor:
+                                    const Color(0xFFE7EDFF),
+                                foregroundColor: chu,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext),
+                              child: const Text('Hủy bỏ'),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: xanh,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () {
+                                final value = int.tryParse(
+                                  ctrl.text.trim(),
+                                );
+
+                                if (value == null || value < 0) {
+                                  thongBao(
+                                    'Điểm phải là số nguyên không âm.',
+                                  );
+                                  return;
+                                }
+
+                                Navigator.pop(
+                                  dialogContext,
+                                  value,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.check,
+                                size: 17,
+                              ),
+                              label: const Text(
+                                'Lưu điểm số',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ...users.map((user) {
-                    final index = danhSachNguoiDung.indexOf(user);
-                    return _buildUserPointCard(
-                      index: index,
-                      initials: user['initials'] as String,
-                      name: user['ten'] as String,
-                      rank: user['rank'] as String,
-                      sub: user['sub'] as String,
-                      pts: dinhDangDiem(user['diem'] as int),
-                      topic: 'Chủ đề: ${user['chuDe']}',
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
+
+    ctrl.dispose();
+
+    if (diem == null || !mounted) return;
+
+    setState(() => dangXuLy = true);
+
+    try {
+      await capBacVM.capNhatDiem(
+        user.maNguoiDung,
+        diem,
+      );
+
+      await taiDuLieu();
+
+      thongBao(
+        'Đã cập nhật điểm và tự động xét lại cấp bậc.',
+      );
+    } catch (e) {
+      thongBao(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => dangXuLy = false);
+      }
+    }
   }
 
-  Future<void> xacNhanXoaQuyTac() async {
+  // =========================================================
+  // RESET MÙA MỚI
+  // =========================================================
+
+  Future<void> resetMuaMoi() async {
     final dongY = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Xóa quy tắc chủ đề?'),
-        content: Text('Bạn muốn đặt lại điểm của chủ đề "$chuDeDangChon"?'),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset xếp hạng mùa mới?'),
+        content: const Text(
+          'Tất cả người dùng không phải Admin sẽ được đưa về '
+          '0 điểm và cấp bậc thấp nhất. Tài khoản Admin không '
+          'bị ảnh hưởng. Lịch sử trong BaiLam, ChiTietLamBai '
+          'và LichSuTraLoi được giữ nguyên.',
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Hủy'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Xác nhận'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Xác nhận reset'),
           ),
         ],
       ),
     );
 
-    if (dongY == true && mounted) {
-      setState(() {
-        diemTheoChuDe[chuDeDangChon] = {
-          'Dễ': 1,
-          'Trung bình': 3,
-          'Khó': 5,
-        };
-      });
-      thongBao('Đã đặt lại quy tắc điểm của chủ đề!');
+    if (dongY != true || !mounted) return;
+
+    setState(() => dangXuLy = true);
+
+    try {
+      final count = await capBacVM.resetMuaMoi();
+
+      await taiDuLieu();
+
+      thongBao(
+        'Đã reset điểm cho $count người dùng. '
+        'Lịch sử làm bài được giữ nguyên.',
+      );
+    } catch (e) {
+      thongBao(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => dangXuLy = false);
+      }
     }
   }
 
-  // ------------------------------------------------------------
-  // WIDGET ĐIỂM THEO CẤP ĐỘ
-  // ------------------------------------------------------------
+  // =========================================================
+  // GIAO DIỆN DANH SÁCH CẤP BẬC
+  // =========================================================
 
-  Widget _buildPointBox(
-    String level,
-    String pts,
-    IconData icon,
-    Color color,
-  ) {
-    return InkWell(
-      onTap: () => moPopupSuaDiem(level),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: nen,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    level,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF475569),
+  Widget _buildDanhSachRank() {
+    return _khung(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bậc Xếp Hạng (Rank)',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
+                    Text(
+                      'Quản lý tên, mốc điểm và biểu tượng',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: chuPhu,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed:
+                    dangXuLy ? null : () => moPopupRank(),
+                icon: const Icon(Icons.add, size: 17),
+                label: const Text('Thêm'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: xanh,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+
+          if (danhSachRank.isEmpty)
+            const Text('Chưa có cấp bậc nào.'),
+
+          ...danhSachRank.asMap().entries.map((entry) {
+            final i = entry.key;
+            final rank = entry.value;
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 9),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: nen,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 25,
+                    backgroundColor: mauNenRank(i),
+                    child: Icon(
+                      iconTuKey(rank.iconKey),
+                      color: xanh,
+                      size: 27,
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          rank.tenCapBac,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: chu,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Từ ${dinhDangDiem(rank.diemYeuCau)} điểm',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: chuPhu,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  IconButton(
+                    onPressed: dangXuLy
+                        ? null
+                        : () => moPopupRank(rank: rank),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: xanh,
+                    ),
+                  ),
+
+                  IconButton(
+                    onPressed: dangXuLy
+                        ? null
+                        : () => xacNhanXoaRank(rank),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // GIAO DIỆN RESET MÙA MỚI
+  // =========================================================
+
+  Widget _buildResetMuaMoi() {
+    return _khung(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.restart_alt, color: Colors.red),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Reset Xếp Hạng Mùa Mới',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                Icon(icon, size: 14, color: color),
-              ],
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Reset tất cả người dùng trừ Admin về 0 điểm '
+            'và cấp bậc thấp nhất. Không xóa lịch sử làm bài.',
+            style: TextStyle(
+              fontSize: 12,
+              color: chuPhu,
             ),
-            const SizedBox(height: 6),
-            Text(
-              pts,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: color,
+          ),
+
+          const SizedBox(height: 12),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: dangXuLy || danhSachRank.isEmpty
+                  ? null
+                  : resetMuaMoi,
+              icon: const Icon(Icons.sync),
+              label: const Text('Reset mùa mới'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: xanh,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 13),
               ),
             ),
-            const Text(
-              '/ câu đúng',
-              style: TextStyle(
-                fontSize: 10,
-                color: Color(0xFF64748B),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // THẺ NGƯỜI DÙNG
+  // =========================================================
+
+  Widget _buildUserCard(NguoiDung user) {
+    final ten = tenNguoiDung(user);
+
+    final rankIndex = danhSachRank.indexWhere(
+      (rank) => rank.maCapBac == user.maCapBac,
+    );
+
+    final mauAvatar = mauHuyHieu(
+      rankIndex < 0 ? 0 : rankIndex,
+    );
+
+    return InkWell(
+      onTap: dangXuLy
+          ? null
+          : () => suaDiemNguoiDung(user),
+      borderRadius: BorderRadius.circular(17),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 11,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color: xanhNhat,
+          borderRadius: BorderRadius.circular(17),
+        ),
+        child: Row(
+          children: [
+            // Avatar
+            CircleAvatar(
+              radius: 25,
+              backgroundColor: mauAvatar,
+              child: Text(
+                vietTatTen(ten),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
             ),
-            const Divider(height: 14),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+
+            const SizedBox(width: 11),
+
+            // Tên, cấp bậc và mã người dùng
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        ten,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: chu,
+                        ),
+                      ),
+
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD6E4FF),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          user.tenCapBac.isEmpty
+                              ? 'Chưa xếp hạng'
+                              : user.tenCapBac,
+                          style: const TextStyle(
+                            color: xanhDam,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  Text(
+                    'ID: ${user.maHienThi}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF475569),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            // Điểm căn phải
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Icon(Icons.edit_outlined, size: 15, color: xanh),
-                SizedBox(width: 8),
-                Icon(
-                  Icons.touch_app_outlined,
-                  size: 15,
-                  color: Color(0xFF64748B),
+                Text(
+                  dinhDangDiem(user.diemSo),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: xanh,
+                  ),
+                ),
+                const Text(
+                  'điểm',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: chuPhu,
+                  ),
                 ),
               ],
             ),
@@ -1525,250 +1226,178 @@ class _ManHinhQuanLyDiemCapBacState
     );
   }
 
-  // ------------------------------------------------------------
-  // WIDGET MỘT DÒNG RANK
-  // ------------------------------------------------------------
+  // =========================================================
+  // QUẢN LÝ ĐIỂM NGƯỜI DÙNG
+  // =========================================================
 
-  Widget _buildRankRow({
-    required IconData icon,
-    required Color iconFg,
-    required Color iconBg,
-    required String title,
-    required String desc,
-    required String threshold,
-    bool highlightBadge = false,
-    required VoidCallback onEdit,
-    required VoidCallback onDelete,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      decoration: BoxDecoration(
-        color: nen,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
+  Widget _buildQuanLyNguoiDung(List<NguoiDung> users) {
+    return _khung(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: iconBg,
-            child: Icon(icon, color: iconFg, size: 18),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  desc,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF64748B),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+          const Text(
+            'Quản Lý Điểm Người Dùng',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 5),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            decoration: BoxDecoration(
-              color: highlightBadge ? xanh : const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              threshold,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: highlightBadge ? Colors.white : const Color(0xFF334155),
-              ),
+
+          const SizedBox(height: 4),
+
+          const Text(
+            'Dữ liệu lấy trực tiếp từ SQL Server.',
+            style: TextStyle(
+              fontSize: 12,
+              color: chuPhu,
             ),
           ),
-          PopupMenuButton<String>(
-            padding: EdgeInsets.zero,
-            onSelected: (value) {
-              if (value == 'edit') onEdit();
-              if (value == 'delete') onDelete();
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(Icons.edit_outlined, size: 18, color: xanh),
-                    SizedBox(width: 8),
-                    Text('Chỉnh sửa'),
-                  ],
-                ),
+
+          const SizedBox(height: 12),
+
+          TextField(
+            controller: timKiemCtrl,
+            onChanged: (_) => setState(() {}),
+            decoration: _input(
+              'Tìm theo tên, tài khoản, SĐT hoặc mã người dùng',
+            ).copyWith(
+              prefixIcon: const Icon(
+                Icons.search,
+                color: chuPhu,
               ),
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                    SizedBox(width: 8),
-                    Text('Xóa'),
-                  ],
-                ),
-              ),
-            ],
-            icon: const Icon(Icons.more_vert, size: 20),
+              suffixIcon: timKiemCtrl.text.isNotEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        timKiemCtrl.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close),
+                    )
+                  : null,
+            ),
           ),
+
+          const SizedBox(height: 12),
+
+          if (users.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(18),
+              child: Center(
+                child: Text('Không có người dùng phù hợp.'),
+              ),
+            ),
+
+          ...users.map(_buildUserCard),
         ],
       ),
     );
   }
 
+  // =========================================================
+  // KHUNG GIAO DIỆN
+  // =========================================================
 
-  Widget _buildUserPointCard({
-    required int index,
-    required String initials,
-    required String name,
-    required String rank,
-    required String sub,
-    required String pts,
-    required String topic,
-  }) {
+  Widget _khung({required Widget child}) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: nen,
-        borderRadius: BorderRadius.circular(14),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
       ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: xanh,
-                child: Text(
-                  initials,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
+      child: child,
+    );
+  }
+
+  // =========================================================
+  // BUILD
+  // =========================================================
+
+  @override
+  Widget build(BuildContext context) {
+    final keyword = timKiemCtrl.text.trim().toLowerCase();
+
+    final users = danhSachNguoiDung.where((u) {
+      return u.tenTaiKhoan.toLowerCase().contains(keyword) ||
+          u.tenHienThi.toLowerCase().contains(keyword) ||
+          u.sdt.toLowerCase().contains(keyword) ||
+          u.maNguoiDung.toString().contains(keyword) ||
+          u.tenCapBac.toLowerCase().contains(keyword);
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: buildAdminAppBar(
+        title: 'Xét Điểm & Hạng',
+      ),
+
+      body: dangTai &&
+              danhSachRank.isEmpty &&
+              danhSachNguoiDung.isEmpty
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : loi != null &&
+                  danhSachRank.isEmpty &&
+                  danhSachNguoiDung.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
+                        const Icon(
+                          Icons.cloud_off,
+                          size: 45,
+                          color: Colors.red,
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: xanhNhat,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            rank,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: xanh,
-                            ),
-                          ),
+                        const SizedBox(height: 10),
+                        Text(
+                          loi!,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton.icon(
+                          onPressed: taiDuLieu,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Thử lại'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      sub,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
+                  ),
+                )
+              : Stack(
+                  children: [
+                    RefreshIndicator(
+                      onRefresh: taiDuLieu,
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          _buildDanhSachRank(),
+
+                          const SizedBox(height: 14),
+
+                          _buildResetMuaMoi(),
+
+                          const SizedBox(height: 14),
+
+                          _buildQuanLyNguoiDung(users),
+
+                          const SizedBox(height: 20),
+                        ],
                       ),
                     ),
+
+                    if (dangXuLy)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.black.withOpacity(0.08),
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    pts,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: xanh,
-                    ),
-                  ),
-                  const Text(
-                    'điểm',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const Divider(height: 16),
-          Row(
-            children: [
-              const Icon(
-                Icons.category_outlined,
-                size: 14,
-                color: xanh,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  topic,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF334155),
-                  ),
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: () => moPopupSuaDiemNguoiDung(index),
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  size: 18,
-                  color: xanh,
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: () => xacNhanXoaNguoiDung(index),
-                icon: const Icon(
-                  Icons.delete_outline,
-                  size: 18,
-                  color: Color(0xFFB91C1C),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
