@@ -169,7 +169,8 @@ class AuthService {
                 anhDaiDien: nguoiDung.AnhDaiDien,
                 quyenTruyCap: nguoiDung.QuyenTruyCap,
                 diemSo: nguoiDung.DiemSo,
-                maCapBac: nguoiDung.MaCapBac
+                maCapBac: nguoiDung.MaCapBac,
+                tenCapBac: nguoiDung.TenCapBac
             }
         };
     }

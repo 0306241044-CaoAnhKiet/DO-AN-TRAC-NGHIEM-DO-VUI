@@ -1,9 +1,12 @@
-
 const jwt = require('jsonwebtoken');
 
-const generateToken = (id) => {
+const generateToken = (nguoiDung) => {
     return jwt.sign(
-        { id },
+        {
+            id: nguoiDung.MaNguoiDung,
+            tenTaiKhoan: nguoiDung.TenTaiKhoan,
+            quyenTruyCap: nguoiDung.QuyenTruyCap
+        },
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );

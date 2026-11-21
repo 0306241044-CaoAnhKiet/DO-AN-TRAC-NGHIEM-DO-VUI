@@ -6,13 +6,10 @@ import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_diem_danh.dart';
 import 'man_hinh_lam_bai.dart';
 
-
-
-class ManHinhTrangChu extends StatefulWidget  {
+class ManHinhTrangChu extends StatefulWidget {
   const ManHinhTrangChu({super.key});
 
   @override
-
   State<ManHinhTrangChu> createState() => _ManHinhTrangChuState();
 }
 
@@ -47,6 +44,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   void initState() {
     super.initState();
     _diemDanhVM.kiemTraChuoiKhiMoApp();
+    _chuDeVM.taiDanhSachChuDe();
   }
 
   void _moManHinhLamBai({ChuDe? chuDe}) {
@@ -63,7 +61,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _diemDanhVM,
+      listenable: Listenable.merge([_diemDanhVM, _chuDeVM]),
       builder: (context, _) {
         final user = _diemDanhVM.nguoiDung;
 
@@ -87,12 +85,12 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.grid_view_rounded,
                             color: Color(0xFF1E73E8),
                             size: 22,
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Text(
                             'Chủ đề',
                             style: TextStyle(
@@ -310,12 +308,14 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_month_rounded,
                       color: Color(0xFFD97706),
                       size: 20,
                     ),
-                    const SizedBox(width: 6),
+
+                    SizedBox(width: 6),
+
                     Text(
                       'Điểm Danh 7 Ngày',
                       style: TextStyle(
@@ -364,8 +364,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: item.daDiemDanh
-                          ? _nenNgayDaDiemDanh
-                          : (laHomNay ? _nenNgayHomNay : _nenNgayChuaDiemDanh),
+                          ? const Color(0xFFD1FAE5)
+                          : (laHomNay
+                                ? const Color(0xFFEDE9FE)
+                                : const Color(0xFFF1F5F9)),
                       borderRadius: BorderRadius.circular(10),
                       border: laHomNay
                           ? Border.all(
@@ -395,8 +397,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                                     : Icons.stars_rounded),
                           size: 16,
                           color: item.daDiemDanh
-                              ? const Color(0xFF22C55E)
-                              : (laHomNay ? const Color(0xFF818CF8) : _chuPhu),
+                              ? const Color(0xFF15803D)
+                              : (laHomNay
+                                    ? const Color(0xFF4F46E5)
+                                    : Colors.grey),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -418,10 +422,13 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               width: double.infinity,
               height: 42,
               child: ElevatedButton.icon(
-                onPressed: daDiemDanh
+                onPressed: daDiemDanh || _diemDanhVM.dangXuLy
                     ? null
-                    : () {
-                        final thongBao = _diemDanhVM.diemDanhTrangChu();
+                    : () async {
+                        final thongBao = await _diemDanhVM.diemDanhTrangChu();
+
+                        if (!context.mounted) return;
+
                         ScaffoldMessenger.of(
                           context,
                         ).showSnackBar(SnackBar(content: Text(thongBao)));
@@ -441,7 +448,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    daDiemDanh
+                    _diemDanhVM.dangXuLy
+                        ? 'Đang xử lý...'
+                        : daDiemDanh
                         ? 'Đã Điểm Danh Hôm Nay (Đợi Ngày Mai)'
                         : 'Điểm Danh Nhận +1 Điểm',
                     style: const TextStyle(
@@ -580,8 +589,8 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               flex: 3,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF1D6CE0),
+                decoration: BoxDecoration(
+                  color: chuDe.mauSac,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: Icon(chuDe.icon, size: 42, color: Colors.white),

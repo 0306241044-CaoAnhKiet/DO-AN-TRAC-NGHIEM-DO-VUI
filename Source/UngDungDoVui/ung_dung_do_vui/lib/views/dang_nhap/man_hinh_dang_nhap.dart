@@ -4,7 +4,6 @@ import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_quen_mat_khau.dart';
 import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 import 'package:ung_dung_do_vui/views/quan_tri/dieu_huong_quan_tri.dart';
-// import 'package:ung_dung_do_vui/views/quan_tri/dieu_huong_quan_tri.dart';
 
 class ManHinhDangNhap extends StatefulWidget {
   const ManHinhDangNhap({super.key});
@@ -90,9 +89,7 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
     if (viewModel.laQuanTriVien) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const DieuHuongQuanTri(),
-        ),
+        MaterialPageRoute(builder: (context) => const DieuHuongQuanTri()),
       );
     } else {
       Navigator.pushReplacement(
@@ -176,7 +173,10 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(11),
-                      borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: Colors.red,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -231,7 +231,10 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(11),
-                      borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: Colors.red,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),

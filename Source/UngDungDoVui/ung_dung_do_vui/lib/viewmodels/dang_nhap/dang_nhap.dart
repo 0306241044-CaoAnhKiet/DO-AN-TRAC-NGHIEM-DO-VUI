@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../../models/nguoi_dung.dart';
+import '../nguoi_dung/diem_danh_viewmodel.dart';
 
 class DangNhapViewModel extends ChangeNotifier {
   String? loiTaiKhoan;
@@ -88,7 +90,9 @@ class DangNhapViewModel extends ChangeNotifier {
       final response = await http
           .post(
             // Uri.parse('http://localhost:3000/api/auth/dang-nhap'), // chạy trên Chrome
-            Uri.parse('http://10.0.2.2:3000/api/auth/dang-nhap'), // chạy trên Android ảo
+            Uri.parse(
+              'http://10.0.2.2:3000/api/auth/dang-nhap',
+            ), // chạy trên Android ảo
             // Uri.parse('http://192.168.2.3:3000/api/auth/dang-nhap'), // chạy trên điện thoại thật
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
@@ -102,7 +106,23 @@ class DangNhapViewModel extends ChangeNotifier {
 
       if (response.statusCode == 200 && data['success'] == true) {
         token = data['data']['token'];
+
         nguoiDung = Map<String, dynamic>.from(data['data']['nguoiDung']);
+
+        final user = NguoiDung.fromJson(nguoiDung!);
+
+        final diemDanhVM = DiemDanhViewModel.instance;
+
+        // Cập nhật người dùng và token sau khi đăng nhập
+        diemDanhVM.capNhatNguoiDung(user, token!);
+
+        // Tải lại chuỗi điểm danh và trạng thái điểm danh hôm nay từ SQL Server
+        try {
+          await diemDanhVM.taiThongTinNguoiDung();
+        } catch (e) {
+          debugPrint('Lỗi tải thông tin điểm danh: $e');
+        }
+
         return true;
       }
 
