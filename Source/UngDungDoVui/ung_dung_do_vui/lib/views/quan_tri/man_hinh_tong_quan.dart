@@ -2,30 +2,32 @@
 import 'package:flutter/material.dart';
 import 'dieu_huong_quan_tri.dart';
 import '../../viewmodels/quan_tri/tong_quan_viewmodel.dart';
-
+import 'man_hinh_quan_ly_cau_hoi_dap_an.dart';
 class ManHinhTongQuan extends StatefulWidget {
-  const ManHinhTongQuan({super.key});
+  final VoidCallback? onMoTaiKhoan;
+
+  const ManHinhTongQuan({
+    super.key,
+    this.onMoTaiKhoan,
+  });
 
   @override
   ManHinhTongQuanState createState() => ManHinhTongQuanState();
 }
-
-// Đổi State thành public để file điều hướng có thể truy cập
 class ManHinhTongQuanState extends State<ManHinhTongQuan> {
   late final TongQuanViewModel viewModel;
 
   @override
   void initState() {
     super.initState();
-
     viewModel = TongQuanViewModel();
     viewModel.taiDuLieu();
   }
 
-  // Tải lại dữ liệu khi quay về trang chủ
   Future<void> taiLaiDuLieu() async {
-  await viewModel.taiDuLieu(lamMoi: true);
-}
+    await viewModel.taiDuLieu(lamMoi: true);
+  }
+
   @override
   void dispose() {
     viewModel.dispose();
@@ -58,9 +60,24 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
         '${now.minute.toString().padLeft(2, '0')}';
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
+ @override
+Widget build(BuildContext context) {
+  final theme = Theme.of(context);
+  final colors = theme.colorScheme;
+
+  final mauNenThe = colors.surface;
+  final mauChuChinh = colors.onSurface;
+  final mauChuPhu = colors.onSurfaceVariant;
+
+  // Màu xanh chủ đạo
+  const mauXanh = Color(0xFF0A49B5);
+
+  // Icon xanh ở cả hai giao diện
+  final mauIcon = theme.brightness == Brightness.dark
+      ? const Color(0xFF60A5FA)
+      : const Color(0xFF0A49B5);
+
+  return AnimatedBuilder(
       animation: viewModel,
       builder: (context, child) {
         return Scaffold(
@@ -73,7 +90,7 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Banner Xin chào
+                // BANNER XIN CHÀO
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -152,26 +169,26 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
 
                 const SizedBox(height: 20),
 
-                // Tổng quan hệ thống
+                // TỔNG QUAN HỆ THỐNG
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Tổng quan hệ thống',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: mauChuChinh,
                       ),
                     ),
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           'Theo thời gian thực',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF0A49B5),
+                            color: mauXanh,
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -186,8 +203,8 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                             Icons.refresh,
                             size: 18,
                             color: viewModel.dangTai
-                                ? Colors.grey
-                                : const Color(0xFF0A49B5),
+                                ? colors.onSurfaceVariant
+                                : mauXanh,
                           ),
                         ),
                       ],
@@ -197,55 +214,58 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
 
                 const SizedBox(height: 12),
 
-                // Đang tải dữ liệu
+                // ĐANG TẢI DỮ LIỆU
                 if (viewModel.dangTai && viewModel.tongQuan == null)
-                  const Center(
+                  Center(
                     child: Padding(
-                      padding: EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(20),
                       child: CircularProgressIndicator(
-                        color: Color(0xFF0A49B5),
+                        color: mauXanh,
                       ),
                     ),
                   ),
 
-                // Thông báo lỗi
+                // THÔNG BÁO LỖI
                 if (viewModel.loi != null)
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF1F2),
+                      color: colors.errorContainer,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFFFECACA),
+                        color: colors.error.withOpacity(0.3),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline,
-                          color: Color(0xFFDC2626),
+                          color: colors.error,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             viewModel.loi!,
-                            style: const TextStyle(
-                              color: Color(0xFFB91C1C),
+                            style: TextStyle(
+                              color: colors.onErrorContainer,
                               fontSize: 12,
                             ),
                           ),
                         ),
                         IconButton(
                           onPressed: () => viewModel.taiDuLieu(),
-                          icon: const Icon(Icons.refresh),
+                          icon: Icon(
+                            Icons.refresh,
+                            color: colors.onErrorContainer,
+                          ),
                         ),
                       ],
                     ),
                   ),
 
-                // Hai thẻ thống kê
+                // HAI THẺ THỐNG KÊ
                 Row(
                   children: [
                     Expanded(
@@ -253,10 +273,16 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                         icon: Icons.people_outline,
                         value: dinhDangSo(viewModel.tongSoTaiKhoan),
                         label: 'Tổng số tài khoản',
+                        colors: colors,
+                        mauNenThe: mauNenThe,
+                        mauChuChinh: mauChuChinh,
+                        mauChuPhu: mauChuPhu,
+                        mauIcon: mauIcon,
                         trailing: _buildBadge(
                           text: 'Tài khoản',
-                          color: const Color(0xFFE0EAFF),
-                          textColor: const Color(0xFF0A49B5),
+                          color: colors.primaryContainer,
+                          textColor: colors.onPrimaryContainer,
+                        
                         ),
                       ),
                     ),
@@ -266,6 +292,11 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                         icon: Icons.category_outlined,
                         value: dinhDangSo(viewModel.tongSoChuDe),
                         label: 'Tổng số chủ đề',
+                        colors: colors,
+                        mauNenThe: mauNenThe,
+                        mauChuChinh: mauChuChinh,
+                        mauChuPhu: mauChuPhu,
+                        mauIcon: mauIcon,
                         trailing: Container(
                           width: 8,
                           height: 8,
@@ -281,125 +312,154 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
 
                 const SizedBox(height: 12),
 
-                // Thống kê câu hỏi
+                // THỐNG KÊ CÂU HỎI
                 _buildStatCard(
                   icon: Icons.quiz_outlined,
                   value: dinhDangSo(viewModel.tongSoCauHoi),
                   label: 'Câu hỏi trắc nghiệm',
+                  colors: colors,
+                  mauNenThe: mauNenThe,
+                  mauChuChinh: mauChuChinh,
+                  mauChuPhu: mauChuPhu,
+                  mauIcon: mauIcon,
                   trailing: _buildBadge(
                     text: 'Tổng số',
-                    color: const Color(0xFFE2E8F0),
-                    textColor: const Color(0xFF334155),
+                    color: colors.surfaceContainerHighest,
+                    textColor: colors.onSurfaceVariant,
                   ),
                 ),
 
                 const SizedBox(height: 20),
 
-                // Thao tác nhanh
-                const Text(
+                // THAO TÁC NHANH
+                Text(
                   'Thao tác nhanh',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: mauChuChinh,
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                Row(
-                  children: [
-                    // Thêm câu hỏi
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0A49B5),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.add_box_outlined,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            const Text(
-                              'Thêm câu hỏi mới',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const Text(
-                              'Soạn trắc nghiệm nhanh',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+               
+Row(
+  children: [
+    // THÊM CÂU HỎI MỚI
+    Expanded(
+      child: GestureDetector(
+        onTap: () {
+          
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (context) => ManHinhQuanLyCauHoiDapAn(
+      onDuLieuThayDoi: taiLaiDuLieu,
+    ),
+  ),
+);
 
-                    const SizedBox(width: 12),
-
-                    // Quản lý tài khoản
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.manage_accounts_outlined,
-                                color: Color(0xFF334155),
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            const Text(
-                              'Quản lý tài khoản',
-                              style: TextStyle(
-                                color: Color(0xFF0F172A),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const Text(
-                              'Học sinh',
-                              style: TextStyle(
-                                color: Color(0xFF64748B),
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: mauXanh,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                child: const Icon(
+                  Icons.add_box_outlined,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Thêm câu hỏi mới',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              const Text(
+                'Soạn trắc nghiệm nhanh',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+
+    const SizedBox(width: 12),
+
+    // QUẢN LÝ TÀI KHOẢN
+    Expanded(
+      child: GestureDetector(
+        onTap: () {
+          widget.onMoTaiKhoan?.call();
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: mauNenThe,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: colors.outlineVariant.withOpacity(0.5),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.manage_accounts_outlined,
+                  color: colors.onSurface,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Quản lý tài khoản',
+                style: TextStyle(
+                  color: mauChuChinh,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+              Text(
+                'Học sinh',
+                style: TextStyle(
+                  color: mauChuPhu,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ],
+),
+
 
                 const SizedBox(height: 20),
               ],
@@ -410,6 +470,7 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
     );
   }
 
+  // BADGE
   Widget _buildBadge({
     required String text,
     required Color color,
@@ -435,18 +496,26 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
     );
   }
 
-  // Thẻ thống kê
+  // THẺ THỐNG KÊ
   Widget _buildStatCard({
     required IconData icon,
     required String value,
     required String label,
+    required ColorScheme colors,
+    required Color mauNenThe,
+    required Color mauChuChinh,
+    required Color mauChuPhu,
+    required Color mauIcon,
     required Widget trailing,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: mauNenThe,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colors.outlineVariant.withOpacity(0.5),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,12 +526,12 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEBF2FF),
+                  color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
-                  color: const Color(0xFF0A49B5),
+                  color: mauIcon,
                   size: 20,
                 ),
               ),
@@ -472,17 +541,17 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
           const SizedBox(height: 14),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
+              color: mauChuChinh,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF64748B),
+              color: mauChuPhu,
             ),
           ),
         ],

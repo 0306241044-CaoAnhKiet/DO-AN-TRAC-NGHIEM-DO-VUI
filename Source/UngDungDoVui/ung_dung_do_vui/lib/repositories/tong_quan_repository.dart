@@ -1,10 +1,10 @@
 import '../models/nguoi_dung.dart';
 import '../models/chu_de.dart';
 import '../models/cau_hoi.dart';
-import '../services/api_service.dart';
+import '../services/tong_quan_service.dart';
 
 class TongQuanRepository {
-  final ApiService _apiService = ApiService();
+  final TongQuanService _apiService = TongQuanService();
 
   Future<Map<String, dynamic>> getTongQuan() async {
     final data = await _apiService.getTongQuan();
