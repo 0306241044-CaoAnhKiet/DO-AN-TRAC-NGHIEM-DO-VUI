@@ -28,7 +28,9 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
     await viewModel.khoiTao(maNguoiDung: widget.maNguoiDungHienTai);
     // <--- THÊM: In ID đang đăng nhập và danh sách ID trên BXH ra Debug Console
     debugPrint('ID_DANG_NHAP: ${viewModel.maNguoiDungHienTai}');
-    debugPrint('ID_BXH: ${viewModel.danhSachXepHang.map((e) => '${e.ten}:${e.maNguoiDung}').toList()}');
+    debugPrint(
+      'ID_BXH: ${viewModel.danhSachXepHang.map((e) => '${e.ten}:${e.maNguoiDung}').toList()}',
+    );
     if (mounted) {
       setState(() {});
     }
@@ -147,8 +149,8 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
                 viTriBuc == 1
                     ? '🥇'
                     : viTriBuc == 2
-                        ? '🥈'
-                        : '🥉',
+                    ? '🥈'
+                    : '🥉',
                 style: const TextStyle(fontSize: 30),
               ),
             ),
@@ -159,7 +161,8 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
   }
 
   Widget taoDongXepHang(XepHangModel nguoi) {
-    final bool laBanThanTuHang4 = viewModel.maNguoiDungHienTai != null &&
+    final bool laBanThanTuHang4 =
+        viewModel.maNguoiDungHienTai != null &&
         nguoi.hang >= 4 &&
         nguoi.maNguoiDung == viewModel.maNguoiDungHienTai;
 
@@ -197,8 +200,9 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
               nguoi.ten,
               style: TextStyle(
                 fontSize: 16,
-                fontWeight:
-                    laBanThanTuHang4 ? FontWeight.bold : FontWeight.w500,
+                fontWeight: laBanThanTuHang4
+                    ? FontWeight.bold
+                    : FontWeight.w500,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -235,8 +239,10 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
             if (viewModel.danhMuc.isNotEmpty)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 20,
+                ),
                 child: Row(
                   children: List.generate(
                     viewModel.danhMuc.length,
@@ -245,9 +251,7 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
                 ),
               ),
             if (viewModel.dangTai)
-              const Expanded(
-                child: Center(child: CircularProgressIndicator()),
-              )
+              const Expanded(child: Center(child: CircularProgressIndicator()))
             else if (viewModel.thongBaoLoi != null)
               Expanded(
                 child: Center(
@@ -257,7 +261,9 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
                       Text(
                         viewModel.thongBaoLoi!,
                         style: const TextStyle(
-                            fontSize: 16, color: Colors.redAccent),
+                          fontSize: 16,
+                          color: Colors.redAccent,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -344,9 +350,12 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
                               return taoDongXepHang(
-                                  viewModel.danhSachXepHang[index]);
+                                viewModel.danhSachXepHang[index + 3],
+                              );
                             },
-                            childCount: viewModel.danhSachXepHang.length,
+                            childCount: viewModel.danhSachXepHang.length > 3
+                                ? viewModel.danhSachXepHang.length - 3
+                                : 0,
                           ),
                         ),
                       ),

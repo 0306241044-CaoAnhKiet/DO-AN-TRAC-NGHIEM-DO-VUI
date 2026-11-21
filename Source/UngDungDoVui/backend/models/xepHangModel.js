@@ -1,17 +1,21 @@
-const { sql, poolPromise } = require('../config/db');
+
+const { sql, connectDB } = require('../config/database');
 
 async function layDanhMuc() {
-  const pool = await poolPromise;
+  const pool = await connectDB();
+
   const result = await pool.request().query(`
     SELECT MaChuDe AS maChuDe, TenChuDe AS tenChuDe
     FROM ChuDe
     ORDER BY MaChuDe ASC
   `);
+
   return result.recordset;
 }
 
 async function layBangXepHang(maChuDe) {
-  const pool = await poolPromise;
+  const pool = await connectDB();
+
   const request = pool.request();
   request.input('maChuDe', sql.Int, maChuDe);
 
