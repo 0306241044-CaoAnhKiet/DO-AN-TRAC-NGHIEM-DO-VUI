@@ -1,6 +1,6 @@
 const { sql, poolPromise } = require('../config/database');
 
-// LẤY TẤT CẢ CHỦ ĐỀ KÈM MÔ TẢ, BIỂU TƯỢNG VÀ SỐ LƯỢNG CÂU HỎI
+
 async function getAll() {
     const pool = await poolPromise;
 
@@ -25,7 +25,7 @@ async function getAll() {
     return result.recordset;
 }
 
-// LẤY CHI TIẾT MỘT CHỦ ĐỀ
+
 async function getById(maChuDe) {
     const pool = await poolPromise;
 
@@ -52,7 +52,7 @@ async function getById(maChuDe) {
     return result.recordset[0] || null;
 }
 
-// THÊM CHỦ ĐỀ
+
 async function create(tenChuDe, moTa, iconKey) {
     const pool = await poolPromise;
 
@@ -73,7 +73,7 @@ async function create(tenChuDe, moTa, iconKey) {
     return result.recordset[0];
 }
 
-// CẬP NHẬT CHỦ ĐỀ
+
 async function update(maChuDe, tenChuDe, moTa, iconKey) {
     const pool = await poolPromise;
 
@@ -99,7 +99,7 @@ async function update(maChuDe, tenChuDe, moTa, iconKey) {
     return result.recordset[0] || null;
 }
 
-// KIỂM TRA CHỦ ĐỀ CÓ DỮ LIỆU LIÊN QUAN KHÔNG
+
 async function hasRelatedData(maChuDe) {
     const pool = await poolPromise;
 
@@ -131,7 +131,7 @@ async function hasRelatedData(maChuDe) {
     return result.recordset[0].CoDuLieuLienQuan === 1;
 }
 
-// XÓA CHỦ ĐỀ
+
 async function remove(maChuDe) {
     const pool = await poolPromise;
 

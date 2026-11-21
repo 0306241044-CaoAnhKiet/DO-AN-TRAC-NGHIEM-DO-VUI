@@ -1,6 +1,6 @@
 const chuDeService = require('../services/chuDeService');
 
-// LẤY DANH SÁCH CHỦ ĐỀ
+
 async function getAll(req, res) {
     try {
         const data = await chuDeService.getAll();
@@ -19,7 +19,7 @@ async function getAll(req, res) {
     }
 }
 
-// LẤY CHI TIẾT CHỦ ĐỀ
+
 async function getById(req, res) {
     try {
         const data = await chuDeService.getById(req.params.id);
@@ -37,7 +37,7 @@ async function getById(req, res) {
     }
 }
 
-// THÊM CHỦ ĐỀ
+
 async function create(req, res) {
     try {
         const data = await chuDeService.create(
@@ -59,7 +59,7 @@ async function create(req, res) {
     }
 }
 
-// CẬP NHẬT CHỦ ĐỀ
+
 async function update(req, res) {
     try {
         const data = await chuDeService.update(
@@ -82,7 +82,7 @@ async function update(req, res) {
     }
 }
 
-// XÓA CHỦ ĐỀ
+
 async function remove(req, res) {
     try {
         await chuDeService.remove(req.params.id);

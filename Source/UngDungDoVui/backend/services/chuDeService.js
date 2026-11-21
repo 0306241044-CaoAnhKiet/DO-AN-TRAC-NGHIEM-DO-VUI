@@ -64,12 +64,12 @@ function kiemTraIconKey(iconKey) {
     return key;
 }
 
-// LẤY DANH SÁCH
+
 async function getAll() {
     return await chuDeModel.getAll();
 }
 
-// LẤY CHI TIẾT
+
 async function getById(maChuDe) {
     const id = kiemTraMaChuDe(maChuDe);
     const chuDe = await chuDeModel.getById(id);
@@ -81,7 +81,7 @@ async function getById(maChuDe) {
     return chuDe;
 }
 
-// THÊM
+
 async function create(tenChuDe, moTa, iconKey) {
     const ten = kiemTraTenChuDe(tenChuDe);
     const moTaHopLe = kiemTraMoTa(moTa);
@@ -90,7 +90,7 @@ async function create(tenChuDe, moTa, iconKey) {
     return await chuDeModel.create(ten, moTaHopLe, iconHopLe);
 }
 
-// SỬA
+
 async function update(maChuDe, tenChuDe, moTa, iconKey) {
     const id = kiemTraMaChuDe(maChuDe);
     const ten = kiemTraTenChuDe(tenChuDe);
@@ -106,7 +106,7 @@ async function update(maChuDe, tenChuDe, moTa, iconKey) {
     return await chuDeModel.update(id, ten, moTaHopLe, iconHopLe);
 }
 
-// XÓA
+
 async function remove(maChuDe) {
     const id = kiemTraMaChuDe(maChuDe);
     const chuDe = await chuDeModel.getById(id);
@@ -127,7 +127,7 @@ async function remove(maChuDe) {
     try {
         await chuDeModel.remove(id);
     } catch (error) {
-        // SQL Server error 547: bị ràng buộc khóa ngoại khi xóa.
+        
         const maLoiSql = error.number || error.originalError?.info?.number;
         if (maLoiSql === 547) {
             throw taoLoi(
