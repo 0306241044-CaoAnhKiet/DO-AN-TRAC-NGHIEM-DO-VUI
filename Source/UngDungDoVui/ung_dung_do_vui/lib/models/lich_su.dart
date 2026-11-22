@@ -4,12 +4,58 @@ class ChiTietTraLoi {
   final CauHoi cauHoi;
   final String? maDapAnDaChon;
 
-  ChiTietTraLoi({
-    required this.cauHoi,
-    this.maDapAnDaChon,
-  });
+  ChiTietTraLoi({required this.cauHoi, this.maDapAnDaChon});
 
   bool get laDapAnDung => maDapAnDaChon == cauHoi.maDapAnDung;
+}
+
+class KetQuaLamBai {
+  final String maChuDe;
+  final String tieuDeChuDe;
+  final int tongDiemDatDuoc;
+  final int diemChuDeMoi;
+  final int diemCapBacChuDe;
+  final int diemCapBacThayDoi;
+  final String tenCapBacChuDe;
+  final int soCauDung;
+  final int soCauChuaLam;
+  final int tongSoCau;
+  final int chuoiComboCaoNhat;
+  final int thoiGianLamGiay;
+  final List<ChiTietTraLoi> chiTiet;
+
+  KetQuaLamBai({
+    required this.maChuDe,
+    required this.tieuDeChuDe,
+    required this.tongDiemDatDuoc,
+    this.diemChuDeMoi = 0,
+    this.diemCapBacChuDe = 0,
+    this.diemCapBacThayDoi = 0,
+    this.tenCapBacChuDe = '',
+    required this.soCauDung,
+    this.soCauChuaLam = 0,
+    required this.tongSoCau,
+    required this.chuoiComboCaoNhat,
+    required this.thoiGianLamGiay,
+    required this.chiTiet,
+  });
+
+  bool get biXuThua => soCauChuaLam > 0;
+
+  int get soCauSai => tongSoCau - soCauDung;
+
+  int get doChuanXacPhanTram =>
+      tongSoCau == 0 ? 0 : ((soCauDung / tongSoCau) * 100).round();
+
+  double get tocDoTrungBinhGiay =>
+      tongSoCau == 0 ? 0 : thoiGianLamGiay / tongSoCau;
+
+  String get danhGiaXepLoai {
+    if (biXuThua) return 'Bị Xử Thua!';
+    if (doChuanXacPhanTram >= 80) return 'Xuất Sắc!';
+    if (doChuanXacPhanTram >= 50) return 'Khá Tốt!';
+    return 'Cố Gắng Lên!';
+  }
 }
 
 class PhongDoModel {
@@ -29,27 +75,46 @@ class PhongDoModel {
 }
 
 class TranDauModel {
+  // Thông tin trận đấu của develop
   final int maBaiLam;
   final int maChuDe;
-  final String tenChuDe;
   final DateTime? thoiGianBatDau;
   final DateTime? thoiGianKetThuc;
-  final int soCauDung;
   final int soCauSai;
-  final int tongSoCau;
   final int tongDiem;
 
+  // Thông tin trận đấu của nhánh mới
+  final String tenThoiGian;
+  final int diemElo;
+  final String diem;
+  final bool chienThang;
+  final bool luyenTheoChuDe;
+  final String loaiChuDe;
+
+  // Thông tin dùng chung
+  final String tenChuDe;
+  final int soCauDung;
+  final int tongSoCau;
+
   TranDauModel({
-    required this.maBaiLam,
-    required this.maChuDe,
+    this.maBaiLam = 0,
+    this.maChuDe = 0,
     required this.tenChuDe,
     this.thoiGianBatDau,
     this.thoiGianKetThuc,
     required this.soCauDung,
-    required this.soCauSai,
+    this.soCauSai = 0,
     required this.tongSoCau,
-    required this.tongDiem,
-  });
+    this.tongDiem = 0,
+    String? thoiGian,
+    this.diemElo = 0,
+    this.diem = '',
+    this.chienThang = false,
+    this.luyenTheoChuDe = false,
+    this.loaiChuDe = '',
+  }) : tenThoiGian = thoiGian ?? '';
+
+  String get thoiGian => tenThoiGian;
 
   factory TranDauModel.fromJson(Map<String, dynamic> json) {
     return TranDauModel(
@@ -66,6 +131,12 @@ class TranDauModel {
       soCauSai: (json['SoCauSai'] as num?)?.toInt() ?? 0,
       tongSoCau: (json['TongSoCau'] as num?)?.toInt() ?? 0,
       tongDiem: (json['TongDiem'] as num?)?.toInt() ?? 0,
+      thoiGian: json['ThoiGian']?.toString() ?? '',
+      diemElo: (json['DiemElo'] as num?)?.toInt() ?? 0,
+      diem: json['Diem']?.toString() ?? '',
+      chienThang: json['ChienThang'] == true,
+      luyenTheoChuDe: json['LuyenTheoChuDe'] == true,
+      loaiChuDe: json['LoaiChuDe']?.toString() ?? '',
     );
   }
 }

@@ -5,21 +5,43 @@ class CauHoi {
   final String chuDeId;
   final String tenChuDe;
   final String noiDung;
-  final String? hinhAnhUrl;
   final int diemThuong;
   final List<DapAn> danhSachDapAn;
   final String maDapAnDung;
-  final String goiY;
 
   const CauHoi({
     required this.id,
     required this.chuDeId,
     required this.tenChuDe,
     required this.noiDung,
-    this.hinhAnhUrl,
-    this.diemThuong = 100,
+    this.diemThuong = 1,
     required this.danhSachDapAn,
     required this.maDapAnDung,
-    this.goiY = 'Hãy đọc kỹ câu hỏi và loại trừ các đáp án không liên quan.',
   });
+
+  factory CauHoi.fromJson(Map<String, dynamic> json) {
+    final rawDapAn = (json['danhSachDapAn'] as List<dynamic>? ?? [])
+        .map((e) => DapAn.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    String dapAnDungId = (json['maDapAnDung'] ?? '').toString();
+    if (dapAnDungId.isEmpty) {
+      for (final da in rawDapAn) {
+        if (da.laDapAnDung) {
+          dapAnDungId = da.maDapAn;
+          break;
+        }
+      }
+    }
+
+    return CauHoi(
+      id: (json['id'] ?? json['MaCauHoi'] ?? '').toString(),
+      chuDeId: (json['chuDeId'] ?? json['MaChuDe'] ?? '').toString(),
+      tenChuDe: (json['tenChuDe'] ?? json['TenChuDe'] ?? '').toString(),
+      noiDung: (json['noiDung'] ?? json['NoiDungCauHoi'] ?? '').toString(),
+      diemThuong: json['diemThuong'] ?? 1,
+      danhSachDapAn: rawDapAn,
+      maDapAnDung: dapAnDungId,
+    );
+  }
 }

@@ -1,0 +1,14 @@
+# Node.js
+**/node_modules/
+
+# Flutter
+**/.dart_tool/
+**/build/
+
+# IDE
+.idea/
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini

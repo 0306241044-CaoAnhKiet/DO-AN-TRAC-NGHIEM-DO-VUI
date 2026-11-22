@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
+<<<<<<< HEAD
 import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
+=======
+>>>>>>> future/danhsachchude
 import 'man_hinh_lam_bai.dart';
 
 class ManHinhDanhSachChuDe extends StatefulWidget {
@@ -64,6 +67,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       widget.onChonChuDe!(chuDe);
       return;
     }
+<<<<<<< HEAD
 
     LamBaiViewModel.instance.batDauBaiThi(
       chuDeId: chuDe.id,
@@ -98,6 +102,17 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       default:
         return const Color(0xFF7F1D1D);
     }
+=======
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ManHinhLamBai(
+          maChuDe: chuDe.id,
+          tieuDeHienThi: chuDe.tenChuDe,
+        ),
+      ),
+    );
+>>>>>>> future/danhsachchude
   }
 
   @override
@@ -180,8 +195,44 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                         ),
 
                         const SizedBox(height: 12),
+<<<<<<< HEAD
 
                         if (danhSachChuDe.isEmpty)
+=======
+                        if (_khamPhaVM.dangTai)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 32),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else if (_khamPhaVM.loiKetNoi != null)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  _khamPhaVM.loiKetNoi!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color(0xFFDC2626),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: _khamPhaVM.taiDanhSachChuDe,
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      size: 18),
+                                  label: const Text('Thử lại'),
+                                ),
+                              ],
+                            ),
+                          )
+                        else if (danhSachChuDe.isEmpty)
+>>>>>>> future/danhsachchude
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(24),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 
@@ -258,9 +257,7 @@ class ManHinhDiemDanh extends StatelessWidget {
                                           : mauChu,
                                     ),
                                   ),
-
                                   const SizedBox(height: 6),
-
                                   Icon(
                                     item.daDiemDanh
                                         ? Icons.check_circle
@@ -270,9 +267,7 @@ class ManHinhDiemDanh extends StatelessWidget {
                                         : mauChuPhu,
                                     size: 22,
                                   ),
-
                                   const SizedBox(height: 6),
-
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [

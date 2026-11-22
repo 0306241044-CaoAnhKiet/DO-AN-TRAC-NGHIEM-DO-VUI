@@ -9,17 +9,14 @@ const diemDanhRoutes = require('./routes/diemDanhRoutes');
 const xepHangRoutes = require('./routes/xepHangRoutes');
 const lichSuTraLoiRoutes = require('./routes/lichSuTraLoiRoutes');
 
-
-
+const cauHoiRoutes = require('./routes/cauHoiRoutes');
+const baiLamRoutes = require('./routes/baiLamRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// Route lịch sử trả lời
-app.use('/api/lich-su', lichSuTraLoiRoutes);
 
 // Route đăng nhập, đăng ký, đổi mật khẩu
 app.use('/api/auth', authRoutes);
@@ -30,17 +27,26 @@ app.use('/api/nguoi-dung', nguoiDungRoutes);
 // Route chủ đề
 app.use('/api/chu-de', chuDeRoutes);
 
+// Route câu hỏi
+app.use('/api/cau-hoi', cauHoiRoutes);
+
+// Route bài làm
+app.use('/api/bai-lam', baiLamRoutes);
+
 // Route điểm danh
 app.use('/api/diem-danh', diemDanhRoutes);
 
-// Route bảng xếp hạng
+// Route lịch sử trả lời
+app.use('/api/lich-su', lichSuTraLoiRoutes);
+
+// Route xếp hạng
 app.use('/api/xep-hang', xepHangRoutes);
 
 // Kiểm tra API
 app.get('/', (req, res) => {
-    res.json({
-        message: 'UngDungDoVui API đang hoạt động!'
-    });
+  res.json({
+    message: 'UngDungDoVui API đang hoạt động!',
+  });
 });
 
 module.exports = app;
