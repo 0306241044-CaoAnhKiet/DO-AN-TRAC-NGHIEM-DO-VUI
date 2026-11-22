@@ -1,18 +1,18 @@
 
-const sql = require('mssql');
 require('dotenv').config();
 
-const config = {
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    server: process.env.DB_SERVER || 'localhost',
-    port: Number(process.env.DB_PORT) || 1433,
-    database: process.env.DB_DATABASE || 'DoVuiDB',
+const sql = require('mssql/msnodesqlv8');
 
-    options: {
-        encrypt: false,
-        trustServerCertificate: true
-    },
+const config = {
+    driver: 'msnodesqlv8',
+
+    connectionString:
+        `Driver={ODBC Driver 18 for SQL Server};` +
+        `Server=${process.env.DB_SERVER}\\${process.env.DB_INSTANCE};` +
+        `Database=${process.env.DB_NAME};` +
+        `Trusted_Connection=Yes;` +
+        `Encrypt=Yes;` +
+        `TrustServerCertificate=Yes;`,
 
     pool: {
         max: 10,
@@ -21,27 +21,18 @@ const config = {
     }
 };
 
-let pool;
-
-const connectDB = async () => {
-    try {
-        if (pool) return pool;
-
-        pool = await new sql.ConnectionPool(config).connect();
-
+const poolPromise = new sql.ConnectionPool(config)
+    .connect()
+    .then(pool => {
         console.log('Kết nối SQL Server thành công!');
-
         return pool;
-    } catch (error) {
-        pool = null;
-        console.error('Lỗi kết nối SQL Server:', error.message);
+    })
+    .catch(error => {
+        console.error('Lỗi kết nối SQL Server:', error);
         throw error;
-    }
+    });
+
+module.exports = {
+    sql,
+    poolPromise
 };
-
-module.exports = { sql, connectDB };
-
-//Khởi chạy node js kết nối SQL
-//$env:Path += ";C:\Program Files\nodejs"
-//cd "D:\DO-AN-TRAC-NGHIEM-DO-VUI\Source\UngDungDoVui\backend"
-//npm run dev
