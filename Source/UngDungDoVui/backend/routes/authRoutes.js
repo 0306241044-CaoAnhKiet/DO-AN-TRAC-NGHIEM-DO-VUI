@@ -1,0 +1,19 @@
+
+const express = require('express');
+const router = express.Router();
+
+const AuthController = require('../controllers/authController');
+
+// Đăng ký
+router.post('/dang-ky', AuthController.dangKy);
+
+// Đăng nhập
+router.post('/dang-nhap', AuthController.dangNhap);
+
+// Quên mật khẩu: kiểm tra số điện thoại
+router.post('/quen-mat-khau/kiem-tra-sdt', AuthController.kiemTraSoDienThoai);
+
+// Quên mật khẩu: xác minh OTP và đổi mật khẩu
+router.post('/quen-mat-khau/doi-mat-khau', AuthController.doiMatKhau);
+
+module.exports = router;
