@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/config/api_config.dart';
 import 'package:ung_dung_do_vui/models/cau_hoi.dart';
 import 'package:ung_dung_do_vui/models/dap_an.dart';
 import 'package:ung_dung_do_vui/models/lich_su.dart';
+
+import 'diem_danh_viewmodel.dart';
 
 typedef TapMaChuoi = Set<String>;
 
@@ -28,31 +31,46 @@ class LamBaiViewModel extends ChangeNotifier {
 
   List<CauHoi> _danhSachCauHoi = [];
   int _cauHienTaiIndex = 0;
+
   final Map<int, int> _dapAnDaChon = {};
   final Map<int, dynamic> _dapAnBiAn5050 = {};
+
   bool _daDung5050 = false;
   bool _dangTai = true;
   bool _dangNopBai = false;
+  bool _daNopBai = false;
+
   String? _thongBaoLoi;
+
   int _thoiGianConLai = 0;
   DateTime? _thoiGianBatDau;
-  bool _daNopBai = false;
+
   Timer? _timer;
   VoidCallback? onHetGio;
 
   List<CauHoi> get danhSachCauHoi => _danhSachCauHoi;
+
   int get cauHienTaiIndex => _cauHienTaiIndex;
+
   int get tongSoCau => _danhSachCauHoi.length;
+
   int get thoiGianConLai => _thoiGianConLai;
+
   int get soCauChuaLamHienTai => _danhSachCauHoi.length - _dapAnDaChon.length;
+
   CauHoi? get cauHienTai =>
       _danhSachCauHoi.isEmpty ? null : _danhSachCauHoi[_cauHienTaiIndex];
 
   bool get dangTai => _dangTai;
+
   bool get dangNopBai => _dangNopBai;
+
   String? get thongBaoLoi => _thongBaoLoi;
+
   bool get daDung5050 => _daDung5050;
+
   int? get dapAnDaChonHienTai => _dapAnDaChon[_cauHienTaiIndex];
+
   bool get daTraLoiCauHienTai => _dapAnDaChon.containsKey(_cauHienTaiIndex);
 
   double get tienDoPhanTram =>
@@ -61,125 +79,166 @@ class LamBaiViewModel extends ChangeNotifier {
   String get chuoiThoiGianConLai {
     final phut = (_thoiGianConLai ~/ 60).toString().padLeft(2, '0');
     final giay = (_thoiGianConLai % 60).toString().padLeft(2, '0');
-    return [phut, giay].join(':');
-  }
 
-  bool laDapAnBiAn5050(int dapAnIndex) {
-    final Set<int>? tapAn = _dapAnBiAn5050[_cauHienTaiIndex] as Set<int>?;
-    return tapAn?.contains(dapAnIndex) ?? false;
+    return '$phut:$giay';
   }
 
   Uri _taoApiUri(List<String> duongDan, [Map<String, String>? queryParams]) {
     final baseUri = Uri.parse(ApiConfig.baseUrl);
-    final baseSegments =
-        baseUri.pathSegments.where((s) => s.isNotEmpty).toList();
+
+    final baseSegments = baseUri.pathSegments
+        .where((s) => s.isNotEmpty)
+        .toList();
+
     return baseUri.replace(
       pathSegments: [...baseSegments, ...duongDan],
-      queryParameters:
-          (queryParams == null || queryParams.isEmpty) ? null : queryParams,
+      queryParameters: queryParams == null || queryParams.isEmpty
+          ? null
+          : queryParams,
     );
   }
+
+  // =========================================================
+  // TẢI DANH SÁCH CÂU HỎI
+  // =========================================================
 
   Future<void> taiDanhSachCauHoi() async {
     _dangTai = true;
     _thongBaoLoi = null;
     _cauHienTaiIndex = 0;
+
     _dapAnDaChon.clear();
     _dapAnBiAn5050.clear();
+
     _daDung5050 = false;
     _daNopBai = false;
+
     notifyListeners();
 
     try {
       final TapMaChuoi daLam = _lichSuCauHoiDaLam[maChuDe] ?? <String>{};
+
       final TapMaChuoi ganNhat = _cauHoiTranGanNhat[maChuDe] ?? <String>{};
 
       final Map<String, String> queryParams = {};
+
       if (daLam.isNotEmpty) {
         queryParams['excludeIds'] = daLam.join(',');
       }
+
       if (ganNhat.isNotEmpty) {
         queryParams['recentIds'] = ganNhat.join(',');
       }
 
       final uri = _taoApiUri(['cau-hoi', 'chu-de', maChuDe], queryParams);
-      final response = await http.get(uri);
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
 
       if (response.statusCode != 200) {
-        throw Exception('Không tải được danh sách câu hỏi');
+        throw Exception(
+          'Không tải được danh sách câu hỏi: ${response.statusCode}',
+        );
       }
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
+
       final bool resetHistory = body['resetHistory'] == true;
+
       final List<dynamic> rawList = (body['data'] as List<dynamic>?) ?? [];
+
       final random = Random();
+
       const kyHieuList = ['A', 'B', 'C', 'D'];
+
       final Map<String, CauHoi> daLocTrung = {};
 
       for (final item in rawList) {
         final ch = CauHoi.fromJson(item as Map<String, dynamic>);
-        if (!daLocTrung.containsKey(ch.id) && ch.danhSachDapAn.isNotEmpty) {
-          final dapAnTron = List<DapAn>.from(ch.danhSachDapAn)..shuffle(random);
-          final dapAnCoKyHieu = List<DapAn>.generate(dapAnTron.length, (i) {
-            final kh = i < kyHieuList.length
-                ? kyHieuList[i]
-                : (i + 1).toString();
-            return dapAnTron[i].copyWith(kyHieu: kh);
-          });
 
-          daLocTrung[ch.id] = CauHoi(
-            id: ch.id,
-            chuDeId: ch.chuDeId,
-            tenChuDe: ch.tenChuDe,
-            noiDung: ch.noiDung,
-            diemThuong: ch.diemThuong,
-            danhSachDapAn: dapAnCoKyHieu,
-            maDapAnDung: ch.maDapAnDung,
-          );
+        if (daLocTrung.containsKey(ch.id) || ch.danhSachDapAn.isEmpty) {
+          continue;
         }
+
+        final dapAnTron = List<DapAn>.from(ch.danhSachDapAn)..shuffle(random);
+
+        final dapAnCoKyHieu = List<DapAn>.generate(dapAnTron.length, (i) {
+          final kh = i < kyHieuList.length ? kyHieuList[i] : (i + 1).toString();
+
+          return dapAnTron[i].copyWith(kyHieu: kh);
+        });
+
+        daLocTrung[ch.id] = CauHoi(
+          id: ch.id,
+          chuDeId: ch.chuDeId,
+          tenChuDe: ch.tenChuDe,
+          noiDung: ch.noiDung,
+          diemThuong: ch.diemThuong,
+          danhSachDapAn: dapAnCoKyHieu,
+          maDapAnDung: ch.maDapAnDung,
+        );
       }
 
       final danhSachTron = daLocTrung.values.toList()..shuffle(random);
+
       _danhSachCauHoi = danhSachTron.take(20).toList();
 
       if (_danhSachCauHoi.isNotEmpty) {
-        final TapMaChuoi idTranNay =
-            _danhSachCauHoi.map((ch) => ch.id).toSet();
+        final TapMaChuoi idTranNay = _danhSachCauHoi.map((ch) => ch.id).toSet();
+
         if (resetHistory) {
           _lichSuCauHoiDaLam[maChuDe] = Set<String>.from(idTranNay);
         } else {
           final TapMaChuoi tapHienCo =
               _lichSuCauHoiDaLam[maChuDe] ?? <String>{};
+
           tapHienCo.addAll(idTranNay);
           _lichSuCauHoiDaLam[maChuDe] = tapHienCo;
         }
+
         _cauHoiTranGanNhat[maChuDe] = idTranNay;
 
         _batDauDemNguoc();
       }
     } catch (e) {
-      _thongBaoLoi = ['Lỗi kết nối dữ liệu câu hỏi:', e.toString()].join(' ');
+      _thongBaoLoi = 'Lỗi tải dữ liệu câu hỏi: $e';
     } finally {
       _dangTai = false;
       notifyListeners();
     }
   }
 
+  // =========================================================
+  // ĐẾM NGƯỢC THỜI GIAN
+  // =========================================================
+
   void _batDauDemNguoc() {
     _timer?.cancel();
+
     _thoiGianBatDau = DateTime.now();
     _thoiGianConLai = tongThoiGianGiay;
+
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_thoiGianConLai > 0) {
         _thoiGianConLai--;
         notifyListeners();
       } else {
         timer.cancel();
+
         if (!_daNopBai) {
           onHetGio?.call();
         }
       }
     });
+  }
+
+  // =========================================================
+  // TRỢ GIÚP 50/50
+  // =========================================================
+
+  bool laDapAnBiAn5050(int dapAnIndex) {
+    final Set<int>? tapAn = _dapAnBiAn5050[_cauHienTaiIndex] as Set<int>?;
+
+    return tapAn?.contains(dapAnIndex) ?? false;
   }
 
   bool suDung5050() {
@@ -188,6 +247,7 @@ class LamBaiViewModel extends ChangeNotifier {
     }
 
     final danhSachDapAn = cauHienTai!.danhSachDapAn;
+
     final List<int> chiSoCauSai = [];
 
     for (int i = 0; i < danhSachDapAn.length; i++) {
@@ -197,27 +257,51 @@ class LamBaiViewModel extends ChangeNotifier {
     }
 
     chiSoCauSai.shuffle(Random());
+
     _dapAnBiAn5050[_cauHienTaiIndex] = chiSoCauSai.take(2).toSet();
+
     _daDung5050 = true;
+
     notifyListeners();
+
     return true;
   }
 
+  // =========================================================
+  // CHỌN ĐÁP ÁN
+  // =========================================================
+
   void chonDapAn(int dapAnIndex) {
-    if (daTraLoiCauHienTai || laDapAnBiAn5050(dapAnIndex)) return;
+    if (daTraLoiCauHienTai || laDapAnBiAn5050(dapAnIndex)) {
+      return;
+    }
+
     _dapAnDaChon[_cauHienTaiIndex] = dapAnIndex;
+
     notifyListeners();
   }
+
+  // =========================================================
+  // CHUYỂN CÂU
+  // =========================================================
 
   bool chuyenCauTiepTheo() {
     if (_cauHienTaiIndex + 1 < _danhSachCauHoi.length) {
       _cauHienTaiIndex++;
+
       notifyListeners();
+
       return true;
     }
+
     notifyListeners();
+
     return false;
   }
+
+  // =========================================================
+  // GỬI KẾT QUẢ BÀI LÀM LÊN SERVER
+  // =========================================================
 
   Future<dynamic> _luuKetQuaDongBoLenServer({
     required int diemThayDoi,
@@ -229,67 +313,124 @@ class LamBaiViewModel extends ChangeNotifier {
     required List<dynamic> chiTietPayload,
   }) async {
     try {
-      final uri = _taoApiUri(['bai-lam', 'nop-bai']);
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'maNguoiDung': null,
-          'maChuDe': int.tryParse(maChuDe) ?? 1,
-          'diemThayDoi': diemThayDoi,
-          'soCauDung': soCauDung,
-          'soCauSai': soCauSai,
-          'soCauChuaLam': soCauChuaLam,
-          'thoiGianBatDau': thoiGianBatDau.toIso8601String(),
-          'thoiGianKetThuc': thoiGianKetThuc.toIso8601String(),
-          'chiTiet': chiTietPayload,
-        }),
+      final int? maChuDeInt = int.tryParse(maChuDe);
+
+      if (maChuDeInt == null || maChuDeInt <= 0) {
+        throw Exception('Mã chủ đề không hợp lệ: $maChuDe');
+      }
+
+      final token = DiemDanhViewModel.instance.token;
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Không tìm thấy token đăng nhập.');
+      }
+
+      final int? maNguoiDung = int.tryParse(
+        '${DiemDanhViewModel.instance.nguoiDung.maNguoiDung}',
       );
-      if (response.statusCode == 200) {
+
+      final uri = _taoApiUri(['bai-lam', 'nop-bai']);
+
+      // Dữ liệu gửi lên phải khớp với baiLamController.js
+      final Map<String, dynamic> body = {
+        if (maNguoiDung != null && maNguoiDung > 0) 'maNguoiDung': maNguoiDung,
+
+        'maChuDe': maChuDeInt,
+        'diemThayDoi': diemThayDoi,
+        'soCauDung': soCauDung,
+        'soCauSai': soCauSai,
+        'soCauChuaLam': soCauChuaLam,
+        'thoiGianBatDau': thoiGianBatDau.toIso8601String(),
+        'thoiGianKetThuc': thoiGianKetThuc.toIso8601String(),
+        'chiTiet': chiTietPayload,
+      };
+
+      debugPrint('===== GỬI BÀI LÀM LÊN SERVER =====');
+      debugPrint('URL: $uri');
+      debugPrint('Dữ liệu: ${jsonEncode(body)}');
+
+      final response = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      debugPrint('HTTP STATUS: ${response.statusCode}');
+      debugPrint('SERVER RESPONSE: ${response.body}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
         final decoded = jsonDecode(response.body);
+
         if (decoded is Map<String, dynamic>) {
           return decoded['data'];
         }
-      } else {
-        debugPrint([
-          'Lỗi lưu đồng bộ bài làm:',
-          response.statusCode.toString(),
-          response.body,
-        ].join(' '));
+
+        throw Exception('Dữ liệu trả về từ server không hợp lệ.');
       }
+
+      throw Exception(
+        'Server không lưu được bài làm '
+        '(${response.statusCode}): ${response.body}',
+      );
     } catch (e) {
-      debugPrint(['Lỗi lưu điểm chủ đề:', e.toString()].join(' '));
+      debugPrint('===== LỖI LƯU BÀI LÀM =====');
+      debugPrint(e.toString());
+
+      return null;
     }
-    return null;
   }
 
+  // =========================================================
+  // NỘP BÀI
+  // =========================================================
+
   Future<KetQuaLamBai> nopBai() async {
+    if (_daNopBai || _dangNopBai) {
+      throw Exception('Bài thi đang được nộp hoặc đã nộp.');
+    }
+
     _daNopBai = true;
     _dangNopBai = true;
+
     _timer?.cancel();
+
     notifyListeners();
 
     final thoiGianKetThuc = DateTime.now();
+
     final thoiGianBatDau = _thoiGianBatDau ?? thoiGianKetThuc;
 
     int soCauDung = 0;
     int soCauChuaLam = 0;
+
     int comboHienTai = 0;
     int comboCaoNhat = 0;
+
     final List<ChiTietTraLoi> chiTiet = [];
     final List<dynamic> chiTietPayload = [];
 
+    // Tính kết quả từng câu
     for (int i = 0; i < _danhSachCauHoi.length; i++) {
       final ch = _danhSachCauHoi[i];
+
       final indexChon = _dapAnDaChon[i];
-      final dapAnChon =
-          indexChon != null ? ch.danhSachDapAn[indexChon] : null;
+
+      final dapAnChon = indexChon != null ? ch.danhSachDapAn[indexChon] : null;
+
       final bool laDung = dapAnChon?.laDapAnDung ?? false;
 
       if (dapAnChon != null) {
         if (laDung) {
           soCauDung++;
+
           comboHienTai++;
+
           if (comboHienTai > comboCaoNhat) {
             comboCaoNhat = comboHienTai;
           }
@@ -298,26 +439,26 @@ class LamBaiViewModel extends ChangeNotifier {
         }
       } else {
         soCauChuaLam++;
+
         comboHienTai = 0;
       }
 
-      chiTiet.add(
-        ChiTietTraLoi(
-          cauHoi: ch,
-          maDapAnDaChon: dapAnChon?.maDapAn,
-        ),
-      );
+      chiTiet.add(ChiTietTraLoi(cauHoi: ch, maDapAnDaChon: dapAnChon?.maDapAn));
 
+      // Dữ liệu lưu vào bảng ChiTietLamBai và LichSuTraLoi
       chiTietPayload.add({
         'maCauHoi': int.tryParse(ch.id),
         'thuTuCau': i + 1,
-        'maDapAnDaChon':
-            dapAnChon != null ? int.tryParse(dapAnChon.maDapAn) : null,
+        'maDapAnDaChon': dapAnChon != null
+            ? int.tryParse(dapAnChon.maDapAn)
+            : null,
         'trangThaiDungSai': laDung,
       });
     }
 
-    final int soCauSai = _danhSachCauHoi.length - soCauDung;
+    // Chỉ tính câu đã trả lời sai, không tính câu bỏ trống
+    final int soCauSai = _danhSachCauHoi.length - soCauDung - soCauChuaLam;
+
     final bool biXuThua = soCauChuaLam > 0;
 
     int diemChuDeThayDoi = 0;
@@ -328,6 +469,7 @@ class LamBaiViewModel extends ChangeNotifier {
       diemChuDeThayDoi = -soCauChuaLam;
     } else {
       final int hieuSo = soCauDung - soCauSai;
+
       if (hieuSo > 0) {
         diemCapBacMacDinh = 5;
         diemChuDeThayDoi = soCauDung;
@@ -337,6 +479,7 @@ class LamBaiViewModel extends ChangeNotifier {
       }
     }
 
+    // Gửi dữ liệu bài làm lên Backend
     final dynamic rawData = await _luuKetQuaDongBoLenServer(
       diemThayDoi: diemChuDeThayDoi,
       soCauDung: soCauDung,
@@ -347,27 +490,34 @@ class LamBaiViewModel extends ChangeNotifier {
       chiTietPayload: chiTietPayload,
     );
 
-    final Map<String, dynamic>? dataServer =
-        rawData is Map<String, dynamic> ? rawData : null;
+    final Map<String, dynamic>? dataServer = rawData is Map<String, dynamic>
+        ? rawData
+        : null;
 
     final int diemCapBacMoi =
         (dataServer?['diemCapBacMoi'] as num?)?.toInt() ?? 0;
+
     final int diemCapBacThayDoi =
         (dataServer?['diemCapBacThayDoi'] as num?)?.toInt() ??
-            diemCapBacMacDinh;
+        diemCapBacMacDinh;
+
     final int diemChuDeMoi =
         (dataServer?['diemChuDeMoi'] as num?)?.toInt() ??
-            (diemChuDeThayDoi > 0 ? diemChuDeThayDoi : 0);
+        (diemChuDeThayDoi > 0 ? diemChuDeThayDoi : 0);
+
     final int diemChuDeTuServer =
         (dataServer?['diemChuDeThayDoi'] as num?)?.toInt() ?? diemChuDeThayDoi;
-    final String tenCapBac =
-        dataServer?['tenCapBacNguoiDung'] as String? ?? '';
+
+    final String tenCapBac = dataServer?['tenCapBacNguoiDung'] as String? ?? '';
 
     _dangNopBai = false;
+
     notifyListeners();
 
-    final thoiGianDaLam =
-        (tongThoiGianGiay - _thoiGianConLai).clamp(1, tongThoiGianGiay);
+    final int thoiGianDaLam = (tongThoiGianGiay - _thoiGianConLai).clamp(
+      1,
+      tongThoiGianGiay,
+    );
 
     return KetQuaLamBai(
       maChuDe: maChuDe,

@@ -41,7 +41,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
 
   Color get vien => _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6);
 
-  NguoiDungModel get nguoiDung => _viewModel.nguoiDung!;
+  NguoiDung get nguoiDung => _viewModel.nguoiDung!;
 
   @override
   void initState() {

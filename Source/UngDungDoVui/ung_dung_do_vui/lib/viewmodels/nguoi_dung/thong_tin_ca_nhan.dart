@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 
 class ThongTinCaNhanViewModel extends ChangeNotifier {
-  NguoiDungModel? nguoiDung;
+  NguoiDung? nguoiDung;
 
   bool dangTai = false;
   String? loi;
@@ -31,7 +31,7 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
       final Map<String, dynamic> data = jsonDecode(response.body);
 
       if (response.statusCode == 200 && data['success'] == true) {
-        nguoiDung = NguoiDungModel.fromJson(
+        nguoiDung = NguoiDung.fromJson(
           Map<String, dynamic>.from(data['data']),
         );
       } else {

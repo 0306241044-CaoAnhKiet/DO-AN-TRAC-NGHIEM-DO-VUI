@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+
 import '../../models/chu_de.dart';
 import '../../viewmodels/nguoi_dung/chu_de_viewmodel.dart';
-import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_diem_danh.dart';
 import 'man_hinh_lam_bai.dart';
 
@@ -43,20 +43,36 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   @override
   void initState() {
     super.initState();
+
     _diemDanhVM.kiemTraChuoiKhiMoApp();
     _chuDeVM.taiDanhSachChuDe();
-     _diemDanhVM.taiThongTinNguoiDung();
+    _diemDanhVM.taiThongTinNguoiDung();
   }
 
+  // MỞ MÀN HÌNH LÀM BÀI
   void _moManHinhLamBai({ChuDe? chuDe}) {
-    LamBaiViewModel.instance.batDauBaiThi(
-      chuDeId: chuDe?.id,
-      tenChuDe: chuDe?.tenChuDe ?? 'Đấu Trường Trí Tuệ',
-    );
+    // Nếu chọn Vào thi ngay thì lấy chủ đề đầu tiên
+    final ChuDe? chuDeDuocChon =
+        chuDe ??
+        (_chuDeVM.danhSachChuDe.isNotEmpty
+            ? _chuDeVM.danhSachChuDe.first
+            : null);
+
+    if (chuDeDuocChon == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hiện chưa có chủ đề để thi!')),
+      );
+      return;
+    }
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
+      MaterialPageRoute(
+        builder: (_) => ManHinhLamBai(
+          maChuDe: chuDeDuocChon.id.toString(),
+          tieuDeHienThi: chuDeDuocChon.tenChuDe,
+        ),
+      ),
     );
   }
 
@@ -104,7 +120,6 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                           ),
                         ],
                       ),
-
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -155,6 +170,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // THÔNG TIN NGƯỜI DÙNG
   Widget _buildTheThongTinUser(dynamic user) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -179,7 +195,6 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 child: Icon(Icons.person, color: Colors.white, size: 26),
               ),
               const SizedBox(width: 12),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,6 +255,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // CHIP CHỈ SỐ
   Widget _buildChipChiSo({
     required IconData icon,
     required Color mauIcon,
@@ -287,6 +303,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // ĐIỂM DANH
   Widget _buildTheDiemDanh(BuildContext context) {
     final daDiemDanh = _diemDanhVM.daDiemDanhHomNay;
 
@@ -335,7 +352,6 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     Icon(Icons.chevron_right, size: 18, color: _chuPhu),
                   ],
                 ),
-
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -394,9 +410,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                             color: _chu,
                           ),
                         ),
-
                         const SizedBox(height: 4),
-
                         Icon(
                           item.daDiemDanh
                               ? Icons.check_circle
@@ -410,9 +424,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                                     ? const Color(0xFF4F46E5)
                                     : Colors.grey),
                         ),
-
                         const SizedBox(height: 4),
-
                         Text(
                           '+${item.diemThucNhan}',
                           style: TextStyle(
@@ -480,6 +492,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // BANNER ĐẤU TRƯỜNG
   Widget _buildBannerDauTruong() {
     return Container(
       width: double.infinity,
@@ -526,9 +539,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     const Text(
                       'Đấu Trường Trí Tuệ',
                       style: TextStyle(
@@ -537,9 +548,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     const SizedBox(height: 4),
-
                     const Text(
                       'Chinh phục câu hỏi xoắn não, nhân đôi điểm thưởng và giành vị trí xếp hạng cao nhất!',
                       style: TextStyle(color: Colors.white70, fontSize: 12),
@@ -547,9 +556,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   ],
                 ),
               ),
-
               const SizedBox(width: 8),
-
               Icon(
                 Icons.psychology_rounded,
                 size: 64,
@@ -587,6 +594,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // THẺ CHỦ ĐỀ
   Widget _buildTheChuDe(ChuDe chuDe) {
     return InkWell(
       onTap: () => _moManHinhLamBai(chuDe: chuDe),
@@ -618,7 +626,6 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 child: Icon(chuDe.icon, size: 42, color: Colors.white),
               ),
             ),
-
             Expanded(
               flex: 2,
               child: Center(

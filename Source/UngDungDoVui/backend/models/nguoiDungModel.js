@@ -254,9 +254,9 @@ class NguoiDungModel {
 
                     ISNULL(DD.ChuoiDiemDanh, 0) AS chuoiNgay,
 
-                    ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
-                    ISNULL(TK.TongCauDung, 0) AS tongCauDung,
-                    ISNULL(TK.TongCauSai, 0) AS tongCauSai
+                   ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
+                   ISNULL(TK.TongCauDung, 0) AS soCauDung,
+                   ISNULL(TK.TongCauSai, 0) AS soCauSai
 
                 FROM NguoiDung ND
 
