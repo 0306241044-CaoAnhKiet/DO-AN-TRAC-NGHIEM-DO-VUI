@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:ung_dung_do_vui/models/lich_su.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/lich_su_tra_loi.dart';
+import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/chu_de_viewmodel.dart';
 
 class ManHinhLichSuTraLoi extends StatefulWidget {
   const ManHinhLichSuTraLoi({super.key});
@@ -12,8 +14,11 @@ class ManHinhLichSuTraLoi extends StatefulWidget {
 
 class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   final LichSuTraLoiViewModel _viewModel = LichSuTraLoiViewModel();
+  final ChuDeViewModel _chuDeVM = ChuDeViewModel.instance;
 
   static const Color xanh = Color(0xFF2879E8);
+
+  String? _maChuDeDangChon;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
 
@@ -27,6 +32,30 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
       _isDark ? const Color(0xFF3A4558) : const Color(0xFFEEF2FF);
 
   Color get chuPhu => _isDark ? Colors.white70 : const Color(0xFF454557);
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel.taiLichSu();
+    _chuDeVM.taiDanhSachChuDe();
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  // LỌC LỊCH SỬ THEO CHỦ ĐỀ
+  List<TranDauModel> get _danhSachLoc {
+    if (_maChuDeDangChon == null) {
+      return _viewModel.danhSach;
+    }
+
+    return _viewModel.danhSach
+        .where((tran) => tran.maChuDe.toString() == _maChuDeDangChon)
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,43 +78,63 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         ),
         titleSpacing: 0,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(35, 10, 35, 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _thePhongDo(),
-              const SizedBox(height: 16),
+      body: AnimatedBuilder(
+        animation: _viewModel,
+        builder: (context, child) {
+          if (_viewModel.dangTai) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-              _cacTab(),
-              const SizedBox(height: 14),
+          if (_viewModel.loi != null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _viewModel.loi!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: chu),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: _viewModel.taiLichSu,
+                      child: const Text('Thử lại'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
 
-              _tieuDeNgay('Hôm nay'),
-              const SizedBox(height: 8),
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(35, 10, 35, 30),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _thePhongDo(),
+                  const SizedBox(height: 16),
 
-              ..._viewModel
-                  .locDanhSach(_viewModel.danhSachHomNay)
-                  .map((tran) => _theTranDau(tran)),
+                  _cacTab(),
+                  const SizedBox(height: 14),
 
-              const SizedBox(height: 44),
-
-              _tieuDeNgay('Hôm qua'),
-              const SizedBox(height: 8),
-
-              ..._viewModel
-                  .locDanhSach(_viewModel.danhSachHomQua)
-                  .map((tran) => _theTranDau(tran)),
-            ],
-          ),
-        ),
+                  _phanLichSuTheoNgay(_danhSachLoc),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
   // THẺ PHONG ĐỘ
   Widget _thePhongDo() {
-    final phongDo = _viewModel.phongDo;
+    final diemDanhVM = DiemDanhViewModel.instance;
+    final nguoiDung = diemDanhVM.nguoiDung;
+    final chuoiNgay = nguoiDung.chuoiNgay;
 
     return Container(
       width: double.infinity,
@@ -119,7 +168,6 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 ),
               ),
               const SizedBox(width: 9),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,13 +181,12 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                       ),
                     ),
                     Text(
-                      'Cập nhật lúc 10:45 hôm nay',
+                      'Thống kê bài làm của bạn',
                       style: TextStyle(fontSize: 14, color: chuPhu),
                     ),
                   ],
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                 decoration: BoxDecoration(
@@ -155,7 +202,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                     ),
                     const SizedBox(width: 3),
                     Text(
-                      'Streak 7\nngày',
+                      'Streak $chuoiNgay\nngày',
                       style: TextStyle(fontSize: 11, color: chu),
                     ),
                   ],
@@ -163,16 +210,14 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
               ),
             ],
           ),
-
           const SizedBox(height: 17),
-
           Row(
             children: [
               Expanded(
                 child: _oPhongDo(
                   Icons.sports_esports,
                   Colors.deepPurple,
-                  '${phongDo.soLuotThi}',
+                  '${_viewModel.soLuotThi}',
                   'Lượt thi',
                 ),
               ),
@@ -181,7 +226,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 child: _oPhongDo(
                   Icons.verified,
                   const Color(0xFF176C27),
-                  '${phongDo.tyLeThang}%',
+                  _viewModel.tyLeThang,
                   'Tỷ lệ thắng',
                 ),
               ),
@@ -190,15 +235,13 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 child: _oPhongDo(
                   Icons.star,
                   Colors.orange,
-                  phongDo.tongDiem,
+                  '${_viewModel.tongDiem}',
                   'Tổng điểm',
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -208,7 +251,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
             child: Row(
               children: [
                 Text(
-                  'Hạng ${phongDo.hang}',
+                  'Bậc: ${nguoiDung.bacHang}',
                   style: const TextStyle(
                     fontSize: 12,
                     color: Colors.deepPurple,
@@ -220,7 +263,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: LinearProgressIndicator(
-                      value: phongDo.diemHang / 100,
+                     value: (nguoiDung.tongDiem / 100).clamp(0.0, 1.0),
                       minHeight: 9,
                       backgroundColor: _isDark
                           ? const Color(0xFF596780)
@@ -231,7 +274,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${phongDo.diemHang}/100',
+                  '${nguoiDung.tongDiem.clamp(0, 100)}/100',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -269,58 +312,117 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
     );
   }
 
-  // TAB LỌC
+  // TAB TẤT CẢ VÀ CÁC CHỦ ĐỀ
   Widget _cacTab() {
-    return Row(
-      children: [
-        _tab('Tất cả', 0, Icons.view_list),
-        const SizedBox(width: 35),
-        _tab('Luyện theo chủ đề', 1, Icons.park_outlined),
-      ],
+    return AnimatedBuilder(
+      animation: _chuDeVM,
+      builder: (context, child) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _tabTen('Tất cả', 'all'),
+              ..._chuDeVM.danhSachChuDe.map(
+                (chuDe) => _tabTen(chuDe.tenChuDe, chuDe.id),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Widget _tab(String noiDung, int index, IconData icon) {
-    final dangChon = _viewModel.tabDangChon == index;
+  Widget _tabTen(String ten, String id) {
+    final dangChon = id == 'all'
+        ? _maChuDeDangChon == null
+        : _maChuDeDangChon == id;
 
     return GestureDetector(
       onTap: () {
         setState(() {
-          _viewModel.chonTab(index);
+          _maChuDeDangChon = id == 'all' ? null : id;
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        margin: const EdgeInsets.only(right: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
         decoration: BoxDecoration(
           color: dangChon
               ? xanh
               : (_isDark ? const Color(0xFF424242) : const Color(0xFFD0D6E0)),
           borderRadius: BorderRadius.circular(25),
         ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: dangChon ? Colors.white : chu),
-            const SizedBox(width: 5),
-            Text(
-              noiDung,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: dangChon ? Colors.white : chu,
-              ),
-            ),
-          ],
+        child: Text(
+          ten,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: dangChon ? Colors.white : chu,
+          ),
         ),
       ),
     );
   }
 
-  // TIÊU ĐỀ NGÀY
-  Widget _tieuDeNgay(String ngay) {
-    final soTran = ngay == 'Hôm nay'
-        ? _viewModel.locDanhSach(_viewModel.danhSachHomNay).length
-        : _viewModel.locDanhSach(_viewModel.danhSachHomQua).length;
+  // PHÂN NHÓM LỊCH SỬ THEO NGÀY
+  Widget _phanLichSuTheoNgay(List<TranDauModel> danhSach) {
+    final homNay = DateTime.now();
+    final ngayHomNay = DateTime(homNay.year, homNay.month, homNay.day);
 
+    final homQua = ngayHomNay.subtract(const Duration(days: 1));
+
+    DateTime? layNgay(TranDauModel tran) {
+      final ngay = tran.thoiGianKetThuc ?? tran.thoiGianBatDau;
+
+      if (ngay == null) return null;
+
+      return DateTime(ngay.year, ngay.month, ngay.day);
+    }
+
+    final dsHomNay = danhSach.where((tran) {
+      return layNgay(tran) == ngayHomNay;
+    }).toList();
+
+    final dsHomQua = danhSach.where((tran) {
+      return layNgay(tran) == homQua;
+    }).toList();
+
+    final dsTruocDo = danhSach.where((tran) {
+      final ngay = layNgay(tran);
+      return ngay == null || ngay.isBefore(homQua);
+    }).toList();
+
+    if (danhSach.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Text('Chưa có lịch sử làm bài.', style: TextStyle(color: chu)),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _tieuDeNgay('Hôm nay', dsHomNay.length),
+        const SizedBox(height: 8),
+        ...dsHomNay.map(_theTranDau),
+
+        const SizedBox(height: 25),
+        _tieuDeNgay('Hôm qua', dsHomQua.length),
+        const SizedBox(height: 8),
+        ...dsHomQua.map(_theTranDau),
+
+        const SizedBox(height: 25),
+        _tieuDeNgay('Trước đó', dsTruocDo.length),
+        const SizedBox(height: 8),
+        ...dsTruocDo.map(_theTranDau),
+      ],
+    );
+  }
+
+  // TIÊU ĐỀ NGÀY
+  Widget _tieuDeNgay(String ngay, int soTran) {
     return Row(
       children: [
         const Icon(Icons.circle, size: 11, color: Color(0xFF3828D8)),
@@ -335,7 +437,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         ),
         const Spacer(),
         Text(
-          '$soTran trận đấu',
+          '$soTran lượt làm bài',
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -346,8 +448,10 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
     );
   }
 
-  // THẺ TRẬN ĐẤU
+  // THẺ BÀI LÀM
   Widget _theTranDau(TranDauModel tran) {
+    final thoiGian = tran.thoiGianKetThuc ?? tran.thoiGianBatDau;
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
@@ -366,9 +470,17 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         children: [
           Row(
             children: [
-              _iconChuDe(tran.loaiChuDe),
+              Container(
+                width: 48,
+                height: 48,
+                color: const Color(0xFF2879E8),
+                child: const Icon(
+                  Icons.menu_book,
+                  color: Colors.white,
+                  size: 25,
+                ),
+              ),
               const SizedBox(width: 9),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,79 +499,62 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                         Icon(Icons.access_time, size: 14, color: chuPhu),
                         const SizedBox(width: 3),
                         Text(
-                          tran.thoiGian,
+                          thoiGian != null
+                              ? '${thoiGian.hour.toString().padLeft(2, '0')}:'
+                                    '${thoiGian.minute.toString().padLeft(2, '0')}'
+                              : 'Không rõ thời gian',
                           style: TextStyle(fontSize: 13, color: chuPhu),
                         ),
-                        Text(' ·', style: TextStyle(color: chu)),
                       ],
                     ),
                   ],
                 ),
               ),
-
-              _nhanKetQua(tran.chienThang),
+              Text(
+                '${tran.tongDiem > 0 ? '+' : ''}${tran.tongDiem}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.orange,
+                ),
+              ),
+              const Icon(Icons.star, size: 17, color: Colors.orange),
             ],
           ),
-
           const SizedBox(height: 12),
-
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             color: nenPhu,
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.check_circle,
                   size: 16,
-                  color: tran.chienThang
-                      ? const Color(0xFF006044)
-                      : const Color(0xFF9A6200),
+                  color: Color(0xFF006044),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: RichText(
-                    text: TextSpan(
-                      style: TextStyle(fontSize: 14, color: chu),
-                      children: [
-                        TextSpan(
-                          text: '${tran.soCauDung}/${tran.tongSoCau}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: ' câu đúng'),
-                      ],
-                    ),
+                  child: Text(
+                    '${tran.soCauDung}/${tran.tongSoCau} câu đúng',
+                    style: TextStyle(fontSize: 14, color: chu),
                   ),
                 ),
                 Text(
-                  '${tran.diemElo > 0 ? '-' : '+'}${tran.diem} ',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF9A6200),
-                  ),
+                  '${tran.soCauSai} câu sai',
+                  style: TextStyle(fontSize: 13, color: chuPhu),
                 ),
-                const Icon(Icons.star, size: 17, color: Colors.orange),
               ],
             ),
           ),
-
           const SizedBox(height: 12),
-
           Row(
             children: [
-              Icon(
-                Icons.circle,
-                size: 9,
-                color: tran.chienThang ? const Color(0xFF006044) : Colors.red,
-              ),
+              const Icon(Icons.circle, size: 9, color: Color(0xFF2879E8)),
               const SizedBox(width: 4),
               Text(
-                '${tran.diemElo > 0 ? '+' : ''}${tran.diemElo} Điểm Elo',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: tran.chienThang ? const Color(0xFF006044) : Colors.red,
-                ),
+                'Mã bài làm: ${tran.maBaiLam}',
+                style: TextStyle(fontSize: 12, color: chuPhu),
               ),
               const Spacer(),
               GestureDetector(
@@ -496,72 +591,36 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
     );
   }
 
-  Widget _iconChuDe(String loai) {
-    IconData icon;
-    Color mau;
+  // XEM CHI TIẾT BÀI LÀM
+  void _xemChiTiet(TranDauModel tran) {
+    final batDau = tran.thoiGianBatDau;
+    final ketThuc = tran.thoiGianKetThuc;
 
-    switch (loai) {
-      case 'van_hoc':
-        icon = Icons.rocket_launch_outlined;
-        mau = const Color(0xFF2879E8);
-        break;
-      case 'khoa_hoc':
-        icon = Icons.science_outlined;
-        mau = const Color(0xFF91EFA5);
-        break;
-      default:
-        icon = Icons.menu_book;
-        mau = Colors.orange;
+    String dinhDang(DateTime? ngay) {
+      if (ngay == null) return 'Không rõ';
+
+      return '${ngay.day.toString().padLeft(2, '0')}/'
+          '${ngay.month.toString().padLeft(2, '0')}/'
+          '${ngay.year} '
+          '${ngay.hour.toString().padLeft(2, '0')}:'
+          '${ngay.minute.toString().padLeft(2, '0')}';
     }
 
-    return Container(
-      width: 48,
-      height: 48,
-      color: mau,
-      child: Icon(
-        icon,
-        color: loai == 'khoa_hoc' ? chu : Colors.white,
-        size: 25,
-      ),
-    );
-  }
-
-  Widget _nhanKetQua(bool chienThang) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: chienThang ? const Color(0xFF9BF1B2) : const Color(0xFFEF6265),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (chienThang)  Icon(Icons.emoji_events, size: 13, color: chu),
-          Text(
-            chienThang ? 'Thắng đậm' : 'Thua',
-            style:  TextStyle(
-              fontSize: 12,
-              color: chu,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _xemChiTiet(TranDauModel tran) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: nenThe,
-          title: Text('Chi tiết trận đấu', style: TextStyle(color: chu)),
+          title: Text('Chi tiết bài làm', style: TextStyle(color: chu)),
           content: Text(
             'Chủ đề: ${tran.tenChuDe}\n'
-            'Thời gian: ${tran.thoiGian}\n'
-            'Số câu đúng: ${tran.soCauDung}/${tran.tongSoCau}\n'
-            'Điểm Elo: ${tran.diemElo > 0 ? '+' : ''}${tran.diemElo}',
+            'Mã bài làm: ${tran.maBaiLam}\n'
+            'Bắt đầu: ${dinhDang(batDau)}\n'
+            'Kết thúc: ${dinhDang(ketThuc)}\n'
+            'Số câu đúng: ${tran.soCauDung}\n'
+            'Số câu sai: ${tran.soCauSai}\n'
+            'Tổng số câu: ${tran.tongSoCau}\n'
+            'Tổng điểm: ${tran.tongDiem}',
             style: TextStyle(color: chu),
           ),
           actions: [

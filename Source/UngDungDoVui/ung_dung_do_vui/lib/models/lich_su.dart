@@ -1,4 +1,3 @@
-
 import 'cau_hoi.dart';
 
 class ChiTietTraLoi {
@@ -30,25 +29,43 @@ class PhongDoModel {
 }
 
 class TranDauModel {
+  final int maBaiLam;
+  final int maChuDe;
   final String tenChuDe;
-  final String thoiGian;
+  final DateTime? thoiGianBatDau;
+  final DateTime? thoiGianKetThuc;
   final int soCauDung;
+  final int soCauSai;
   final int tongSoCau;
-  final int diemElo;
-  final String diem;
-  final bool chienThang;
-  final bool luyenTheoChuDe;
-  final String loaiChuDe;
+  final int tongDiem;
 
   TranDauModel({
+    required this.maBaiLam,
+    required this.maChuDe,
     required this.tenChuDe,
-    required this.thoiGian,
+    this.thoiGianBatDau,
+    this.thoiGianKetThuc,
     required this.soCauDung,
+    required this.soCauSai,
     required this.tongSoCau,
-    required this.diemElo,
-    required this.diem,
-    required this.chienThang,
-    required this.luyenTheoChuDe,
-    required this.loaiChuDe,
+    required this.tongDiem,
   });
+
+  factory TranDauModel.fromJson(Map<String, dynamic> json) {
+    return TranDauModel(
+      maBaiLam: (json['MaBaiLam'] as num?)?.toInt() ?? 0,
+      maChuDe: (json['MaChuDe'] as num?)?.toInt() ?? 0,
+      tenChuDe: json['TenChuDe']?.toString() ?? 'Chủ đề không xác định',
+      thoiGianBatDau: json['ThoiGianBatDau'] != null
+          ? DateTime.tryParse(json['ThoiGianBatDau'].toString())
+          : null,
+      thoiGianKetThuc: json['ThoiGianKetThuc'] != null
+          ? DateTime.tryParse(json['ThoiGianKetThuc'].toString())
+          : null,
+      soCauDung: (json['SoCauDung'] as num?)?.toInt() ?? 0,
+      soCauSai: (json['SoCauSai'] as num?)?.toInt() ?? 0,
+      tongSoCau: (json['TongSoCau'] as num?)?.toInt() ?? 0,
+      tongDiem: (json['TongDiem'] as num?)?.toInt() ?? 0,
+    );
+  }
 }

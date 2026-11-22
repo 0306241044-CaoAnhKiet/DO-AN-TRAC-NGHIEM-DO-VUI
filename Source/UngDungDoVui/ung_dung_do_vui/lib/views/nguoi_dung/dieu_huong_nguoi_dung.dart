@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
 import 'man_hinh_trang_chu.dart';
 import 'man_hinh_danh_sach_chu_de.dart';
@@ -43,53 +44,64 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeNotifier,
+      builder: (context, themeMode, child) {
+        final bool isDark = themeMode == ThemeMode.dark;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+        return Scaffold(
+          backgroundColor: isDark
+              ? const Color(0xFF303030)
+              : const Color(0xFFEEEEEE),
 
-      // Chỉ hiển thị màn hình đang chọn
-      body: _layManHinh(selectedIndex),
+          body: _layManHinh(selectedIndex),
 
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: selectedIndex,
-        onTap: (index) {
-          if (selectedIndex != index) {
-            setState(() {
-              selectedIndex = index;
-            });
-          }
-        },
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: theme.bottomNavigationBarTheme.backgroundColor,
-        selectedItemColor: theme.bottomNavigationBarTheme.selectedItemColor,
-        unselectedItemColor: theme.bottomNavigationBarTheme.unselectedItemColor,
-        selectedFontSize: 10,
-        unselectedFontSize: 10,
-        showUnselectedLabels: true,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Trang chủ',
+          bottomNavigationBar: BottomNavigationBar(
+            currentIndex: selectedIndex,
+            onTap: (index) {
+              if (selectedIndex != index) {
+                setState(() {
+                  selectedIndex = index;
+                });
+              }
+            },
+            type: BottomNavigationBarType.fixed,
+
+            backgroundColor: isDark ? const Color(0xFF242424) : Colors.white,
+
+            selectedItemColor: const Color(0xFF448AFF),
+
+            unselectedItemColor: isDark ? Colors.white70 : Colors.grey,
+
+            selectedFontSize: 10,
+            unselectedFontSize: 10,
+            showUnselectedLabels: true,
+
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined),
+                activeIcon: Icon(Icons.home),
+                label: 'Trang chủ',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.explore_outlined),
+                activeIcon: Icon(Icons.explore),
+                label: 'Khám phá',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.leaderboard_outlined),
+                activeIcon: Icon(Icons.leaderboard),
+                label: 'Xếp hạng',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline),
+                activeIcon: Icon(Icons.person),
+                label: 'Cá nhân',
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore_outlined),
-            activeIcon: Icon(Icons.explore),
-            label: 'Khám phá',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.leaderboard_outlined),
-            activeIcon: Icon(Icons.leaderboard),
-            label: 'Xếp hạng',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Cá nhân',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

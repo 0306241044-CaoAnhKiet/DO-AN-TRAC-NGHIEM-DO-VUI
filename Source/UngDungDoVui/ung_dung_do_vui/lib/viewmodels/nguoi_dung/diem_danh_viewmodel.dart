@@ -12,9 +12,10 @@ class DiemDanhViewModel extends ChangeNotifier {
 
   static const String baseUrl = 'http://10.0.2.2:3000';
 
-  late NguoiDung nguoiDung;
+ NguoiDung nguoiDung = NguoiDung();
 
   String? _token;
+  String? get token => _token;
   bool dangXuLy = false;
 
   List<NgayDiemDanh> danhSach7Ngay = _taoDanhSach7NgayMoi();

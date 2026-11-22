@@ -8,7 +8,6 @@ import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_cai_dat.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/chinh_sua_thong_tin.dart';
 
-
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
 
@@ -20,14 +19,11 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   final ThongTinCaNhanViewModel _viewModel = ThongTinCaNhanViewModel();
 
   final TextEditingController _matKhauMoiController = TextEditingController();
-
   final TextEditingController _xacNhanMatKhauController =
       TextEditingController();
-
   final TextEditingController _matKhauCuController = TextEditingController();
 
   bool _anMatKhauCu = true;
-
   bool _anMatKhauMoi = true;
   bool _anXacNhanMatKhau = true;
 
@@ -42,6 +38,8 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   Color get nenThe => _isDark ? const Color(0xFF303030) : Colors.white;
 
   Color get mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF454557);
+
+  Color get vien => _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6);
 
   NguoiDungModel get nguoiDung => _viewModel.nguoiDung!;
 
@@ -72,28 +70,36 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       builder: (context, child) {
         return Scaffold(
           backgroundColor: nen,
+
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: nenThe,
             elevation: 1,
             centerTitle: true,
-            title: const Text(
+            iconTheme: IconThemeData(color: chu),
+            title: Text(
               'Thông tin cá nhân',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: chu,
               ),
             ),
             actions: [
               IconButton(
                 onPressed: () {
-                  _thongBao('Chức năng cài đặt');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SettingsScreen(),
+                    ),
+                  );
                 },
-                icon: const Icon(Icons.settings, size: 36, color: Colors.black),
+                icon: Icon(Icons.settings, size: 36, color: chu),
               ),
               const SizedBox(width: 8),
             ],
           ),
+
           body: _viewModel.dangTai
               ? const Center(child: CircularProgressIndicator())
               : _viewModel.nguoiDung == null
@@ -112,7 +118,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                         Text(
                           _viewModel.loi ?? 'Không tìm thấy thông tin hồ sơ!',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15),
+                          style: TextStyle(fontSize: 15, color: chu),
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(
@@ -340,10 +346,12 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                             ),
                             Text(
                               nguoiDung.capBac,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF9B6500),
+                                color: _isDark
+                                    ? const Color(0xFFFFD180)
+                                    : const Color(0xFF9B6500),
                               ),
                             ),
                           ],
@@ -482,7 +490,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: nen,
+        color: nenThe,
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.12),
@@ -535,12 +543,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6),
-            width: 3,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: vien, width: 3)),
       ),
       child: Column(
         children: [
@@ -565,7 +568,9 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             style: TextStyle(
               fontSize: 21,
               fontWeight: FontWeight.bold,
-              color: mau,
+              color: _isDark && mau == const Color(0xFF176C27)
+                  ? const Color(0xFF81C784)
+                  : mau,
             ),
           ),
         ],
@@ -587,14 +592,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         height: 70,
         decoration: BoxDecoration(
           color: nenThe,
-          border: Border(
-            bottom: BorderSide(
-              color: _isDark
-                  ? const Color(0xFF555555)
-                  : const Color(0xFFCBD7E6),
-              width: 3,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: vien, width: 3)),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.15),
@@ -651,14 +649,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
           color: nenThe,
-          border: Border(
-            bottom: BorderSide(
-              color: _isDark
-                  ? const Color(0xFF555555)
-                  : const Color(0xFFCBD7E6),
-              width: 3,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: vien, width: 3)),
         ),
         child: Row(
           children: [
@@ -679,7 +670,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                   const SizedBox(height: 3),
                   Text(
                     'Tên hiển thị, số điện thoại',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF454557)),
+                    style: TextStyle(fontSize: 14, color: mauChuPhu),
                   ),
                 ],
               ),
@@ -698,12 +689,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
       decoration: BoxDecoration(
         color: nenThe,
-        border: Border(
-          bottom: BorderSide(
-            color: _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6),
-            width: 3,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: vien, width: 3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -928,7 +914,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         onPressed: _xacNhanDangXuat,
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFEF6265),
-          foregroundColor: Colors.black,
+          foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
@@ -954,8 +940,12 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Đăng xuất'),
-          content: const Text('Bạn có chắc chắn muốn đăng xuất không?'),
+          backgroundColor: nenThe,
+          title: Text('Đăng xuất', style: TextStyle(color: chu)),
+          content: Text(
+            'Bạn có chắc chắn muốn đăng xuất không?',
+            style: TextStyle(color: mauChuPhu),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
