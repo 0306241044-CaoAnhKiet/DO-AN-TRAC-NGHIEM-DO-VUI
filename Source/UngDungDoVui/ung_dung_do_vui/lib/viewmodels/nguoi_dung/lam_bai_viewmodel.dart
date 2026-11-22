@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/config/api_config.dart';
 import 'package:ung_dung_do_vui/models/cau_hoi.dart';
 import 'package:ung_dung_do_vui/models/dap_an.dart';
+import 'package:ung_dung_do_vui/models/diem_so.dart';
 import 'package:ung_dung_do_vui/models/lich_su.dart';
 
 typedef TapMaChuoi = Set<String>;
@@ -350,6 +351,7 @@ class LamBaiViewModel extends ChangeNotifier {
     final Map<String, dynamic>? dataServer =
         rawData is Map<String, dynamic> ? rawData : null;
 
+    final int? maBaiLam = (dataServer?['maBaiLam'] as num?)?.toInt();
     final int diemCapBacMoi =
         (dataServer?['diemCapBacMoi'] as num?)?.toInt() ?? 0;
     final int diemCapBacThayDoi =
@@ -370,6 +372,7 @@ class LamBaiViewModel extends ChangeNotifier {
         (tongThoiGianGiay - _thoiGianConLai).clamp(1, tongThoiGianGiay);
 
     return KetQuaLamBai(
+      maBaiLam: maBaiLam,
       maChuDe: maChuDe,
       tieuDeChuDe: tieuDeHienThi,
       tongDiemDatDuoc: diemChuDeTuServer,
@@ -384,6 +387,27 @@ class LamBaiViewModel extends ChangeNotifier {
       thoiGianLamGiay: thoiGianDaLam,
       chiTiet: chiTiet,
     );
+  }
+
+  static Future<KetQuaVongThi> layChiTietXemLaiTheoMaBaiLam(int maBaiLam) async {
+    final baseUri = Uri.parse(ApiConfig.baseUrl);
+    final baseSegments =
+        baseUri.pathSegments.where((s) => s.isNotEmpty).toList();
+    final uri = baseUri.replace(
+      pathSegments: [...baseSegments, 'bai-lam', 'xem-lai', maBaiLam.toString()],
+    );
+
+    final response = await http.get(uri);
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode == 200 && body['data'] is Map<String, dynamic>) {
+      final chiTiet = ChiTietKetQuaXemLai.fromJson(
+        body['data'] as Map<String, dynamic>,
+      );
+      return chiTiet.toKetQuaVongThi();
+    }
+
+    throw Exception(body['message'] ?? 'Không tải được chi tiết bài làm.');
   }
 
   @override

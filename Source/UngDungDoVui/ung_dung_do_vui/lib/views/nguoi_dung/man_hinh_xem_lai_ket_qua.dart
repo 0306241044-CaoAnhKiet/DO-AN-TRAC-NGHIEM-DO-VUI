@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../models/diem_so.dart';
+import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 
 class ManHinhXemLaiKetQua extends StatefulWidget {
-  final KetQuaVongThi ketQua;
+  final KetQuaVongThi? ketQua;
+  final int? maBaiLam;
 
-  const ManHinhXemLaiKetQua({super.key, required this.ketQua});
+  const ManHinhXemLaiKetQua({
+    super.key,
+    this.ketQua,
+    this.maBaiLam,
+  }) : assert(ketQua != null || maBaiLam != null);
 
   @override
   State<ManHinhXemLaiKetQua> createState() => _ManHinhXemLaiKetQuaState();
@@ -12,10 +18,111 @@ class ManHinhXemLaiKetQua extends StatefulWidget {
 
 class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
   int _boLoc = 0; // 0: Tất cả, 1: Đúng, 2: Sai
+  KetQuaVongThi? _ketQuaHienThi;
+  bool _dangTai = false;
+  String? _thongBaoLoi;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.ketQua != null) {
+      _ketQuaHienThi = widget.ketQua;
+    } else if (widget.maBaiLam != null) {
+      _taiDuLieuTuServer(widget.maBaiLam!);
+    }
+  }
+
+  Future<void> _taiDuLieuTuServer(int maBaiLam) async {
+    setState(() {
+      _dangTai = true;
+      _thongBaoLoi = null;
+    });
+    try {
+      final duLieu =
+          await LamBaiViewModel.layChiTietXemLaiTheoMaBaiLam(maBaiLam);
+      if (!mounted) return;
+      setState(() {
+        _ketQuaHienThi = duLieu;
+        _dangTai = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _thongBaoLoi = e.toString().replaceFirst('Exception: ', '');
+        _dangTai = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final kq = widget.ketQua;
+    if (_dangTai) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF2F4F8),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Đáp án chi tiết',
+            style: TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_thongBaoLoi != null || _ketQuaHienThi == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF2F4F8),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Đáp án chi tiết',
+            style: TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _thongBaoLoi ?? 'Không có dữ liệu chi tiết bài làm.',
+                  textAlign: TextAlign.center,
+                ),
+                if (widget.maBaiLam != null) ...[
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => _taiDuLieuTuServer(widget.maBaiLam!),
+                    child: const Text('Thử lại'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final kq = _ketQuaHienThi!;
     final danhSachHienThi = kq.chiTiet.where((item) {
       if (_boLoc == 1) return item.laDapAnDung;
       if (_boLoc == 2) return !item.laDapAnDung;

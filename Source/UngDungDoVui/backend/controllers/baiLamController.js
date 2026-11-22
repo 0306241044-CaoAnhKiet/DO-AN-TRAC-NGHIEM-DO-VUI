@@ -58,4 +58,74 @@ async function nopBai(req, res) {
   }
 }
 
-module.exports = { nopBai };
+async function xemLaiKetQua(req, res) {
+  try {
+    const maBaiLam = parseInt(req.params.maBaiLam, 10);
+    if (Number.isNaN(maBaiLam) || maBaiLam <= 0) {
+      return res.status(400).json({ message: 'Mã bài làm không hợp lệ.' });
+    }
+
+    const duLieu = await baiLamModel.layChiTietXemLai(maBaiLam);
+    if (!duLieu) {
+      return res.status(404).json({ message: 'Không tìm thấy bài làm.' });
+    }
+
+    const { baiLam, rows } = duLieu;
+    const cauHoiMap = new Map();
+
+    for (const row of rows) {
+      if (!cauHoiMap.has(row.MaCauHoi)) {
+        cauHoiMap.set(row.MaCauHoi, {
+          thuTuCau: row.ThuTuCau,
+          maCauHoi: row.MaCauHoi,
+          maChuDe: row.MaChuDe,
+          tenChuDe: row.TenChuDe,
+          noiDungCauHoi: row.NoiDungCauHoi,
+          maDapAnDaChon: row.MaDapAnDaChon ?? null,
+          maDapAnDung: null,
+          trangThaiDungSai: Boolean(row.TrangThaiDungSai),
+          danhSachDapAn: [],
+        });
+      }
+
+      const itemCauHoi = cauHoiMap.get(row.MaCauHoi);
+      const laDapAnDung = Boolean(row.LaDapAnDung);
+      if (laDapAnDung) {
+        itemCauHoi.maDapAnDung = row.MaDapAn;
+      }
+
+      itemCauHoi.danhSachDapAn.push({
+        maDapAn: row.MaDapAn,
+        noiDungDapAn: row.NoiDungDapAn,
+        laDapAnDung,
+      });
+    }
+
+    const danhSachCauHoi = Array.from(cauHoiMap.values());
+    const tongSoCau =
+      danhSachCauHoi.length > 0
+        ? danhSachCauHoi.length
+        : baiLam.SoCauDung + baiLam.SoCauSai;
+
+    return res.status(200).json({
+      message: 'Lấy chi tiết xem lại kết quả thành công!',
+      data: {
+        maBaiLam: baiLam.MaBaiLam,
+        tenChuDe: baiLam.TenChuDe,
+        tongDiem: baiLam.TongDiem,
+        soCauDung: baiLam.SoCauDung,
+        soCauSai: baiLam.SoCauSai,
+        tongSoCau,
+        thoiGianLamGiay: Math.max(1, baiLam.ThoiGianLamGiay || 0),
+        danhSachCauHoi,
+      },
+    });
+  } catch (error) {
+    console.error('❌ Lỗi xem lại kết quả:', error);
+    return res.status(500).json({
+      message: 'Lỗi máy chủ khi tải chi tiết bài làm.',
+    });
+  }
+}
+
+module.exports = { nopBai, xemLaiKetQua };

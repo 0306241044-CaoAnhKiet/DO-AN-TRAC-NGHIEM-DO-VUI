@@ -294,4 +294,85 @@ async function capNhatDiemChuDe({
   }
 }
 
-module.exports = { capNhatDiemChuDe };
+async function layChiTietXemLai(maBaiLam) {
+  const pool = await connectDB();
+
+  const baiLamRes = await pool
+    .request()
+    .input('maBaiLam', sql.Int, maBaiLam)
+    .query(`
+      SELECT 
+        bl.MaBaiLam,
+        bl.MaNguoiDung,
+        bl.MaChuDe,
+        cd.TenChuDe,
+        bl.SoCauDung,
+        bl.SoCauSai,
+        bl.TongDiem,
+        DATEDIFF(SECOND, bl.ThoiGianBatDau, bl.ThoiGianKetThuc) AS ThoiGianLamGiay
+      FROM BaiLam bl
+      INNER JOIN ChuDe cd ON bl.MaChuDe = cd.MaChuDe
+      WHERE bl.MaBaiLam = @maBaiLam
+    `);
+
+  if (baiLamRes.recordset.length === 0) {
+    return null;
+  }
+
+  let chiTietRes = await pool
+    .request()
+    .input('maBaiLam', sql.Int, maBaiLam)
+    .query(`
+      SELECT 
+        ct.ThuTuCau,
+        ch.MaCauHoi,
+        ch.MaChuDe,
+        cd.TenChuDe,
+        ch.NoiDungCauHoi,
+        ls.MaDapAnDaChon,
+        ISNULL(ls.TrangThaiDungSai, 0) AS TrangThaiDungSai,
+        da.MaDapAn,
+        da.NoiDungDapAn,
+        da.LaDapAnDung
+      FROM ChiTietLamBai ct
+      INNER JOIN CauHoi ch ON ct.MaCauHoi = ch.MaCauHoi
+      INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
+      LEFT JOIN LichSuTraLoi ls 
+        ON ls.MaBaiLam = ct.MaBaiLam AND ls.MaCauHoi = ct.MaCauHoi
+      INNER JOIN DapAn da ON da.MaCauHoi = ch.MaCauHoi
+      WHERE ct.MaBaiLam = @maBaiLam
+      ORDER BY ct.ThuTuCau ASC, da.MaDapAn ASC
+    `);
+
+  if (chiTietRes.recordset.length === 0) {
+    chiTietRes = await pool
+      .request()
+      .input('maBaiLam', sql.Int, maBaiLam)
+      .query(`
+        SELECT 
+          DENSE_RANK() OVER (ORDER BY ls.MaLichSu ASC) AS ThuTuCau,
+          ch.MaCauHoi,
+          ch.MaChuDe,
+          cd.TenChuDe,
+          ch.NoiDungCauHoi,
+          ls.MaDapAnDaChon,
+          ls.TrangThaiDungSai,
+          da.MaDapAn,
+          da.NoiDungDapAn,
+          da.LaDapAnDung
+        FROM LichSuTraLoi ls
+        INNER JOIN CauHoi ch ON ls.MaCauHoi = ch.MaCauHoi
+        INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
+        INNER JOIN DapAn da ON da.MaCauHoi = ch.MaCauHoi
+        WHERE ls.MaBaiLam = @maBaiLam
+        ORDER BY ls.MaLichSu ASC, da.MaDapAn ASC
+      `);
+  }
+
+  return {
+    baiLam: baiLamRes.recordset[0],
+    rows: chiTietRes.recordset,
+  };
+}
+
+module.exports = { capNhatDiemChuDe, layChiTietXemLai };
