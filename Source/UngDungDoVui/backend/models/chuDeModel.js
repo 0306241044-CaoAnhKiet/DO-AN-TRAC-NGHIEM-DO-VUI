@@ -1,7 +1,7 @@
-const { poolPromise } = require('../config/db');
+const { sql, connectDB } = require('../config/database');
 
 async function layDanhSachChuDe() {
-  const pool = await poolPromise;
+  const pool = await connectDB();
   const result = await pool.request().query(`
     SELECT
       cd.MaChuDe AS id,

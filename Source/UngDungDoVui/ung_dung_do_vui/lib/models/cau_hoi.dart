@@ -14,7 +14,7 @@ class CauHoi {
     required this.chuDeId,
     required this.tenChuDe,
     required this.noiDung,
-    this.diemThuong = 10,
+    this.diemThuong = 1,
     required this.danhSachDapAn,
     required this.maDapAnDung,
   });
@@ -39,7 +39,7 @@ class CauHoi {
       chuDeId: (json['chuDeId'] ?? json['MaChuDe'] ?? '').toString(),
       tenChuDe: (json['tenChuDe'] ?? json['TenChuDe'] ?? '').toString(),
       noiDung: (json['noiDung'] ?? json['NoiDungCauHoi'] ?? '').toString(),
-      diemThuong: json['diemThuong'] ?? 10,
+      diemThuong: json['diemThuong'] ?? 1,
       danhSachDapAn: rawDapAn,
       maDapAnDung: dapAnDungId,
     );

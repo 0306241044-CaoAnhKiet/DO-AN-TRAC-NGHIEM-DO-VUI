@@ -16,7 +16,12 @@ class KetQuaLamBai {
   final String maChuDe;
   final String tieuDeChuDe;
   final int tongDiemDatDuoc;
+  final int diemChuDeMoi;
+  final int diemCapBacChuDe;
+  final int diemCapBacThayDoi;
+  final String tenCapBacChuDe;
   final int soCauDung;
+  final int soCauChuaLam;
   final int tongSoCau;
   final int chuoiComboCaoNhat;
   final int thoiGianLamGiay;
@@ -26,12 +31,19 @@ class KetQuaLamBai {
     required this.maChuDe,
     required this.tieuDeChuDe,
     required this.tongDiemDatDuoc,
+    this.diemChuDeMoi = 0,
+    this.diemCapBacChuDe = 0,
+    this.diemCapBacThayDoi = 0,
+    this.tenCapBacChuDe = '',
     required this.soCauDung,
+    this.soCauChuaLam = 0,
     required this.tongSoCau,
     required this.chuoiComboCaoNhat,
     required this.thoiGianLamGiay,
     required this.chiTiet,
   });
+
+  bool get biXuThua => soCauChuaLam > 0;
 
   int get soCauSai => tongSoCau - soCauDung;
 
@@ -42,6 +54,7 @@ class KetQuaLamBai {
       tongSoCau == 0 ? 0 : thoiGianLamGiay / tongSoCau;
 
   String get danhGiaXepLoai {
+    if (biXuThua) return 'Bị Xử Thua!';
     if (doChuanXacPhanTram >= 80) return 'Xuất Sắc!';
     if (doChuanXacPhanTram >= 50) return 'Khá Tốt!';
     return 'Cố Gắng Lên!';

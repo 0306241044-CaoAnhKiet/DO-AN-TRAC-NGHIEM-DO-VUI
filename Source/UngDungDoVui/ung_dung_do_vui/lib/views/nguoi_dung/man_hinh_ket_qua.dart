@@ -15,11 +15,45 @@ class ManHinhKetQua extends StatelessWidget {
   String _dinhDangThoiGian(int giayTong) {
     final int phut = giayTong ~/ 60;
     final int giay = giayTong % 60;
-    return '${phut}p ${giay}s';
+    return [
+      [phut.toString(), 'p'].join(),
+      [giay.toString(), 's'].join(),
+    ].join(' ');
+  }
+
+  String _dinhDangCoDau(int giaTri) {
+    if (giaTri > 0) return ['+', giaTri.toString()].join();
+    return giaTri.toString();
   }
 
   @override
   Widget build(BuildContext context) {
+    final String chuoiDiemHienThi = _dinhDangCoDau(ketQua.tongDiemDatDuoc);
+
+    final Color mauDiemHienThi = ketQua.tongDiemDatDuoc < 0
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF2563EB);
+
+    final String chuoiThayDoiCapBac = ketQua.diemCapBacThayDoi == 0
+        ? ''
+        : [' (', _dinhDangCoDau(ketQua.diemCapBacThayDoi), ')'].join();
+
+    final Color mauThayDoiCapBac = ketQua.diemCapBacThayDoi > 0
+        ? const Color(0xFF16A34A)
+        : (ketQua.diemCapBacThayDoi < 0
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF64748B));
+
+    final String chuoiThayDoiChuDe = ketQua.tongDiemDatDuoc == 0
+        ? ''
+        : [' (', _dinhDangCoDau(ketQua.tongDiemDatDuoc), ')'].join();
+
+    final Color mauThayDoiChuDe = ketQua.tongDiemDatDuoc > 0
+        ? const Color(0xFF16A34A)
+        : (ketQua.tongDiemDatDuoc < 0
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF64748B));
+
     return Scaffold(
       backgroundColor: const Color(0xFFE5E5E5),
       appBar: AppBar(
@@ -73,10 +107,12 @@ class ManHinhKetQua extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               ketQua.danhGiaXepLoai,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                color: Colors.black,
+                color: ketQua.biXuThua
+                    ? const Color(0xFFDC2626)
+                    : Colors.black,
               ),
             ),
             const SizedBox(height: 14),
@@ -127,11 +163,11 @@ class ManHinhKetQua extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${ketQua.tongDiemDatDuoc}',
-                              style: const TextStyle(
+                              chuoiDiemHienThi,
+                              style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
-                                color: Color(0xFF2563EB),
+                                color: mauDiemHienThi,
                               ),
                             ),
                           ],
@@ -164,25 +200,34 @@ class ManHinhKetQua extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${ketQua.chuoiComboCaoNhat} Combo',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.black,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      [
+                                        ketQua.chuoiComboCaoNhat.toString(),
+                                        'Combo',
+                                      ].join(' '),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.black,
+                                      ),
                                     ),
-                                  ),
-                                  const Text(
-                                    'Chuỗi bất bại',
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      color: Color(0xFF64748B),
+                                    const Text(
+                                      'Chuỗi bất bại',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        color: Color(0xFF64748B),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -200,31 +245,48 @@ class ManHinhKetQua extends StatelessWidget {
                                 radius: 14,
                                 backgroundColor: Color(0xFF14532D),
                                 child: Icon(
-                                  Icons.check_circle_outline_rounded,
-                                  color: Colors.white,
-                                  size: 16,
+                                  Icons.adjust_rounded,
+                                  color: Color(0xFF86EFAC),
+                                  size: 17,
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${ketQua.doChuanXacPhanTram}%',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.black,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Số câu chưa làm',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.black,
+                                      ),
                                     ),
-                                  ),
-                                  const Text(
-                                    'Độ chuẩn xác',
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      color: Color(0xFF64748B),
+                                    Text(
+                                      [
+                                        [
+                                          ketQua.soCauChuaLam.toString(),
+                                          ketQua.tongSoCau.toString(),
+                                        ].join('/'),
+                                        'câu',
+                                      ].join(' '),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: ketQua.biXuThua
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: ketQua.biXuThua
+                                            ? const Color(0xFFDC2626)
+                                            : const Color(0xFF64748B),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -248,7 +310,7 @@ class ManHinhKetQua extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Bộ đề ${ketQua.maChuDe}',
+                  ['Bộ đề', ketQua.tieuDeChuDe].join(' '),
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -270,14 +332,17 @@ class ManHinhKetQua extends StatelessWidget {
                   icon: Icons.check_rounded,
                   iconBg: const Color(0xFF14532D),
                   iconColor: Colors.white,
-                  value: '${ketQua.soCauDung}/${ketQua.tongSoCau}',
+                  value: [
+                    ketQua.soCauDung.toString(),
+                    ketQua.tongSoCau.toString(),
+                  ].join('/'),
                   label: 'Câu trả lời đúng',
                 ),
                 _buildStatCard(
                   icon: Icons.close_rounded,
                   iconBg: const Color(0xFFFECACA),
                   iconColor: const Color(0xFFDC2626),
-                  value: '${ketQua.soCauSai}',
+                  value: ketQua.soCauSai.toString(),
                   label: 'Câu chưa đúng',
                 ),
                 _buildStatCard(
@@ -291,8 +356,25 @@ class ManHinhKetQua extends StatelessWidget {
                   icon: Icons.speed_rounded,
                   iconBg: const Color(0xFFFED7AA),
                   iconColor: const Color(0xFFEA580C),
-                  value: '${ketQua.tocDoTrungBinhGiay.toStringAsFixed(1)}s',
+                  value: [
+                    ketQua.tocDoTrungBinhGiay.toStringAsFixed(1),
+                    's',
+                  ].join(),
                   label: 'Tốc độ TB/câu',
+                ),
+                _buildScoreHighlightCard(
+                  icon: Icons.leaderboard_rounded,
+                  title: 'Điểm cấp bậc',
+                  valueText: ketQua.diemCapBacChuDe.toString(),
+                  deltaText: chuoiThayDoiCapBac,
+                  deltaColor: mauThayDoiCapBac,
+                ),
+                _buildScoreHighlightCard(
+                  icon: Icons.star_rounded,
+                  title: 'Điểm chủ đề',
+                  valueText: ketQua.diemChuDeMoi.toString(),
+                  deltaText: chuoiThayDoiChuDe,
+                  deltaColor: mauThayDoiChuDe,
                 ),
               ],
             ),
@@ -388,12 +470,18 @@ class ManHinhKetQua extends StatelessWidget {
                     height: 44,
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        final String noiDungChiaSe = [
+                          'Đã sao chép kết quả:',
+                          chuoiDiemHienThi,
+                          'điểm (',
+                          [
+                            ketQua.soCauDung.toString(),
+                            ketQua.tongSoCau.toString(),
+                          ].join('/'),
+                          'câu đúng)!',
+                        ].join(' ');
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Đã sao chép kết quả: ${ketQua.tongDiemDatDuoc} điểm (${ketQua.soCauDung}/${ketQua.tongSoCau} câu đúng)!',
-                            ),
-                          ),
+                          SnackBar(content: Text(noiDungChiaSe)),
                         );
                       },
                       icon: const Icon(
@@ -501,6 +589,80 @@ class ManHinhKetQua extends StatelessWidget {
                     fontSize: 10.5,
                     color: Color(0xFF64748B),
                     fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScoreHighlightCard({
+    required IconData icon,
+    required String title,
+    required String valueText,
+    Color valueColor = const Color(0xFF475569),
+    String deltaText = '',
+    Color deltaColor = const Color(0xFF64748B),
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 30,
+            height: 30,
+            child: Icon(
+              icon,
+              color: const Color(0xFFF59E0B),
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                RichText(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  text: TextSpan(
+                    text: valueText,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: valueColor,
+                    ),
+                    children: deltaText.isEmpty
+                        ? null
+                        : [
+                            TextSpan(
+                              text: deltaText,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                color: deltaColor,
+                              ),
+                            ),
+                          ],
                   ),
                 ),
               ],

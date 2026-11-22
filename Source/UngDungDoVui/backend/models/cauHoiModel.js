@@ -1,7 +1,7 @@
-const { sql, poolPromise } = require('../config/db');
+const { sql, connectDB } = require('../config/database');
 
 async function layCauHoiTheoChuDe(maChuDe) {
-  const pool = await poolPromise;
+  const pool = await connectDB();
   const result = await pool
     .request()
     .input('maChuDe', sql.Int, maChuDe)
