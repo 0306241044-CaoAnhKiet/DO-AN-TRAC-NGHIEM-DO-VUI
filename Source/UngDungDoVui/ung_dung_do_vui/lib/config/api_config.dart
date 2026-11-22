@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 class ApiConfig {
 
-  static const String lanIp = '192.168.100.159';
+  static const String lanIp = '192.168.1.10';
 
  
   static const bool dungMayAoAndroid = false;
