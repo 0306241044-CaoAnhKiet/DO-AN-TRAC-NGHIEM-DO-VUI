@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../models/diem_so.dart';
+import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 
 class ManHinhXemLaiKetQua extends StatefulWidget {
-  final KetQuaVongThi ketQua;
+  final KetQuaVongThi? ketQua;
+  final int? maBaiLam;
 
-  const ManHinhXemLaiKetQua({super.key, required this.ketQua});
+  const ManHinhXemLaiKetQua({
+    super.key,
+    this.ketQua,
+    this.maBaiLam,
+  }) : assert(ketQua != null || maBaiLam != null);
 
   @override
   State<ManHinhXemLaiKetQua> createState() => _ManHinhXemLaiKetQuaState();
@@ -12,31 +18,111 @@ class ManHinhXemLaiKetQua extends StatefulWidget {
 
 class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
   int _boLoc = 0; // 0: Tất cả, 1: Đúng, 2: Sai
+  KetQuaVongThi? _ketQuaHienThi;
+  bool _dangTai = false;
+  String? _thongBaoLoi;
 
-  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.ketQua != null) {
+      _ketQuaHienThi = widget.ketQua;
+    } else if (widget.maBaiLam != null) {
+      _taiDuLieuTuServer(widget.maBaiLam!);
+    }
+  }
 
-  Color get _mauNen =>
-      _isDark ? const Color(0xFF181818) : const Color(0xFFF2F4F8);
-
-  Color get _mauThe => _isDark ? const Color(0xFF292929) : Colors.white;
-
-  Color get _mauChu => _isDark ? Colors.white : const Color(0xFF1E293B);
-
-  Color get _mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF64748B);
-
-  Color get _mauDapAnThuong =>
-      _isDark ? const Color(0xFF383838) : const Color(0xFFF8FAFC);
-
-  Color get _mauDapAnDung =>
-      _isDark ? const Color(0xFF174B36) : const Color(0xFFD1FAE5);
-
-  Color get _mauDapAnSai =>
-      _isDark ? const Color(0xFF542929) : const Color(0xFFFEE2E2);
+  Future<void> _taiDuLieuTuServer(int maBaiLam) async {
+    setState(() {
+      _dangTai = true;
+      _thongBaoLoi = null;
+    });
+    try {
+      final duLieu =
+          await LamBaiViewModel.layChiTietXemLaiTheoMaBaiLam(maBaiLam);
+      if (!mounted) return;
+      setState(() {
+        _ketQuaHienThi = duLieu;
+        _dangTai = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _thongBaoLoi = e.toString().replaceFirst('Exception: ', '');
+        _dangTai = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final kq = widget.ketQua;
+    if (_dangTai) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF2F4F8),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Đáp án chi tiết',
+            style: TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
 
+    if (_thongBaoLoi != null || _ketQuaHienThi == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF2F4F8),
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Đáp án chi tiết',
+            style: TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _thongBaoLoi ?? 'Không có dữ liệu chi tiết bài làm.',
+                  textAlign: TextAlign.center,
+                ),
+                if (widget.maBaiLam != null) ...[
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => _taiDuLieuTuServer(widget.maBaiLam!),
+                    child: const Text('Thử lại'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final kq = _ketQuaHienThi!;
     final danhSachHienThi = kq.chiTiet.where((item) {
       if (_boLoc == 1) return item.laDapAnDung;
       if (_boLoc == 2) return !item.laDapAnDung;
@@ -47,18 +133,18 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
     final giay = kq.thoiGianHoanThanh.inSeconds % 60;
 
     return Scaffold(
-      backgroundColor: _mauNen,
+      backgroundColor: const Color(0xFFF2F4F8),
       appBar: AppBar(
-        backgroundColor: _mauThe,
+        backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: _mauChu),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: const Text(
           'Đáp án chi tiết',
           style: TextStyle(
-            color: _mauChu,
+            color: Colors.black87,
             fontWeight: FontWeight.bold,
             fontSize: 17,
           ),
@@ -72,7 +158,7 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: _mauThe,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -80,19 +166,14 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      const Text(
                         '🏆 Kết quả chung cuộc',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: _mauChu,
-                        ),
+                            fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 3,
-                        ),
+                            horizontal: 10, vertical: 3),
                         decoration: BoxDecoration(
                           color: const Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(12),
@@ -114,20 +195,14 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                       Expanded(
                         child: Text(
                           'Đúng: ${kq.soCauDung}/${kq.tongSoCau} câu',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: _mauChu,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Expanded(
                         child: Text(
                           'Thời gian: ${phut}p ${giay}s',
                           textAlign: TextAlign.right,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: _mauChu,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -138,12 +213,9 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                     child: LinearProgressIndicator(
                       value: kq.tyLeChinhXac / 100,
                       minHeight: 8,
-                      backgroundColor: _isDark
-                          ? Colors.white12
-                          : Colors.grey.shade200,
+                      backgroundColor: Colors.grey.shade200,
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        Color(0xFF15803D),
-                      ),
+                          Color(0xFF15803D)),
                     ),
                   ),
                 ],
@@ -172,12 +244,11 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                 itemCount: danhSachHienThi.length,
                 itemBuilder: (context, index) {
                   final item = danhSachHienThi[index];
-
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: _mauThe,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -186,21 +257,14 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(
-                              child: Text(
-                                'Câu ${index + 1} • ${item.cauHoi.tenChuDe}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: _mauChuPhu,
-                                ),
-                              ),
+                            Text(
+                              'Câu ${index + 1} • ${item.cauHoi.tenChuDe}',
+                              style: const TextStyle(
+                                  fontSize: 12, color: Colors.grey),
                             ),
-                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
+                                  horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
                                 color: item.laDapAnDung
                                     ? const Color(0xFFDCFCE7)
@@ -208,9 +272,7 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                item.laDapAnDung
-                                    ? '✓ Chính xác'
-                                    : '✕ Chưa đúng',
+                                item.laDapAnDung ? '✓ Chính xác' : '✕ Chưa đúng',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -225,32 +287,28 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                         const SizedBox(height: 8),
                         Text(
                           item.cauHoi.noiDung,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: _mauChu,
                           ),
                         ),
                         const SizedBox(height: 10),
                         ...item.cauHoi.danhSachDapAn.map((da) {
                           final laDapAnChuan =
                               da.maDapAn == item.cauHoi.maDapAnDung;
-
                           final laUserChonSai =
                               da.maDapAn == item.maDapAnDaChon && !laDapAnChuan;
 
                           return Container(
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
+                                horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
                               color: laDapAnChuan
-                                  ? _mauDapAnDung
+                                  ? const Color(0xFFD1FAE5)
                                   : (laUserChonSai
-                                        ? _mauDapAnSai
-                                        : _mauDapAnThuong),
+                                      ? const Color(0xFFFEE2E2)
+                                      : const Color(0xFFF8FAFC)),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -259,14 +317,14 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                                   laDapAnChuan
                                       ? Icons.check_circle
                                       : (laUserChonSai
-                                            ? Icons.cancel
-                                            : Icons.circle_outlined),
+                                          ? Icons.cancel
+                                          : Icons.circle_outlined),
                                   size: 18,
                                   color: laDapAnChuan
                                       ? const Color(0xFF15803D)
                                       : (laUserChonSai
-                                            ? const Color(0xFFDC2626)
-                                            : _mauChuPhu),
+                                          ? const Color(0xFFDC2626)
+                                          : Colors.grey),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -280,7 +338,7 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                                           : FontWeight.normal,
                                       color: laDapAnChuan
                                           ? const Color(0xFF15803D)
-                                          : _mauChu,
+                                          : Colors.black87,
                                     ),
                                   ),
                                 ),
@@ -298,8 +356,7 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Container(
-          color: _mauNen,
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Row(
             children: [
@@ -318,9 +375,7 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
                     label: const Text(
                       'Quay lại kết quả',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+                          color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -340,16 +395,13 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
 
   Widget _buildTabLoc(int index, String label) {
     final dangChon = _boLoc == index;
-
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _boLoc = index),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: dangChon
-                ? _mauThe
-                : (_isDark ? const Color(0xFF454545) : const Color(0xFF94A3B8)),
+            color: dangChon ? Colors.white : const Color(0xFF94A3B8),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Text(
@@ -360,7 +412,7 @@ class _ManHinhXemLaiKetQuaState extends State<ManHinhXemLaiKetQua> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 12,
-              color: dangChon ? const Color(0xFF1D6CE0) : Colors.white,
+              color: dangChon ? const Color(0xFF1D6CE0) : Colors.black87,
             ),
           ),
         ),

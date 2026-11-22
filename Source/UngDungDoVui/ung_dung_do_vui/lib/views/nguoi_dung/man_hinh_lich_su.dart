@@ -4,6 +4,7 @@ import 'package:ung_dung_do_vui/models/lich_su.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/lich_su_tra_loi.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/chu_de_viewmodel.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/chi_tiet_bai_lam.dart';
 
 class ManHinhLichSuTraLoi extends StatefulWidget {
   const ManHinhLichSuTraLoi({super.key});
@@ -14,6 +15,7 @@ class ManHinhLichSuTraLoi extends StatefulWidget {
 
 class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   final LichSuTraLoiViewModel _viewModel = LichSuTraLoiViewModel();
+
   final ChuDeViewModel _chuDeVM = ChuDeViewModel.instance;
 
   static const Color xanh = Color(0xFF2879E8);
@@ -116,10 +118,8 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 children: [
                   _thePhongDo(),
                   const SizedBox(height: 16),
-
                   _cacTab(),
                   const SizedBox(height: 14),
-
                   _phanLichSuTheoNgay(_danhSachLoc),
                 ],
               ),
@@ -263,7 +263,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: LinearProgressIndicator(
-                     value: (nguoiDung.tongDiem / 100).clamp(0.0, 1.0),
+                      value: (nguoiDung.tongDiem / 100).clamp(0.0, 1.0),
                       minHeight: 9,
                       backgroundColor: _isDark
                           ? const Color(0xFF596780)
@@ -557,8 +557,11 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 style: TextStyle(fontSize: 12, color: chuPhu),
               ),
               const Spacer(),
-              GestureDetector(
-                onTap: () => _xemChiTiet(tran),
+              InkWell(
+                onTap: () {
+                  _xemChiTiet(tran);
+                },
+                borderRadius: BorderRadius.circular(25),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -591,46 +594,16 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
     );
   }
 
-  // XEM CHI TIẾT BÀI LÀM
+  // CHUYỂN SANG MÀN HÌNH CHI TIẾT BÀI LÀM
   void _xemChiTiet(TranDauModel tran) {
-    final batDau = tran.thoiGianBatDau;
-    final ketThuc = tran.thoiGianKetThuc;
+    debugPrint('Đang mở chi tiết bài làm: ${tran.maBaiLam}');
 
-    String dinhDang(DateTime? ngay) {
-      if (ngay == null) return 'Không rõ';
-
-      return '${ngay.day.toString().padLeft(2, '0')}/'
-          '${ngay.month.toString().padLeft(2, '0')}/'
-          '${ngay.year} '
-          '${ngay.hour.toString().padLeft(2, '0')}:'
-          '${ngay.minute.toString().padLeft(2, '0')}';
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: nenThe,
-          title: Text('Chi tiết bài làm', style: TextStyle(color: chu)),
-          content: Text(
-            'Chủ đề: ${tran.tenChuDe}\n'
-            'Mã bài làm: ${tran.maBaiLam}\n'
-            'Bắt đầu: ${dinhDang(batDau)}\n'
-            'Kết thúc: ${dinhDang(ketThuc)}\n'
-            'Số câu đúng: ${tran.soCauDung}\n'
-            'Số câu sai: ${tran.soCauSai}\n'
-            'Tổng số câu: ${tran.tongSoCau}\n'
-            'Tổng điểm: ${tran.tongDiem}',
-            style: TextStyle(color: chu),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Đóng'),
-            ),
-          ],
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) {
+          return ChiTietBaiLam(maBaiLam: tran.maBaiLam);
+        },
+      ),
     );
   }
 }

@@ -1,4 +1,7 @@
+
 const { sql, connectDB } = require('../config/database');
+
+
 
 async function capNhatDiemChuDe({
   maNguoiDung,
@@ -21,25 +24,25 @@ async function capNhatDiemChuDe({
 
     const dungHopLe = Math.max(0, parseInt(soCauDung, 10) || 0);
     const saiHopLe = Math.max(0, parseInt(soCauSai, 10) || 0);
+
     const chuaLamTuChiTiet = Array.isArray(chiTiet)
       ? chiTiet.filter(
-          (item) =>
-            item.maDapAnDaChon === null || item.maDapAnDaChon === undefined
-        ).length
+        (item) =>
+          item.maDapAnDaChon === null ||
+          item.maDapAnDaChon === undefined
+      ).length
       : 0;
+
     const chuaLamHopLe = Math.max(
       0,
       parseInt(soCauChuaLam, 10) || chuaLamTuChiTiet || 0
     );
+
     const soCauDaTraLoi = dungHopLe + saiHopLe;
 
-    // Phân loại theo 2 điều kiện:
-    // - Điều kiện 2: Bỏ bất kỳ câu nào -> xử thua: Điểm cấp bậc -5, Điểm chủ đề -soCauChuaLam
-    // - Điều kiện 1: Làm đủ 20 câu:
-    //     + Nếu kết quả dương (đúng > sai): Điểm cấp bậc +5, Điểm chủ đề +soCauDung
-    //     + Nếu kết quả âm (sai > đúng): Điểm cấp bậc -5, Điểm chủ đề -soCauSai
-    //     + Nếu hòa (đúng == sai): 0
+    // Tính điểm theo kết quả bài làm.
     const biXuThua = chuaLamHopLe > 0;
+
     let diemCapBacThayDoi = 0;
     let diemChuDeThayDoi = 0;
 
@@ -48,27 +51,36 @@ async function capNhatDiemChuDe({
       diemChuDeThayDoi = -chuaLamHopLe;
     } else {
       const hieuSo = dungHopLe - saiHopLe;
+
       if (hieuSo > 0) {
         diemCapBacThayDoi = 5;
         diemChuDeThayDoi = dungHopLe;
       } else if (hieuSo < 0) {
         diemCapBacThayDoi = -5;
         diemChuDeThayDoi = -saiHopLe;
-      } else {
-        diemCapBacThayDoi = 0;
-        diemChuDeThayDoi = 0;
       }
     }
 
     const tongDiemBaiLam = Math.max(0, diemChuDeThayDoi);
 
-    const tgKetThuc = thoiGianKetThuc ? new Date(thoiGianKetThuc) : new Date();
-    const tgKetThucHopLe = Number.isNaN(tgKetThuc.getTime()) ? new Date() : tgKetThuc;
+    // Chuẩn hóa thời gian.
+    const tgKetThuc = thoiGianKetThuc
+      ? new Date(thoiGianKetThuc)
+      : new Date();
 
-    const tgBatDau = thoiGianBatDau ? new Date(thoiGianBatDau) : tgKetThucHopLe;
-    const tgBatDauHopLe = Number.isNaN(tgBatDau.getTime()) ? tgKetThucHopLe : tgBatDau;
+    const tgKetThucHopLe = Number.isNaN(tgKetThuc.getTime())
+      ? new Date()
+      : tgKetThuc;
 
-    // 1. Lưu bài làm vào bảng BaiLam
+    const tgBatDau = thoiGianBatDau
+      ? new Date(thoiGianBatDau)
+      : tgKetThucHopLe;
+
+    const tgBatDauHopLe = Number.isNaN(tgBatDau.getTime())
+      ? tgKetThucHopLe
+      : tgBatDau;
+
+    // 1. Lưu bài làm vào bảng BaiLam.
     const baiLamRes = await new sql.Request(transaction)
       .input('maNguoiDung', sql.Int, maNguoiDung)
       .input('maChuDe', sql.Int, maChuDe)
@@ -79,32 +91,58 @@ async function capNhatDiemChuDe({
       .input('thoiGianKetThuc', sql.DateTime2, tgKetThucHopLe)
       .query(`
         INSERT INTO BaiLam (
-          MaNguoiDung, MaChuDe, SoCauDung, SoCauSai, TongDiem, ThoiGianBatDau, ThoiGianKetThuc
+          MaNguoiDung,
+          MaChuDe,
+          SoCauDung,
+          SoCauSai,
+          TongDiem,
+          ThoiGianBatDau,
+          ThoiGianKetThuc
         )
         OUTPUT INSERTED.MaBaiLam
         VALUES (
-          @maNguoiDung, @maChuDe, @soCauDung, @soCauSai, @tongDiem, @thoiGianBatDau, @thoiGianKetThuc
+          @maNguoiDung,
+          @maChuDe,
+          @soCauDung,
+          @soCauSai,
+          @tongDiem,
+          @thoiGianBatDau,
+          @thoiGianKetThuc
         )
       `);
 
     const maBaiLam = baiLamRes.recordset[0].MaBaiLam;
 
-    // 2 & 3. Lưu từng câu hỏi vào ChiTietLamBai và LichSuTraLoi
+    // 2. Lưu chi tiết câu hỏi và lịch sử trả lời.
     if (Array.isArray(chiTiet) && chiTiet.length > 0) {
       const daThemCauHoi = new Set();
 
       for (let i = 0; i < chiTiet.length; i++) {
         const item = chiTiet[i];
+
         const maCauHoi = parseInt(item.maCauHoi, 10);
-        if (Number.isNaN(maCauHoi) || daThemCauHoi.has(maCauHoi)) continue;
+
+        if (
+          Number.isNaN(maCauHoi) ||
+          daThemCauHoi.has(maCauHoi)
+        ) {
+          continue;
+        }
+
         daThemCauHoi.add(maCauHoi);
 
         const thuTuCau = parseInt(item.thuTuCau, 10) || i + 1;
+
         const maDapAnRaw =
-          item.maDapAnDaChon !== null && item.maDapAnDaChon !== undefined
+          item.maDapAnDaChon !== null &&
+            item.maDapAnDaChon !== undefined
             ? parseInt(item.maDapAnDaChon, 10)
             : null;
-        const maDapAnDaChon = Number.isNaN(maDapAnRaw) ? null : maDapAnRaw;
+
+        const maDapAnDaChon = Number.isNaN(maDapAnRaw)
+          ? null
+          : maDapAnRaw;
+
         const trangThaiDungSai = Boolean(item.trangThaiDungSai);
 
         await new sql.Request(transaction)
@@ -112,8 +150,16 @@ async function capNhatDiemChuDe({
           .input('maCauHoi', sql.Int, maCauHoi)
           .input('thuTuCau', sql.Int, thuTuCau)
           .query(`
-            INSERT INTO ChiTietLamBai (MaBaiLam, MaCauHoi, ThuTuCau)
-            VALUES (@maBaiLam, @maCauHoi, @thuTuCau)
+            INSERT INTO ChiTietLamBai (
+              MaBaiLam,
+              MaCauHoi,
+              ThuTuCau
+            )
+            VALUES (
+              @maBaiLam,
+              @maCauHoi,
+              @thuTuCau
+            )
           `);
 
         await new sql.Request(transaction)
@@ -125,50 +171,82 @@ async function capNhatDiemChuDe({
           .input('thoiGianTraLoi', sql.DateTime2, tgKetThucHopLe)
           .query(`
             INSERT INTO LichSuTraLoi (
-              MaBaiLam, MaNguoiDung, MaCauHoi, MaDapAnDaChon, TrangThaiDungSai, ThoiGianTraLoi
+              MaBaiLam,
+              MaNguoiDung,
+              MaCauHoi,
+              MaDapAnDaChon,
+              TrangThaiDungSai,
+              ThoiGianTraLoi
             )
             VALUES (
-              @maBaiLam, @maNguoiDung, @maCauHoi, @maDapAnDaChon, @trangThaiDungSai, @thoiGianTraLoi
+              @maBaiLam,
+              @maNguoiDung,
+              @maCauHoi,
+              @maDapAnDaChon,
+              @trangThaiDungSai,
+              @thoiGianTraLoi
             )
           `);
       }
     }
 
-    // 4. Đồng bộ bảng ThongKeNguoiDung
+    // 3. Cập nhật thống kê người dùng.
     await new sql.Request(transaction)
       .input('maNguoiDung', sql.Int, maNguoiDung)
       .input('soCauDaTraLoi', sql.Int, soCauDaTraLoi)
       .input('soCauDung', sql.Int, dungHopLe)
       .input('soCauSai', sql.Int, saiHopLe)
       .query(`
-        IF EXISTS (SELECT 1 FROM ThongKeNguoiDung WHERE MaNguoiDung = @maNguoiDung)
+        IF EXISTS (
+          SELECT 1
+          FROM ThongKeNguoiDung
+          WHERE MaNguoiDung = @maNguoiDung
+        )
         BEGIN
           UPDATE ThongKeNguoiDung
-          SET SoCauDaTraLoi = SoCauDaTraLoi + @soCauDaTraLoi,
-              TongCauDung = TongCauDung + @soCauDung,
-              TongCauSai = TongCauSai + @soCauSai
+          SET
+            SoCauDaTraLoi = SoCauDaTraLoi + @soCauDaTraLoi,
+            TongCauDung = TongCauDung + @soCauDung,
+            TongCauSai = TongCauSai + @soCauSai
           WHERE MaNguoiDung = @maNguoiDung
         END
         ELSE
         BEGIN
-          INSERT INTO ThongKeNguoiDung (MaNguoiDung, SoCauDaTraLoi, TongCauDung, TongCauSai)
-          VALUES (@maNguoiDung, @soCauDaTraLoi, @soCauDung, @soCauSai)
+          INSERT INTO ThongKeNguoiDung (
+            MaNguoiDung,
+            SoCauDaTraLoi,
+            TongCauDung,
+            TongCauSai
+          )
+          VALUES (
+            @maNguoiDung,
+            @soCauDaTraLoi,
+            @soCauDung,
+            @soCauSai
+          )
         END
       `);
 
-    // 5. Cập nhật ĐIỂM CHỦ ĐỀ trong bảng XepHangChuDe (+soCauDung / -soCauSai / -soCauChuaLam, chặn >= 0)
+    // 4. Cập nhật điểm chủ đề.
     const checkRes = await new sql.Request(transaction)
       .input('maNguoiDung', sql.Int, maNguoiDung)
       .input('maChuDe', sql.Int, maChuDe)
       .query(`
         SELECT MaXepHang, DiemSo
         FROM XepHangChuDe
-        WHERE MaNguoiDung = @maNguoiDung AND MaChuDe = @maChuDe
+        WHERE MaNguoiDung = @maNguoiDung
+          AND MaChuDe = @maChuDe
       `);
 
     const diemChuDeCu =
-      checkRes.recordset.length > 0 ? (Number(checkRes.recordset[0].DiemSo) || 0) : 0;
-    const diemChuDeMoi = Math.max(0, diemChuDeCu + diemChuDeThayDoi);
+      checkRes.recordset.length > 0
+        ? Number(checkRes.recordset[0].DiemSo) || 0
+        : 0;
+
+    const diemChuDeMoi = Math.max(
+      0,
+      diemChuDeCu + diemChuDeThayDoi
+    );
 
     const capBacChuDeRes = await new sql.Request(transaction)
       .input('diemMoi', sql.Int, diemChuDeMoi)
@@ -180,7 +258,10 @@ async function capNhatDiemChuDe({
       `);
 
     const maCapBacChuDe =
-      capBacChuDeRes.recordset.length > 0 ? capBacChuDeRes.recordset[0].MaCapBac : 1;
+      capBacChuDeRes.recordset.length > 0
+        ? capBacChuDeRes.recordset[0].MaCapBac
+        : 1;
+
     const tenCapBacChuDe =
       capBacChuDeRes.recordset.length > 0
         ? capBacChuDeRes.recordset[0].TenCapBac
@@ -194,9 +275,11 @@ async function capNhatDiemChuDe({
         .input('maCapBac', sql.Int, maCapBacChuDe)
         .query(`
           UPDATE XepHangChuDe
-          SET DiemSo = @diemMoi,
-              MaCapBac = @maCapBac
-          WHERE MaNguoiDung = @maNguoiDung AND MaChuDe = @maChuDe
+          SET
+            DiemSo = @diemMoi,
+            MaCapBac = @maCapBac
+          WHERE MaNguoiDung = @maNguoiDung
+            AND MaChuDe = @maChuDe
         `);
     } else {
       await new sql.Request(transaction)
@@ -205,12 +288,22 @@ async function capNhatDiemChuDe({
         .input('diemMoi', sql.Int, diemChuDeMoi)
         .input('maCapBac', sql.Int, maCapBacChuDe)
         .query(`
-          INSERT INTO XepHangChuDe (MaNguoiDung, MaChuDe, DiemSo, MaCapBac)
-          VALUES (@maNguoiDung, @maChuDe, @diemMoi, @maCapBac)
+          INSERT INTO XepHangChuDe (
+            MaNguoiDung,
+            MaChuDe,
+            DiemSo,
+            MaCapBac
+          )
+          VALUES (
+            @maNguoiDung,
+            @maChuDe,
+            @diemMoi,
+            @maCapBac
+          )
         `);
     }
 
-    // 6. Cập nhật ĐIỂM CẤP BẬC trong bảng NguoiDung (+5 / -5, chặn >= 0)
+    // 5. Cập nhật điểm cấp bậc người dùng.
     const nguoiDungRes = await new sql.Request(transaction)
       .input('maNguoiDung', sql.Int, maNguoiDung)
       .query(`
@@ -220,8 +313,14 @@ async function capNhatDiemChuDe({
       `);
 
     const diemCapBacCu =
-      nguoiDungRes.recordset.length > 0 ? (Number(nguoiDungRes.recordset[0].DiemSo) || 0) : 0;
-    const diemCapBacMoi = Math.max(0, diemCapBacCu + diemCapBacThayDoi);
+      nguoiDungRes.recordset.length > 0
+        ? Number(nguoiDungRes.recordset[0].DiemSo) || 0
+        : 0;
+
+    const diemCapBacMoi = Math.max(
+      0,
+      diemCapBacCu + diemCapBacThayDoi
+    );
 
     const capBacTongRes = await new sql.Request(transaction)
       .input('tongDiem', sql.Int, diemCapBacMoi)
@@ -233,7 +332,10 @@ async function capNhatDiemChuDe({
       `);
 
     const maCapBacNguoiDung =
-      capBacTongRes.recordset.length > 0 ? capBacTongRes.recordset[0].MaCapBac : 1;
+      capBacTongRes.recordset.length > 0
+        ? capBacTongRes.recordset[0].MaCapBac
+        : 1;
+
     const tenCapBacNguoiDung =
       capBacTongRes.recordset.length > 0
         ? capBacTongRes.recordset[0].TenCapBac
@@ -245,8 +347,9 @@ async function capNhatDiemChuDe({
       .input('maCapBac', sql.Int, maCapBacNguoiDung)
       .query(`
         UPDATE NguoiDung
-        SET DiemSo = @tongDiem,
-            MaCapBac = @maCapBac
+        SET
+          DiemSo = @tongDiem,
+          MaCapBac = @maCapBac
         WHERE MaNguoiDung = @maNguoiDung
       `);
 
@@ -290,8 +393,111 @@ async function capNhatDiemChuDe({
     if (daBatDauTransaction) {
       await transaction.rollback();
     }
+
     throw error;
   }
 }
 
-module.exports = { capNhatDiemChuDe };
+
+
+async function layChiTietXemLai(maBaiLam) {
+  const pool = await connectDB();
+
+  const baiLamRes = await pool
+    .request()
+    .input('maBaiLam', sql.Int, maBaiLam)
+    .query(`
+      SELECT
+        bl.MaBaiLam,
+        bl.MaNguoiDung,
+        bl.MaChuDe,
+        cd.TenChuDe,
+        bl.SoCauDung,
+        bl.SoCauSai,
+        bl.TongDiem,
+        DATEDIFF(
+          SECOND,
+          bl.ThoiGianBatDau,
+          bl.ThoiGianKetThuc
+        ) AS ThoiGianLamGiay
+      FROM BaiLam bl
+      INNER JOIN ChuDe cd
+        ON bl.MaChuDe = cd.MaChuDe
+      WHERE bl.MaBaiLam = @maBaiLam
+    `);
+
+  if (baiLamRes.recordset.length === 0) {
+    return null;
+  }
+
+  let chiTietRes = await pool
+    .request()
+    .input('maBaiLam', sql.Int, maBaiLam)
+    .query(`
+      SELECT
+        ct.ThuTuCau,
+        ch.MaCauHoi,
+        ch.MaChuDe,
+        cd.TenChuDe,
+        ch.NoiDungCauHoi,
+        ls.MaDapAnDaChon,
+        ISNULL(ls.TrangThaiDungSai, 0) AS TrangThaiDungSai,
+        da.MaDapAn,
+        da.NoiDungDapAn,
+        da.LaDapAnDung
+      FROM ChiTietLamBai ct
+      INNER JOIN CauHoi ch
+        ON ct.MaCauHoi = ch.MaCauHoi
+      INNER JOIN ChuDe cd
+        ON ch.MaChuDe = cd.MaChuDe
+      LEFT JOIN LichSuTraLoi ls
+        ON ls.MaBaiLam = ct.MaBaiLam
+        AND ls.MaCauHoi = ct.MaCauHoi
+      INNER JOIN DapAn da
+        ON da.MaCauHoi = ch.MaCauHoi
+      WHERE ct.MaBaiLam = @maBaiLam
+      ORDER BY ct.ThuTuCau ASC, da.MaDapAn ASC
+    `);
+
+  // Nếu chưa có ChiTietLamBai thì lấy dữ liệu từ LichSuTraLoi.
+  if (chiTietRes.recordset.length === 0) {
+    chiTietRes = await pool
+      .request()
+      .input('maBaiLam', sql.Int, maBaiLam)
+      .query(`
+        SELECT
+          DENSE_RANK() OVER (
+            ORDER BY ls.MaLichSu ASC
+          ) AS ThuTuCau,
+          ch.MaCauHoi,
+          ch.MaChuDe,
+          cd.TenChuDe,
+          ch.NoiDungCauHoi,
+          ls.MaDapAnDaChon,
+          ls.TrangThaiDungSai,
+          da.MaDapAn,
+          da.NoiDungDapAn,
+          da.LaDapAnDung
+        FROM LichSuTraLoi ls
+        INNER JOIN CauHoi ch
+          ON ls.MaCauHoi = ch.MaCauHoi
+        INNER JOIN ChuDe cd
+          ON ch.MaChuDe = cd.MaChuDe
+        INNER JOIN DapAn da
+          ON da.MaCauHoi = ch.MaCauHoi
+        WHERE ls.MaBaiLam = @maBaiLam
+        ORDER BY ls.MaLichSu ASC, da.MaDapAn ASC
+      `);
+  }
+
+  return {
+    baiLam: baiLamRes.recordset[0],
+    rows: chiTietRes.recordset,
+  };
+}
+
+
+module.exports = {
+  capNhatDiemChuDe,
+  layChiTietXemLai,
+};

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/config/api_config.dart';
 import 'package:ung_dung_do_vui/models/cau_hoi.dart';
 import 'package:ung_dung_do_vui/models/dap_an.dart';
+import 'package:ung_dung_do_vui/models/diem_so.dart';
 import 'package:ung_dung_do_vui/models/lich_su.dart';
 
 import 'diem_danh_viewmodel.dart';
@@ -98,10 +99,6 @@ class LamBaiViewModel extends ChangeNotifier {
     );
   }
 
-  // =========================================================
-  // TẢI DANH SÁCH CÂU HỎI
-  // =========================================================
-
   Future<void> taiDanhSachCauHoi() async {
     _dangTai = true;
     _thongBaoLoi = null;
@@ -192,6 +189,7 @@ class LamBaiViewModel extends ChangeNotifier {
               _lichSuCauHoiDaLam[maChuDe] ?? <String>{};
 
           tapHienCo.addAll(idTranNay);
+
           _lichSuCauHoiDaLam[maChuDe] = tapHienCo;
         }
 
@@ -206,10 +204,6 @@ class LamBaiViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-  // =========================================================
-  // ĐẾM NGƯỢC THỜI GIAN
-  // =========================================================
 
   void _batDauDemNguoc() {
     _timer?.cancel();
@@ -230,10 +224,6 @@ class LamBaiViewModel extends ChangeNotifier {
       }
     });
   }
-
-  // =========================================================
-  // TRỢ GIÚP 50/50
-  // =========================================================
 
   bool laDapAnBiAn5050(int dapAnIndex) {
     final Set<int>? tapAn = _dapAnBiAn5050[_cauHienTaiIndex] as Set<int>?;
@@ -267,10 +257,6 @@ class LamBaiViewModel extends ChangeNotifier {
     return true;
   }
 
-  // =========================================================
-  // CHỌN ĐÁP ÁN
-  // =========================================================
-
   void chonDapAn(int dapAnIndex) {
     if (daTraLoiCauHienTai || laDapAnBiAn5050(dapAnIndex)) {
       return;
@@ -280,10 +266,6 @@ class LamBaiViewModel extends ChangeNotifier {
 
     notifyListeners();
   }
-
-  // =========================================================
-  // CHUYỂN CÂU
-  // =========================================================
 
   bool chuyenCauTiepTheo() {
     if (_cauHienTaiIndex + 1 < _danhSachCauHoi.length) {
@@ -299,9 +281,7 @@ class LamBaiViewModel extends ChangeNotifier {
     return false;
   }
 
-  // =========================================================
-  // GỬI KẾT QUẢ BÀI LÀM LÊN SERVER
-  // =========================================================
+  // ==================== LƯU KẾT QUẢ LÊN SERVER ====================
 
   Future<dynamic> _luuKetQuaDongBoLenServer({
     required int diemThayDoi,
@@ -331,10 +311,8 @@ class LamBaiViewModel extends ChangeNotifier {
 
       final uri = _taoApiUri(['bai-lam', 'nop-bai']);
 
-      // Dữ liệu gửi lên phải khớp với baiLamController.js
       final Map<String, dynamic> body = {
         if (maNguoiDung != null && maNguoiDung > 0) 'maNguoiDung': maNguoiDung,
-
         'maChuDe': maChuDeInt,
         'diemThayDoi': diemThayDoi,
         'soCauDung': soCauDung,
@@ -386,9 +364,7 @@ class LamBaiViewModel extends ChangeNotifier {
     }
   }
 
-  // =========================================================
-  // NỘP BÀI
-  // =========================================================
+  // ==================== NỘP BÀI ====================
 
   Future<KetQuaLamBai> nopBai() async {
     if (_daNopBai || _dangNopBai) {
@@ -415,7 +391,6 @@ class LamBaiViewModel extends ChangeNotifier {
     final List<ChiTietTraLoi> chiTiet = [];
     final List<dynamic> chiTietPayload = [];
 
-    // Tính kết quả từng câu
     for (int i = 0; i < _danhSachCauHoi.length; i++) {
       final ch = _danhSachCauHoi[i];
 
@@ -445,7 +420,6 @@ class LamBaiViewModel extends ChangeNotifier {
 
       chiTiet.add(ChiTietTraLoi(cauHoi: ch, maDapAnDaChon: dapAnChon?.maDapAn));
 
-      // Dữ liệu lưu vào bảng ChiTietLamBai và LichSuTraLoi
       chiTietPayload.add({
         'maCauHoi': int.tryParse(ch.id),
         'thuTuCau': i + 1,
@@ -456,7 +430,7 @@ class LamBaiViewModel extends ChangeNotifier {
       });
     }
 
-    // Chỉ tính câu đã trả lời sai, không tính câu bỏ trống
+    // Không tính câu bỏ trống thành câu sai.
     final int soCauSai = _danhSachCauHoi.length - soCauDung - soCauChuaLam;
 
     final bool biXuThua = soCauChuaLam > 0;
@@ -479,7 +453,6 @@ class LamBaiViewModel extends ChangeNotifier {
       }
     }
 
-    // Gửi dữ liệu bài làm lên Backend
     final dynamic rawData = await _luuKetQuaDongBoLenServer(
       diemThayDoi: diemChuDeThayDoi,
       soCauDung: soCauDung,
@@ -493,6 +466,8 @@ class LamBaiViewModel extends ChangeNotifier {
     final Map<String, dynamic>? dataServer = rawData is Map<String, dynamic>
         ? rawData
         : null;
+
+    final int? maBaiLam = (dataServer?['maBaiLam'] as num?)?.toInt();
 
     final int diemCapBacMoi =
         (dataServer?['diemCapBacMoi'] as num?)?.toInt() ?? 0;
@@ -520,6 +495,7 @@ class LamBaiViewModel extends ChangeNotifier {
     );
 
     return KetQuaLamBai(
+      maBaiLam: maBaiLam,
       maChuDe: maChuDe,
       tieuDeChuDe: tieuDeHienThi,
       tongDiemDatDuoc: diemChuDeTuServer,
@@ -534,6 +510,41 @@ class LamBaiViewModel extends ChangeNotifier {
       thoiGianLamGiay: thoiGianDaLam,
       chiTiet: chiTiet,
     );
+  }
+
+  // ==================== XEM LẠI BÀI LÀM ====================
+
+  static Future<KetQuaVongThi> layChiTietXemLaiTheoMaBaiLam(
+    int maBaiLam,
+  ) async {
+    final baseUri = Uri.parse(ApiConfig.baseUrl);
+
+    final baseSegments = baseUri.pathSegments
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    final uri = baseUri.replace(
+      pathSegments: [
+        ...baseSegments,
+        'bai-lam',
+        'xem-lai',
+        maBaiLam.toString(),
+      ],
+    );
+
+    final response = await http.get(uri).timeout(const Duration(seconds: 15));
+
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode == 200 && body['data'] is Map<String, dynamic>) {
+      final chiTiet = ChiTietKetQuaXemLai.fromJson(
+        body['data'] as Map<String, dynamic>,
+      );
+
+      return chiTiet.toKetQuaVongThi();
+    }
+
+    throw Exception(body['message'] ?? 'Không tải được chi tiết bài làm.');
   }
 
   @override
