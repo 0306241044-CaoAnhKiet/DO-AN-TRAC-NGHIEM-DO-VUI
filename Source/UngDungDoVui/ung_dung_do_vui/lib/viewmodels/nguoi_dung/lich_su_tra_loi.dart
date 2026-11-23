@@ -18,19 +18,20 @@ class LichSuTraLoiViewModel extends ChangeNotifier {
   // Thống kê tổng quan
   int get soLuotThi => danhSach.length;
 
-  int get tongDiem => danhSach.fold(0, (tong, tran) => tong + tran.tongDiem);
+  // Tổng điểm thay đổi sau các trận (âm/dương)
+  int get tongDiem => danhSach.fold(0, (tong, tran) => tong + tran.diemElo);
 
   int get tongCauDung =>
       danhSach.fold(0, (tong, tran) => tong + tran.soCauDung);
 
   int get tongSoCau => danhSach.fold(0, (tong, tran) => tong + tran.tongSoCau);
 
-  // Thống kê thắng / thua dựa trên điểm
-  int get soTranThang => danhSach.where((tran) => tran.tongDiem > 0).length;
+  // Thống kê thắng / thua
+  int get soTranThang => danhSach.where((tran) => tran.diemElo > 0).length;
 
-  int get soTranThua => danhSach.where((tran) => tran.tongDiem < 0).length;
+  int get soTranThua => danhSach.where((tran) => tran.diemElo < 0).length;
 
-  // Tỷ lệ thắng = Số trận thắng / (Thắng + Thua) * 100%
+  // Tỷ lệ thắng
   String get tyLeThang {
     final tongTran = soTranThang + soTranThua;
 
@@ -69,6 +70,8 @@ class LichSuTraLoiViewModel extends ChangeNotifier {
           )
           .timeout(const Duration(seconds: 15));
 
+      debugPrint('API LỊCH SỬ: ${response.body}');
+
       final data = jsonDecode(response.body);
 
       if (response.statusCode != 200 || data['success'] != true) {
@@ -77,11 +80,12 @@ class LichSuTraLoiViewModel extends ChangeNotifier {
 
       final List<dynamic> ketQua = data['data'] ?? [];
 
-      danhSach = ketQua
-          .map((item) => TranDauModel.fromJson(Map<String, dynamic>.from(item)))
-          .toList();
+      danhSach = ketQua.map((item) {
+        return TranDauModel.fromJson(Map<String, dynamic>.from(item));
+      }).toList();
     } catch (e) {
       loi = e.toString().replaceFirst('Exception: ', '');
+      debugPrint('LỖI TẢI LỊCH SỬ: $e');
     } finally {
       dangTai = false;
       notifyListeners();
@@ -127,7 +131,7 @@ class LichSuTraLoiViewModel extends ChangeNotifier {
     }).toList();
   }
 
-  // Hiện tại chưa phân biệt được loại bài làm
+  // Lọc danh sách
   List<TranDauModel> locDanhSach(List<TranDauModel> ds) {
     return ds;
   }
