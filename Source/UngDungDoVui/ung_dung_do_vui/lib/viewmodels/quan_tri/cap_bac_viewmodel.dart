@@ -24,7 +24,7 @@ class CapBacViewModel extends ChangeNotifier {
   }
   static const Duration _timeout = Duration(seconds: 30);
 
-  String get _apiUrl => '${ApiConfig.baseUrl}/api/cap-bac';
+  String get _apiUrl => '${ApiConfig.baseUrl}/cap-bac';
 
   bool dangTai = false;
   String? loi;

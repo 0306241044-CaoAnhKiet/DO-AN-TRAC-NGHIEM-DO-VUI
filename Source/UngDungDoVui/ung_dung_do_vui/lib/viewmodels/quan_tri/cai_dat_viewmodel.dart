@@ -10,7 +10,7 @@ import '../../../config/theme_manager.dart';
 class CaiDatViewModel {
   static const Duration _timeout = Duration(seconds: 30);
 
-  String get _apiUrl => '${ApiConfig.baseUrl}/api/cai-dat';
+  String get _apiUrl => '${ApiConfig.baseUrl}/cai-dat';
 
   Map<String, dynamic> _docPhanHoi(http.Response response) {
     if (response.bodyBytes.isEmpty) {

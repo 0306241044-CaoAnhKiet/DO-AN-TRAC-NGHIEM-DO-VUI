@@ -8,7 +8,7 @@ import '../../config/api_config.dart';
 import '../../models/chu_de.dart';
 
 class ChuDeViewModel extends ChangeNotifier {
-  String get _apiUrl => '${ApiConfig.baseUrl}/api/chu-de';
+  String get _apiUrl => '${ApiConfig.baseUrl}/chu-de';
 
   Map<String, dynamic> _docPhanHoi(String body) {
     if (body.trim().isEmpty) {

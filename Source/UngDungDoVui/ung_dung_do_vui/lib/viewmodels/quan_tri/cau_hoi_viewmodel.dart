@@ -21,7 +21,7 @@ class CauHoiViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  String get _apiUrl => '${ApiConfig.baseUrl}/api/cau-hoi';
+  String get _apiUrl => '${ApiConfig.baseUrl}/cau-hoi';
 
   List<CauHoi> danhSachCauHoi = [];
 

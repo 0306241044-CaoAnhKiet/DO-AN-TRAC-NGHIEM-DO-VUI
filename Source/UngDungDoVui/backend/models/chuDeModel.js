@@ -1,11 +1,10 @@
-
-const { sql, poolPromise, connectDB } = require('../config/database');
+const { sql, connectDB } = require('../config/database');
 
 class ChuDeModel {
 
     // LẤY DANH SÁCH CHỦ ĐỀ (PHỤC VỤ QUẢN LÝ)
     static async getAll() {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         const result = await pool.request().query(`
             SELECT
@@ -55,7 +54,7 @@ class ChuDeModel {
 
     // LẤY CHỦ ĐỀ THEO MÃ
     static async getById(maChuDe) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         const result = await pool.request()
             .input('MaChuDe', sql.Int, maChuDe)
@@ -81,7 +80,7 @@ class ChuDeModel {
 
     // THÊM CHỦ ĐỀ
     static async create(tenChuDe, moTa, iconKey) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         const result = await pool.request()
             .input('TenChuDe', sql.NVarChar(100), tenChuDe)
@@ -102,7 +101,7 @@ class ChuDeModel {
 
     // CẬP NHẬT CHỦ ĐỀ
     static async update(maChuDe, tenChuDe, moTa, iconKey) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         const result = await pool.request()
             .input('MaChuDe', sql.Int, maChuDe)
@@ -128,7 +127,7 @@ class ChuDeModel {
 
     // KIỂM TRA DỮ LIỆU LIÊN QUAN
     static async hasRelatedData(maChuDe) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         const result = await pool.request()
             .input('MaChuDe', sql.Int, maChuDe)
@@ -157,7 +156,7 @@ class ChuDeModel {
 
     // XÓA CHỦ ĐỀ
     static async remove(maChuDe) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         await pool.request()
             .input('MaChuDe', sql.Int, maChuDe)
