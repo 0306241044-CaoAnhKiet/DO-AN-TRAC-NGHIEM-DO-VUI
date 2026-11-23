@@ -375,6 +375,9 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
 
             final int? indexDaChon = _viewModel.dapAnDaChonHienTai;
             final bool daTraLoi = _viewModel.daTraLoiCauHienTai;
+            final bool du20Cau =
+                _viewModel.tongSoCau == 20 &&
+                _viewModel.soCauChuaLamHienTai == 0;
 
             return Column(
               children: [
@@ -707,7 +710,7 @@ class _ManHinhLamBaiState extends State<ManHinhLamBai> {
                         child: SizedBox(
                           height: 48,
                           child: ElevatedButton(
-                            onPressed: _viewModel.dangNopBai
+                            onPressed: (_viewModel.dangNopBai || !du20Cau)
                                 ? null
                                 : _xuLyNopBai,
                             style: ElevatedButton.styleFrom(

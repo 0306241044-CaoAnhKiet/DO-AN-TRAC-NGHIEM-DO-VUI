@@ -145,7 +145,9 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         ? '0%'
         : '${(soTranThang / soLuotThi * 100).round()}%';
 
-    final tongDiem = danhSach.fold<int>(0, (tong, tran) => tong + tran.diemElo);
+   final tongDiem = danhSach
+        .fold<int>(0, (tong, tran) => tong + tran.diemElo)
+        .clamp(0, 999999);
 
     return Container(
       width: double.infinity,
