@@ -52,33 +52,6 @@ final TextEditingController _suaDiemCtrl = TextEditingController();
   bool get _dangToi =>
       Theme.of(context).brightness == Brightness.dark;
 
-  final List<Map<String, dynamic>> iconsList = [
-    {
-      'icon': Icons.military_tech,
-      'label': 'Huy hiệu',
-      'key': 'military_tech',
-    },
-    {
-      'icon': Icons.diamond,
-      'label': 'Kim cương',
-      'key': 'diamond',
-    },
-    {
-      'icon': Icons.workspace_premium,
-      'label': 'Cúp cao cấp',
-      'key': 'workspace_premium',
-    },
-    {
-      'icon': Icons.emoji_events,
-      'label': 'Cúp chiến thắng',
-      'key': 'emoji_events',
-    },
-    {
-      'icon': Icons.shield,
-      'label': 'Khiên',
-      'key': 'shield',
-    },
-  ];
 
   @override
   void initState() {
@@ -157,18 +130,6 @@ void dispose() {
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => ',',
     );
-  }
-
-  IconData iconTuKey(String? key) {
-    final index = iconsList.indexWhere(
-      (item) => item['key'] == key,
-    );
-
-    if (index == -1) {
-      return Icons.military_tech;
-    }
-
-    return iconsList[index]['icon'] as IconData;
   }
 
   Color mauNenRank(int index) {
@@ -256,11 +217,6 @@ void dispose() {
 final diemCtrl = _diemRankCtrl
   ..text = rank?.diemYeuCau.toString() ?? '0';
 
-    int selectedIconIdx = iconsList.indexWhere(
-      (item) => item['key'] == rank?.iconKey,
-    );
-
-    if (selectedIconIdx < 0) selectedIconIdx = 0;
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -282,12 +238,6 @@ final diemCtrl = _diemRankCtrl
                   children: [
                     Row(
                       children: [
-                        const Icon(
-                          Icons.military_tech,
-                          color: xanh,
-                          size: 26,
-                        ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             rank == null
@@ -353,98 +303,6 @@ final diemCtrl = _diemRankCtrl
 
                     const SizedBox(height: 14),
 
-                    Text(
-                      'Biểu tượng cấp bậc',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: colors.onSurface,
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _mauNenPhu,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                backgroundColor: colors.primaryContainer,
-                                child: Icon(
-                                  iconsList[selectedIconIdx]['icon']
-                                      as IconData,
-                                  color: colors.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                iconsList[selectedIconIdx]['label']
-                                    as String,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          Wrap(
-                            spacing: 9,
-                            runSpacing: 9,
-                            children: List.generate(
-                              iconsList.length,
-                              (i) {
-                                final selected =
-                                    selectedIconIdx == i;
-
-                                return InkWell(
-                                  onTap: () {
-                                    setDialogState(() {
-                                      selectedIconIdx = i;
-                                    });
-                                  },
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                  child: Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? xanh
-                                          : colors.surface,
-                                      borderRadius:
-                                          BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: selected
-                                            ? xanh
-                                            : colors.outlineVariant,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      iconsList[i]['icon']
-                                          as IconData,
-                                      color: selected
-                                          ? Colors.white
-                                          : colors.primary,
-                                      size: 25,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
                     const SizedBox(height: 20),
 
                     Row(
@@ -483,9 +341,6 @@ final diemCtrl = _diemRankCtrl
                                 {
                                   'ten': ten,
                                   'diem': diem,
-                                  'iconKey':
-                                      iconsList[selectedIconIdx]
-                                          ['key'],
                                 },
                               );
                             },
@@ -514,14 +369,12 @@ final diemCtrl = _diemRankCtrl
         await capBacVM.themCapBac(
           result['ten'] as String,
           result['diem'] as int,
-          result['iconKey'] as String,
         );
       } else {
         await capBacVM.suaCapBac(
           rank.maCapBac,
           result['ten'] as String,
           result['diem'] as int,
-          result['iconKey'] as String,
         );
       }
 
@@ -549,7 +402,9 @@ final diemCtrl = _diemRankCtrl
       context: context,
       builder: (ctx) {
         final colors = Theme.of(ctx).colorScheme;
-
+debugPrint(
+  'ĐANG XÓA: ${rank.tenCapBac} - MaCapBac: ${rank.maCapBac}',
+);
         return AlertDialog(
           backgroundColor: colors.surface,
           title: Text(
@@ -976,7 +831,7 @@ final diemCtrl = _diemRankCtrl
                       ),
                     ),
                     Text(
-                      'Quản lý tên, mốc điểm và biểu tượng',
+                      'Quản lý tên và mốc điểm',
                       style: TextStyle(
                         fontSize: 12,
                         color: _mauChuPhu,
@@ -1006,9 +861,7 @@ final diemCtrl = _diemRankCtrl
               style: TextStyle(color: _mauChuPhu),
             ),
 
-          ...danhSachRank.asMap().entries.map((entry) {
-            final i = entry.key;
-            final rank = entry.value;
+          ...danhSachRank.map((rank) {
 
             return Container(
               margin: const EdgeInsets.only(bottom: 9),
@@ -1022,18 +875,6 @@ final diemCtrl = _diemRankCtrl
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: mauNenRank(i),
-                    child: Icon(
-                      iconTuKey(rank.iconKey),
-                      color: xanh,
-                      size: 27,
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
                   Expanded(
                     child: Column(
                       crossAxisAlignment:

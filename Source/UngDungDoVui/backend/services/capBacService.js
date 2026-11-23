@@ -52,17 +52,43 @@ async function suaCapBac(id, { tenCapBac, diemYeuCau, iconKey }) {
   return result.recordset[0];
 }
 
+
 async function xoaCapBac(id) {
   const pool = await poolPromise;
   const request = pool.request();
+
   request.input('MaCapBac', sql.Int, id);
-  await request.query(`
-    IF EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaCapBac = @MaCapBac)
-      THROW 50004, N'Cấp bậc đang được người dùng sử dụng. Hãy chuyển người dùng sang cấp bậc khác trước khi xóa.', 1;
-    DELETE FROM dbo.CapBac WHERE MaCapBac = @MaCapBac;
-    IF @@ROWCOUNT = 0 THROW 50003, N'Không tìm thấy cấp bậc.', 1;
+
+  const result = await request.query(`
+    -- Kiểm tra cấp bậc có đang được người dùng sử dụng không
+    IF EXISTS (
+      SELECT 1
+      FROM dbo.NguoiDung
+      WHERE MaCapBac = @MaCapBac
+    )
+      THROW 50004,
+        N'Cấp bậc đang được người dùng sử dụng. Hãy chuyển người dùng sang cấp bậc khác trước khi xóa.',
+        1;
+
+    -- Lưu mã cấp bậc thực sự được xóa
+    DECLARE @DaXoa TABLE (
+      MaCapBac INT
+    );
+
+    DELETE FROM dbo.CapBac
+    OUTPUT DELETED.MaCapBac INTO @DaXoa(MaCapBac)
+    WHERE MaCapBac = @MaCapBac;
+
+    -- Kiểm tra kết quả xóa
+    IF NOT EXISTS (SELECT 1 FROM @DaXoa)
+      THROW 50003, N'Không tìm thấy cấp bậc.', 1;
+
+    SELECT MaCapBac FROM @DaXoa;
   `);
+
+  return result.recordset[0];
 }
+
 
 async function layDanhSachNguoiDung() {
   const pool = await poolPromise;

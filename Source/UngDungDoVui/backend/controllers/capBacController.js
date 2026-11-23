@@ -10,11 +10,14 @@ function loi(res, error) {
 function validateRank(body) {
   const tenCapBac = String(body.TenCapBac ?? body.tenCapBac ?? '').trim();
   const diemYeuCau = Number(body.DiemYeuCau ?? body.diemYeuCau);
-  const iconKey = String(body.IconKey ?? body.iconKey ?? '').trim();
-  if (!tenCapBac || tenCapBac.length > 50) throw new Error('Tên cấp bậc không được để trống và tối đa 50 ký tự.');
-  if (!Number.isInteger(diemYeuCau) || diemYeuCau < 0) throw new Error('Điểm yêu cầu phải là số nguyên không âm.');
-  if (!iconKey || iconKey.length > 100) throw new Error('IconKey không hợp lệ.');
-  return { tenCapBac, diemYeuCau, iconKey };
+
+  if (!tenCapBac || tenCapBac.length > 50)
+    throw new Error('Tên cấp bậc không được để trống và tối đa 50 ký tự.');
+
+  if (!Number.isInteger(diemYeuCau) || diemYeuCau < 0)
+    throw new Error('Điểm yêu cầu phải là số nguyên không âm.');
+
+  return { tenCapBac, diemYeuCau };
 }
 
 exports.getAll = async (req, res) => {
@@ -35,10 +38,21 @@ exports.update = async (req, res) => {
 exports.remove = async (req, res) => {
   try {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) throw new Error('Mã cấp bậc không hợp lệ.');
+
+    console.log('BACKEND NHẬN ID XÓA:', id);
+
+    if (!Number.isInteger(id) || id <= 0)
+      throw new Error('Mã cấp bậc không hợp lệ.');
+
     await service.xoaCapBac(id);
-    res.json({ success: true, message: 'Xóa cấp bậc thành công.' });
-  } catch (e) { loi(res, e); }
+
+    res.json({
+      success: true,
+      message: 'Xóa cấp bậc thành công.'
+    });
+  } catch (e) {
+    loi(res, e);
+  }
 };
 exports.getUsers = async (req, res) => {
   try { res.json({ success: true, data: await service.layDanhSachNguoiDung() }); }

@@ -94,7 +94,6 @@ class CapBacViewModel extends ChangeNotifier {
   Future<CapBac> themCapBac(
     String ten,
     int diem,
-    String iconKey,
   ) async {
     try {
       final response = await http
@@ -104,7 +103,6 @@ class CapBacViewModel extends ChangeNotifier {
             body: jsonEncode({
               'TenCapBac': ten,
               'DiemYeuCau': diem,
-              'IconKey': iconKey,
             }),
           )
           .timeout(_timeout);
@@ -125,7 +123,6 @@ class CapBacViewModel extends ChangeNotifier {
     int id,
     String ten,
     int diem,
-    String iconKey,
   ) async {
     try {
       final response = await http
@@ -135,7 +132,6 @@ class CapBacViewModel extends ChangeNotifier {
             body: jsonEncode({
               'TenCapBac': ten,
               'DiemYeuCau': diem,
-              'IconKey': iconKey,
             }),
           )
           .timeout(_timeout);
