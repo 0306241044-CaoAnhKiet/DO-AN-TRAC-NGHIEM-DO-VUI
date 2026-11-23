@@ -65,13 +65,11 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
     });
 
     if (!thanhCong) {
-      // Nếu lỗi thuộc về từng trường nhập (Ngoại lệ 4a) thì UI đã tự hiển thị dưới ô nhập
       if (viewModel.loiChung != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(viewModel.loiChung!),
             behavior: SnackBarBehavior.floating,
-            // Ngoại lệ 4d: Cho phép thử lại khi mất kết nối / lỗi hệ thống
             action: viewModel.laLoiKetNoi
                 ? SnackBarAction(
                     label: 'Thử lại',
@@ -84,18 +82,28 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
       }
       return;
     }
+
+    // Lấy mã người dùng từ dữ liệu đăng nhập API (dùng chung cho cả Admin & User)
+    final rawId = viewModel.nguoiDung?['maNguoiDung'] ??
+        viewModel.nguoiDung?['MaNguoiDung'] ??
+        viewModel.nguoiDung?['id'];
+    final maNguoiDung = int.tryParse(rawId?.toString() ?? '');
+
     // Bước 5: Chuyển hướng theo quyền (Quản trị viên hoặc Người dùng)
     if (viewModel.laQuanTriVien) {
+      DieuHuongQuanTri.maQuanTriMacDinh = maNguoiDung;
+      if (maNguoiDung != null) {
+        DieuHuongNguoiDung.maNguoiDungMacDinh = maNguoiDung;
+      }
+
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const DieuHuongQuanTri()),
+        MaterialPageRoute(
+          builder: (context) =>
+              DieuHuongQuanTri(maNguoiDungHienTai: maNguoiDung),
+        ),
       );
     } else {
-      // Lấy mã người dùng từ dữ liệu đăng nhập API
-      final maNguoiDung = int.tryParse(
-        viewModel.nguoiDung?['maNguoiDung']?.toString() ?? '',
-      );
-
       if (maNguoiDung == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Không lấy được mã người dùng!')),
@@ -103,7 +111,6 @@ class _ManHinhDangNhapState extends State<ManHinhDangNhap> {
         return;
       }
 
-      // Lưu mã người dùng hiện tại
       DieuHuongNguoiDung.maNguoiDungMacDinh = maNguoiDung;
 
       Navigator.pushReplacement(

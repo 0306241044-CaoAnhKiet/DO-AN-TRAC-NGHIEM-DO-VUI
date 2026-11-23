@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
+import 'package:ung_dung_do_vui/views/quan_tri/dieu_huong_quan_tri.dart';
 
 final ValueNotifier<ThemeMode> appThemeNotifier = ValueNotifier<ThemeMode>(
   ThemeMode.light,
@@ -18,26 +20,45 @@ class QuanLyGiaoDien {
   static const String _baseUrl = 'http://10.0.2.2:3000/api/cai-dat';
   static int? _maNguoiDungHienTai;
   static bool _dangTaiTuServer = false;
+  static bool _dangLuuThuCong = false;
   static bool _daLangNghe = false;
+
+  static int? _layIdHopLe([int? maNguoiDung]) {
+    return maNguoiDung ??
+        _maNguoiDungHienTai ??
+        DieuHuongNguoiDung.maNguoiDungMacDinh ??
+        DieuHuongQuanTri.maQuanTriMacDinh;
+  }
 
   static void _khoiTaoLangNghe() {
     if (_daLangNghe) return;
     _daLangNghe = true;
     appThemeNotifier.addListener(() {
-      if (_dangTaiTuServer || _maNguoiDungHienTai == null) return;
+      if (_dangTaiTuServer || _dangLuuThuCong) return;
+      final int? id = _layIdHopLe();
+      if (id == null) return;
       final bool isDark = appThemeNotifier.value == ThemeMode.dark;
-      luuGiaoDien(_maNguoiDungHienTai, isDark);
+      luuGiaoDien(id, isDark);
     });
   }
 
-  // Đọc giao diện từ database khi vào điều hướng User hoặc Admin
+  // Đặt lại giao diện sáng trên RAM khi đăng xuất (không ghi đè DB của tài khoản)
+  static void datLaiKhiDangXuat() {
+    _maNguoiDungHienTai = null;
+    _dangTaiTuServer = true;
+    appThemeNotifier.value = ThemeMode.light;
+    _dangTaiTuServer = false;
+  }
+
+  // Đọc giao diện Sáng / Tối từ SQL Server theo MaNguoiDung
   static Future<void> taiGiaoDien(int? maNguoiDung) async {
     _khoiTaoLangNghe();
-    _maNguoiDungHienTai = maNguoiDung;
-    if (maNguoiDung == null) return;
+    final int? id = _layIdHopLe(maNguoiDung);
+    _maNguoiDungHienTai = id;
+    if (id == null) return;
 
     try {
-      final res = await http.get(Uri.parse('$_baseUrl/$maNguoiDung'));
+      final res = await http.get(Uri.parse('$_baseUrl/$id'));
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body);
         final raw = (body is Map && body['data'] is Map) ? body['data'] : body;
@@ -54,18 +75,35 @@ class QuanLyGiaoDien {
     }
   }
 
-  // Lưu giao diện Sáng / Tối xuống database
-  static Future<void> luuGiaoDien(int? maNguoiDung, bool isDark) async {
-    final int? id = maNguoiDung ?? _maNguoiDungHienTai;
-    if (id == null) return;
+  // Lưu giao diện Sáng / Tối xuống SQL Server
+  static Future<void> luuGiaoDien(
+    int? maNguoiDung,
+    bool isDark, {
+    bool baoLoi = false,
+  }) async {
+    final int? id = _layIdHopLe(maNguoiDung);
+    if (id == null) {
+      if (baoLoi) throw Exception('Không xác định được mã người dùng!');
+      return;
+    }
 
+    _dangLuuThuCong = true;
     try {
-      await http.put(
+      final res = await http.put(
         Uri.parse('$_baseUrl/$id'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'GiaoDien': isDark ? 'Tối' : 'Sáng'}),
       );
-    } catch (_) {}
+
+      if (res.statusCode != 200 && baoLoi) {
+        final body = jsonDecode(res.body);
+        throw Exception(body['message'] ?? 'Lỗi cập nhật giao diện!');
+      }
+    } catch (e) {
+      if (baoLoi) rethrow;
+    } finally {
+      _dangLuuThuCong = false;
+    }
   }
 }
 

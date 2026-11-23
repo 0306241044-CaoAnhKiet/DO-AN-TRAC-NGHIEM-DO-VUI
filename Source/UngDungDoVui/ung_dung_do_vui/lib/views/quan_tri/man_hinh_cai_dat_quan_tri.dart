@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 import 'dieu_huong_quan_tri.dart';
 import '../../config/theme_manager.dart';
 import '../../viewmodels/quan_tri/cai_dat_viewmodel.dart';
@@ -15,16 +18,28 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
 
   bool _dangCapNhat = false;
 
+  int? get _maQuanTri =>
+      DieuHuongQuanTri.maQuanTriMacDinh ??
+      DieuHuongNguoiDung.maNguoiDungMacDinh;
+
+  @override
+  void initState() {
+    super.initState();
+    QuanLyGiaoDien.taiGiaoDien(_maQuanTri);
+  }
+
   Future<void> _doiGiaoDien(bool value) async {
-    final giaoDien = value ? 'Sáng' : 'Tối';
+    final bool isDark = !value;
+    final giaoDien = isDark ? 'Tối' : 'Sáng';
 
     setState(() {
       _dangCapNhat = true;
     });
 
     try {
-      // ViewModel sẽ lưu SQL Server và cập nhật themeModeNotifier.
-      await viewModel.capNhatGiaoDien(giaoDien);
+      await QuanLyGiaoDien.luuGiaoDien(_maQuanTri, isDark, baoLoi: true);
+      appThemeNotifier.value = isDark ? ThemeMode.dark : ThemeMode.light;
+      themeModeNotifier.value = appThemeNotifier.value;
 
       if (!mounted) return;
 
@@ -52,10 +67,47 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
     }
   }
 
+  Future<void> _dangXuatAdmin() async {
+    final bool? xacNhan = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Xác nhận đăng xuất'),
+        content: const Text(
+          'Bạn có chắc chắn muốn đăng xuất khỏi hệ thống Admin không?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB91C1C),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Đăng xuất'),
+          ),
+        ],
+      ),
+    );
+
+    if (xacNhan != true || !mounted) return;
+
+    QuanLyGiaoDien.datLaiKhiDangXuat();
+    DieuHuongQuanTri.maQuanTriMacDinh = null;
+    DieuHuongNguoiDung.maNguoiDungMacDinh = null;
+
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const ManHinhDangNhap()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
-      valueListenable: themeModeNotifier,
+      valueListenable: appThemeNotifier,
       builder: (context, themeMode, child) {
         final bool isLightTheme = themeMode == ThemeMode.light;
 
@@ -226,7 +278,7 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: _dangXuatAdmin,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFFADBD8),
                       foregroundColor: const Color(0xFFB91C1C),

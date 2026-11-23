@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
 import 'man_hinh_trang_chu.dart';
@@ -7,28 +8,28 @@ import 'man_hinh_bang_xep_hang.dart';
 import 'man_hinh_ho_so.dart';
 
 class _TheoDoiDieuHuong extends NavigatorObserver {
-  final VoidCallback onChanged;
+  final void Function(Route<dynamic>? route) onChanged;
 
   _TheoDoiDieuHuong(this.onChanged);
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    onChanged();
+    onChanged(route);
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    onChanged();
+    onChanged(null);
   }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    onChanged();
+    onChanged(null);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    onChanged();
+    onChanged(newRoute);
   }
 }
 
@@ -54,9 +55,21 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
   @override
   void initState() {
     super.initState();
-    _observer = _TheoDoiDieuHuong(() {
+    _observer = _TheoDoiDieuHuong((route) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        if (route is MaterialPageRoute) {
+          try {
+            if (route.builder(context) is ManHinhDangNhap) {
+              QuanLyGiaoDien.datLaiKhiDangXuat();
+              Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const ManHinhDangNhap()),
+                (r) => false,
+              );
+              return;
+            }
+          } catch (_) {}
+        }
         _coTheQuayLai.value = _navigatorKey.currentState?.canPop() ?? false;
       });
     });
@@ -65,6 +78,7 @@ class _DieuHuongNguoiDungState extends State<DieuHuongNguoiDung> {
 
   @override
   void dispose() {
+    QuanLyGiaoDien.datLaiKhiDangXuat();
     _selectedIndexNotifier.dispose();
     _coTheQuayLai.dispose();
     super.dispose();

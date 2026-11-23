@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
@@ -9,28 +10,28 @@ import 'man_hinh_quan_ly_diem_cap_bac.dart';
 import 'man_hinh_cai_dat_quan_tri.dart';
 
 class _TheoDoiDieuHuongQuanTri extends NavigatorObserver {
-  final VoidCallback onChanged;
+  final void Function(Route<dynamic>? route) onChanged;
 
   _TheoDoiDieuHuongQuanTri(this.onChanged);
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    onChanged();
+    onChanged(route);
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    onChanged();
+    onChanged(null);
   }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    onChanged();
+    onChanged(null);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    onChanged();
+    onChanged(newRoute);
   }
 }
 
@@ -61,15 +62,26 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
   int? get _maQuanTri =>
       widget.maNguoiDungHienTai ??
       DieuHuongQuanTri.maQuanTriMacDinh ??
-      DieuHuongNguoiDung.maNguoiDungMacDinh ??
-      1;
+      DieuHuongNguoiDung.maNguoiDungMacDinh;
 
   @override
   void initState() {
     super.initState();
-    _observer = _TheoDoiDieuHuongQuanTri(() {
+    _observer = _TheoDoiDieuHuongQuanTri((route) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        if (route is MaterialPageRoute) {
+          try {
+            if (route.builder(context) is ManHinhDangNhap) {
+              QuanLyGiaoDien.datLaiKhiDangXuat();
+              Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const ManHinhDangNhap()),
+                (r) => false,
+              );
+              return;
+            }
+          } catch (_) {}
+        }
         _coTheQuayLai.value = _navigatorKey.currentState?.canPop() ?? false;
       });
     });
@@ -78,6 +90,7 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
 
   @override
   void dispose() {
+    QuanLyGiaoDien.datLaiKhiDangXuat();
     _chiMucNotifier.dispose();
     _coTheQuayLai.dispose();
     super.dispose();
