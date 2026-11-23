@@ -1,19 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
+
 import 'man_hinh_tong_quan.dart';
 import 'man_hinh_quan_ly_tai_khoan.dart';
 import 'man_hinh_quan_ly_chu_de.dart';
 import 'man_hinh_quan_ly_diem_cap_bac.dart';
 import 'man_hinh_cai_dat_quan_tri.dart';
 
+class _TheoDoiDieuHuongQuanTri extends NavigatorObserver {
+  final VoidCallback onChanged;
+
+  _TheoDoiDieuHuongQuanTri(this.onChanged);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged();
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    onChanged();
+  }
+}
+
 class DieuHuongQuanTri extends StatefulWidget {
-  const DieuHuongQuanTri({super.key});
+  static int? maQuanTriMacDinh;
+  final int? maNguoiDungHienTai;
+
+  const DieuHuongQuanTri({super.key, this.maNguoiDungHienTai});
 
   @override
   State<DieuHuongQuanTri> createState() => _DieuHuongQuanTriState();
 }
 
 class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
-  int _chiMucHienTai = 0;
+  final ValueNotifier<int> _chiMucNotifier = ValueNotifier<int>(0);
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final ValueNotifier<bool> _coTheQuayLai = ValueNotifier<bool>(false);
+  late final _TheoDoiDieuHuongQuanTri _observer;
 
   final List<Widget> _danhSachManHinh = [
     const ManHinhTongQuan(),
@@ -23,66 +58,165 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
     const ManHinhCaiDatQuanTri(),
   ];
 
+  int? get _maQuanTri =>
+      widget.maNguoiDungHienTai ??
+      DieuHuongQuanTri.maQuanTriMacDinh ??
+      DieuHuongNguoiDung.maNguoiDungMacDinh ??
+      1;
+
+  @override
+  void initState() {
+    super.initState();
+    _observer = _TheoDoiDieuHuongQuanTri(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _coTheQuayLai.value = _navigatorKey.currentState?.canPop() ?? false;
+      });
+    });
+    QuanLyGiaoDien.taiGiaoDien(_maQuanTri);
+  }
+
+  @override
+  void dispose() {
+    _chiMucNotifier.dispose();
+    _coTheQuayLai.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _chiMucHienTai,
-        children: _danhSachManHinh,
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -2)),
-          ],
-        ),
-        child: NavigationBar(
-          height: 70,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          indicatorColor: const Color(0xFFD6E4FF),
-          selectedIndex: _chiMucHienTai,
-          onDestinationSelected: (index) {
-            setState(() {
-              _chiMucHienTai = index;
-            });
+    return ValueListenableBuilder<bool>(
+      valueListenable: _coTheQuayLai,
+      builder: (context, canPopNested, child) {
+        return PopScope(
+          canPop: !canPopNested,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) {
+              _navigatorKey.currentState?.maybePop();
+            }
           },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined, color: Color(0xFF475569)),
-              selectedIcon: Icon(Icons.grid_view_rounded, color: Color(0xFF0A49B5)),
-              label: 'Trang chủ',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.people_outline, color: Color(0xFF475569)),
-              selectedIcon: Icon(Icons.people, color: Color(0xFF0A49B5)),
-              label: 'Tài khoản',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.quiz_outlined, color: Color(0xFF475569)),
-              selectedIcon: Icon(Icons.quiz, color: Color(0xFF0A49B5)),
-              label: 'Chủ đề',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.leaderboard_outlined, color: Color(0xFF475569)),
-              selectedIcon: Icon(Icons.leaderboard, color: Color(0xFF0A49B5)),
-              label: 'Xếp hạng',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined, color: Color(0xFF475569)),
-              selectedIcon: Icon(Icons.settings, color: Color(0xFF0A49B5)),
-              label: 'Cài đặt',
-            ),
-          ],
+          child: child!,
+        );
+      },
+      child: ValueListenableBuilder<ThemeMode>(
+        valueListenable: appThemeNotifier,
+        builder: (context, themeMode, child) {
+          final bool isDark = themeMode == ThemeMode.dark;
+
+          return ColorFiltered(
+            colorFilter: isDark
+                ? boLocGiaoDienToi
+                : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+            child: child,
+          );
+        },
+        child: Navigator(
+          key: _navigatorKey,
+          observers: [_observer],
+          onGenerateRoute: (settings) {
+            return MaterialPageRoute(
+              builder: (_) => ValueListenableBuilder<int>(
+                valueListenable: _chiMucNotifier,
+                builder: (context, chiMucHienTai, _) {
+                  return Scaffold(
+                    backgroundColor: const Color(0xFFF8FAFC),
+                    body: IndexedStack(
+                      index: chiMucHienTai,
+                      children: _danhSachManHinh,
+                    ),
+                    bottomNavigationBar: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, -2),
+                          ),
+                        ],
+                      ),
+                      child: NavigationBarTheme(
+                        data: NavigationBarThemeData(
+                          labelTextStyle:
+                              WidgetStateProperty.resolveWith((states) {
+                            if (states.contains(WidgetState.selected)) {
+                              return const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF0A49B5),
+                              );
+                            }
+                            return const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.normal,
+                              color: Color(0xFF475569),
+                            );
+                          }),
+                        ),
+                        child: NavigationBar(
+                          height: 70,
+                          backgroundColor: Colors.white,
+                          elevation: 0,
+                          indicatorColor: const Color(0xFFD6E4FF),
+                          selectedIndex: chiMucHienTai,
+                          onDestinationSelected: (index) {
+                            _chiMucNotifier.value = index;
+                          },
+                          destinations: const [
+                            NavigationDestination(
+                              icon: Icon(Icons.grid_view_outlined,
+                                  color: Color(0xFF475569)),
+                              selectedIcon: Icon(Icons.grid_view_rounded,
+                                  color: Color(0xFF0A49B5)),
+                              label: 'Trang chủ',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.people_outline,
+                                  color: Color(0xFF475569)),
+                              selectedIcon: Icon(Icons.people,
+                                  color: Color(0xFF0A49B5)),
+                              label: 'Tài khoản',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.quiz_outlined,
+                                  color: Color(0xFF475569)),
+                              selectedIcon:
+                                  Icon(Icons.quiz, color: Color(0xFF0A49B5)),
+                              label: 'Chủ đề',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.leaderboard_outlined,
+                                  color: Color(0xFF475569)),
+                              selectedIcon: Icon(Icons.leaderboard,
+                                  color: Color(0xFF0A49B5)),
+                              label: 'Xếp hạng',
+                            ),
+                            NavigationDestination(
+                              icon: Icon(Icons.settings_outlined,
+                                  color: Color(0xFF475569)),
+                              selectedIcon: Icon(Icons.settings,
+                                  color: Color(0xFF0A49B5)),
+                              label: 'Cài đặt',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-// Hàm AppBar dùng chung cho các file con
-PreferredSizeWidget buildAdminAppBar({required String title, bool showLogo = false}) {
+PreferredSizeWidget buildAdminAppBar({
+  required String title,
+  bool showLogo = false,
+}) {
   return AppBar(
     backgroundColor: Colors.white,
     elevation: 0,
@@ -94,24 +228,50 @@ PreferredSizeWidget buildAdminAppBar({required String title, bool showLogo = fal
           const Icon(Icons.bolt, color: Color(0xFF0A49B5), size: 28),
           const SizedBox(width: 8),
         ],
-        Text(title, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 22, fontWeight: FontWeight.bold)),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFF0F172A),
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ],
     ),
     actions: [
-      IconButton(onPressed: () {}, icon: const Icon(Icons.search, color: Color(0xFF334155))),
+      IconButton(
+        onPressed: () {},
+        icon: const Icon(Icons.search, color: Color(0xFF334155)),
+      ),
       Stack(
         alignment: Alignment.center,
         children: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF334155))),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.notifications_none_rounded,
+                color: Color(0xFF334155)),
+          ),
           Positioned(
-            right: 12, top: 12,
-            child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFFDC2626), shape: BoxShape.circle)),
+            right: 12,
+            top: 12,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: Color(0xFFDC2626),
+                shape: BoxShape.circle,
+              ),
+            ),
           ),
         ],
       ),
       const Padding(
         padding: EdgeInsets.only(right: 16, left: 4),
-        child: CircleAvatar(radius: 17, backgroundColor: Color(0xFF0A49B5), child: Icon(Icons.person_outline, color: Colors.white, size: 20)),
+        child: CircleAvatar(
+          radius: 17,
+          backgroundColor: Color(0xFF0A49B5),
+          child: Icon(Icons.person_outline, color: Colors.white, size: 20),
+        ),
       ),
     ],
   );

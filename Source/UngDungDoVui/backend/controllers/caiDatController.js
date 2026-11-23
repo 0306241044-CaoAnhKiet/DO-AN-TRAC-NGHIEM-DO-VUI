@@ -17,9 +17,16 @@ async function getCaiDat(req, res) {
         const result = await pool.request()
             .input('MaNguoiDung', sql.Int, maNguoiDung)
             .query(`
+                IF NOT EXISTS (SELECT 1 FROM CaiDat WHERE MaNguoiDung = @MaNguoiDung)
+                   AND EXISTS (SELECT 1 FROM NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
+                BEGIN
+                    INSERT INTO CaiDat (MaNguoiDung, GiaoDien)
+                    VALUES (@MaNguoiDung, N'Sáng');
+                END;
+
                 SELECT TOP 1 *
                 FROM CaiDat
-                WHERE MaNguoiDung = @MaNguoiDung
+                WHERE MaNguoiDung = @MaNguoiDung;
             `);
 
         if (result.recordset.length === 0) {
@@ -71,9 +78,17 @@ async function updateGiaoDien(req, res) {
             .input('MaNguoiDung', sql.Int, maNguoiDung)
             .input('GiaoDien', sql.NVarChar(10), GiaoDien)
             .query(`
-                UPDATE CaiDat
-                SET GiaoDien = @GiaoDien
-                WHERE MaNguoiDung = @MaNguoiDung
+                IF EXISTS (SELECT 1 FROM CaiDat WHERE MaNguoiDung = @MaNguoiDung)
+                BEGIN
+                    UPDATE CaiDat
+                    SET GiaoDien = @GiaoDien
+                    WHERE MaNguoiDung = @MaNguoiDung;
+                END
+                ELSE IF EXISTS (SELECT 1 FROM NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
+                BEGIN
+                    INSERT INTO CaiDat (MaNguoiDung, GiaoDien)
+                    VALUES (@MaNguoiDung, @GiaoDien);
+                END;
             `);
 
         if (result.rowsAffected[0] === 0) {
