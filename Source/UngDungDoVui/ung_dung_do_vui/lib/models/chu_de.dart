@@ -21,20 +21,29 @@ class ChuDeModel {
   final String tenChuDe;
   final String? moTa;
   final String? iconKey;
+  final int soLuongCauHoi;
 
   ChuDeModel({
     required this.maChuDe,
     required this.tenChuDe,
     this.moTa,
     this.iconKey,
+    this.soLuongCauHoi = 0,
   });
 
   factory ChuDeModel.fromJson(Map<String, dynamic> json) {
     return ChuDeModel(
-      maChuDe: json['maChuDe'] ?? json['MaChuDe'] ?? 0,
+      maChuDe:
+          int.tryParse((json['maChuDe'] ?? json['MaChuDe'] ?? '').toString()) ??
+          0,
       tenChuDe: (json['tenChuDe'] ?? json['TenChuDe'] ?? '').toString(),
-      moTa: json['moTa'] ?? json['MoTa'],
-      iconKey: json['iconKey'] ?? json['IconKey'],
+      moTa: (json['moTa'] ?? json['MoTa'])?.toString(),
+      iconKey: (json['iconKey'] ?? json['IconKey'])?.toString(),
+      soLuongCauHoi:
+          int.tryParse(
+            (json['soLuongCauHoi'] ?? json['SoLuongCauHoi'] ?? '').toString(),
+          ) ??
+          0,
     );
   }
 
@@ -44,6 +53,20 @@ class ChuDeModel {
       'tenChuDe': tenChuDe,
       'moTa': moTa,
       'iconKey': iconKey,
+      'soLuongCauHoi': soLuongCauHoi,
     };
+  }
+}
+
+// Thống kê chủ đề
+class ThongKeChuDe {
+  final int tongSoChuDe;
+
+  ThongKeChuDe({required this.tongSoChuDe});
+
+  factory ThongKeChuDe.fromJson(Map<String, dynamic> json) {
+    return ThongKeChuDe(
+      tongSoChuDe: int.tryParse(json['tongSoChuDe']?.toString() ?? '') ?? 0,
+    );
   }
 }
