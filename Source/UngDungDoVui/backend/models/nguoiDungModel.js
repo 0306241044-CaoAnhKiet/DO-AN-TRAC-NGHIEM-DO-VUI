@@ -104,7 +104,7 @@ class NguoiDungModel {
 
             const maNguoiDung = result.recordset[0].MaNguoiDung;
 
-            // 2. Tạo xếp hạng cho tất cả chủ đề
+            // 2. Tạo xếp hạng 0 điểm cho tất cả chủ đề
             await new sql.Request(transaction)
                 .input('maNguoiDung', sql.Int, maNguoiDung)
                 .query(`
@@ -137,6 +137,21 @@ class NguoiDungModel {
                         0,
                         0,
                         0
+                    )
+                `);
+
+
+                       // 4. Tạo giao diện mặc định là Sáng
+            await new sql.Request(transaction)
+                .input('maNguoiDung', sql.Int, maNguoiDung)
+                .query(`
+                    INSERT INTO CaiDat (
+                        MaNguoiDung,
+                        GiaoDien
+                    )
+                    VALUES (
+                        @maNguoiDung,
+                        N'Sáng'
                     )
                 `);
 
@@ -254,9 +269,9 @@ class NguoiDungModel {
 
                     ISNULL(DD.ChuoiDiemDanh, 0) AS chuoiNgay,
 
-                   ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
-                   ISNULL(TK.TongCauDung, 0) AS soCauDung,
-                   ISNULL(TK.TongCauSai, 0) AS soCauSai
+                    ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
+                    ISNULL(TK.TongCauDung, 0) AS soCauDung,
+                    ISNULL(TK.TongCauSai, 0) AS soCauSai
 
                 FROM NguoiDung ND
 
