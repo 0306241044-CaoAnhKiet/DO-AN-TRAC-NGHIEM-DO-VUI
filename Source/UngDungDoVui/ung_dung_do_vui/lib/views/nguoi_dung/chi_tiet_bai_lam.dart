@@ -62,17 +62,10 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
 
       if (!mounted) return;
 
-      if (duLieu == null) {
-        setState(() {
-          _loi = 'Không tìm thấy dữ liệu bài làm.';
-          _dangTai = false;
-        });
-        return;
-      }
-
       setState(() {
         _ketQua = duLieu;
         _dangTai = false;
+        _loi = null;
       });
     } catch (e) {
       if (!mounted) return;
