@@ -1,105 +1,168 @@
-import 'package:flutter/material.dart';
 
-// Chủ đề dùng cho giao diện
-class ChuDe {
-  final int maChuDe;
-  final String id;
-  final String tenChuDe;
-  final IconData icon;
-  final Color mauSac;
+import 'dart:convert';
 
-  final String moTa;
-  final String iconKey;
-  final int soLuongCauHoi;
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
-  const ChuDe({
-    this.maChuDe = 0,
-    this.id = '',
-    required this.tenChuDe,
-    this.icon = Icons.category_outlined,
-    this.mauSac = Colors.blue,
-    this.moTa = '',
-    this.iconKey = 'park_outlined',
-    this.soLuongCauHoi = 0,
-  });
+import '../../config/api_config.dart';
+import '../../models/chu_de.dart';
 
-  factory ChuDe.fromJson(Map<String, dynamic> json) {
-    return ChuDe(
-      maChuDe:
-          int.tryParse((json['maChuDe'] ?? json['MaChuDe'] ?? '').toString()) ??
-          0,
+class ChuDeViewModel extends ChangeNotifier {
+  String get _apiUrl => '${ApiConfig.baseUrl}/api/chu-de';
 
-      id: (json['id'] ?? json['ID'] ?? json['maChuDe'] ?? json['MaChuDe'] ?? '')
-          .toString(),
+  Map<String, dynamic> _docPhanHoi(String body) {
+    if (body.trim().isEmpty) {
+      return {};
+    }
 
-      tenChuDe: (json['tenChuDe'] ?? json['TenChuDe'] ?? '').toString(),
+    try {
+      final decoded = jsonDecode(body);
 
-      moTa: (json['moTa'] ?? json['MoTa'] ?? '').toString(),
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
 
-      iconKey: (json['iconKey'] ?? json['IconKey'] ?? 'park_outlined')
-          .toString(),
-
-      soLuongCauHoi:
-          int.tryParse(
-            (json['soLuongCauHoi'] ?? json['SoLuongCauHoi'] ?? '').toString(),
-          ) ??
-          0,
-    );
-  }
-}
-
-// Chủ đề nhận dữ liệu từ API/Backend
-class ChuDeModel {
-  final int maChuDe;
-  final String tenChuDe;
-  final String? moTa;
-  final String? iconKey;
-  final int soLuongCauHoi;
-
-  ChuDeModel({
-    required this.maChuDe,
-    required this.tenChuDe,
-    this.moTa,
-    this.iconKey,
-    this.soLuongCauHoi = 0,
-  });
-
-  factory ChuDeModel.fromJson(Map<String, dynamic> json) {
-    return ChuDeModel(
-      maChuDe:
-          int.tryParse((json['maChuDe'] ?? json['MaChuDe'] ?? '').toString()) ??
-          0,
-      tenChuDe: (json['tenChuDe'] ?? json['TenChuDe'] ?? '').toString(),
-      moTa: (json['moTa'] ?? json['MoTa'])?.toString(),
-      iconKey: (json['iconKey'] ?? json['IconKey'])?.toString(),
-      soLuongCauHoi:
-          int.tryParse(
-            (json['soLuongCauHoi'] ?? json['SoLuongCauHoi'] ?? '').toString(),
-          ) ??
-          0,
-    );
+      throw Exception('Dữ liệu Backend không đúng định dạng.');
+    } on FormatException {
+      throw Exception(
+        'Backend không trả về JSON hợp lệ. '
+        'Hãy kiểm tra API Node.js.',
+      );
+    }
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'maChuDe': maChuDe,
-      'tenChuDe': tenChuDe,
-      'moTa': moTa,
-      'iconKey': iconKey,
-      'soLuongCauHoi': soLuongCauHoi,
-    };
+  void _kiemTraPhanHoi(http.Response response) {
+    final status = response.statusCode;
+
+    if (status < 200 || status >= 300) {
+      String message = 'Lỗi máy chủ: HTTP $status';
+
+      try {
+        final data = _docPhanHoi(utf8.decode(response.bodyBytes));
+
+        message = data['message']?.toString() ?? message;
+      } catch (_) {}
+
+      throw Exception(message);
+    }
+
+    if (response.bodyBytes.isEmpty) {
+      return;
+    }
+
+    final data = _docPhanHoi(utf8.decode(response.bodyBytes));
+
+    if (data['success'] == false) {
+      throw Exception(
+        data['message']?.toString() ?? 'Thao tác không thành công.',
+      );
+    }
   }
-}
 
-// Thống kê chủ đề
-class ThongKeChuDe {
-  final int tongSoChuDe;
+  // LẤY DANH SÁCH CHỦ ĐỀ
+  Future<List<ChuDeModel>> layDanhSachChuDe() async {
+    try {
+      final response = await http
+          .get(Uri.parse(_apiUrl))
+          .timeout(const Duration(seconds: 30));
 
-  ThongKeChuDe({required this.tongSoChuDe});
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        _kiemTraPhanHoi(response);
+      }
 
-  factory ThongKeChuDe.fromJson(Map<String, dynamic> json) {
-    return ThongKeChuDe(
-      tongSoChuDe: int.tryParse(json['tongSoChuDe']?.toString() ?? '') ?? 0,
-    );
+      final data = _docPhanHoi(utf8.decode(response.bodyBytes));
+
+      if (data['success'] == false) {
+        throw Exception(
+          data['message'] ?? 'Không thể tải danh sách chủ đề.',
+        );
+      }
+
+      final danhSach = data['data'];
+
+      if (danhSach is! List) {
+        throw Exception(
+          'Backend không trả về danh sách chủ đề hợp lệ.',
+        );
+      }
+
+      return danhSach.map((item) {
+        return ChuDeModel.fromJson(
+          Map<String, dynamic>.from(item),
+        );
+      }).toList();
+    } catch (e) {
+      throw Exception('Lỗi tải danh sách chủ đề: $e');
+    }
+  }
+
+  // THÊM CHỦ ĐỀ
+  Future<void> themChuDe(
+    String tenChuDe,
+    String moTa,
+    String iconKey,
+  ) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse(_apiUrl),
+            headers: {
+              'Content-Type': 'application/json; charset=UTF-8',
+            },
+            body: jsonEncode({
+              'TenChuDe': tenChuDe,
+              'MoTa': moTa,
+              'IconKey': iconKey,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      _kiemTraPhanHoi(response);
+    } catch (e) {
+      throw Exception('Lỗi thêm chủ đề: $e');
+    }
+  }
+
+  // SỬA CHỦ ĐỀ
+  Future<void> suaChuDe(
+    int maChuDe,
+    String tenChuDe,
+    String moTa,
+    String iconKey,
+  ) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('$_apiUrl/$maChuDe'),
+            headers: {
+              'Content-Type': 'application/json; charset=UTF-8',
+            },
+            body: jsonEncode({
+              'TenChuDe': tenChuDe,
+              'MoTa': moTa,
+              'IconKey': iconKey,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      _kiemTraPhanHoi(response);
+    } catch (e) {
+      throw Exception('Lỗi cập nhật chủ đề: $e');
+    }
+  }
+
+  // XÓA CHỦ ĐỀ
+  Future<void> xoaChuDe(int maChuDe) async {
+    try {
+      final response = await http
+          .delete(
+            Uri.parse('$_apiUrl/$maChuDe'),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      _kiemTraPhanHoi(response);
+    } catch (e) {
+      throw Exception('Lỗi xóa chủ đề: $e');
+    }
   }
 }

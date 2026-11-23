@@ -89,7 +89,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
     });
 
     try {
-      final List<ChuDe> ketQua = await chuDeVM.layDanhSachChuDe();
+      final List<ChuDeModel> ketQua = await chuDeVM.layDanhSachChuDe();
 
       final List<Map<String, dynamic>> danhSachMoi = [];
 
@@ -122,7 +122,9 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
           'id': chuDe.maChuDe,
           'code': '#CD${chuDe.maChuDe.toString().padLeft(2, '0')}',
           'title': chuDe.tenChuDe,
-          'subtitle': chuDe.moTa.isEmpty ? 'Chưa có mô tả' : chuDe.moTa,
+          'subtitle': (chuDe.moTa ?? '').trim().isEmpty
+              ? 'Chưa có mô tả'
+              : chuDe.moTa!.trim(),
           'count': '${chuDe.soLuongCauHoi} câu hỏi',
           'icon': iconsList[viTriIcon]['icon'],
           'iconKey': chuDe.iconKey,

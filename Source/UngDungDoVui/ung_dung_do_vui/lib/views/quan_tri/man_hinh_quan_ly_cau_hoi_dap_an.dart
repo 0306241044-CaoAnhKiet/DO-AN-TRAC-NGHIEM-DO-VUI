@@ -50,7 +50,7 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
     4,
     (_) => TextEditingController(),
   );
-  List<ChuDe> danhSachChuDe = [];
+  List<ChuDeModel> danhSachChuDe = [];
 
   bool dangTaiChuDe = false;
   bool dangXuLy = false;
