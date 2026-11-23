@@ -116,7 +116,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _thePhongDo(),
+                  _thePhongDo(_danhSachLoc),
                   const SizedBox(height: 16),
                   _cacTab(),
                   const SizedBox(height: 14),
@@ -131,10 +131,21 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   }
 
   // THẺ PHONG ĐỘ
-  Widget _thePhongDo() {
+  Widget _thePhongDo(List<TranDauModel> danhSach) {
     final diemDanhVM = DiemDanhViewModel.instance;
     final nguoiDung = diemDanhVM.nguoiDung;
     final chuoiNgay = nguoiDung.chuoiNgay;
+
+    // Thống kê theo bộ lọc chủ đề
+    final soLuotThi = danhSach.length;
+
+    final soTranThang = danhSach.where((tran) => tran.chienThang).length;
+
+    final tyLeThang = soLuotThi == 0
+        ? '0%'
+        : '${(soTranThang / soLuotThi * 100).round()}%';
+
+    final tongDiem = danhSach.fold<int>(0, (tong, tran) => tong + tran.diemElo);
 
     return Container(
       width: double.infinity,
@@ -211,13 +222,15 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
             ],
           ),
           const SizedBox(height: 17),
+
+          // 3 THỐNG KÊ THAY ĐỔI THEO BỘ LỌC
           Row(
             children: [
               Expanded(
                 child: _oPhongDo(
                   Icons.sports_esports,
                   Colors.deepPurple,
-                  '${_viewModel.soLuotThi}',
+                  '$soLuotThi',
                   'Lượt thi',
                 ),
               ),
@@ -226,7 +239,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 child: _oPhongDo(
                   Icons.verified,
                   const Color(0xFF176C27),
-                  _viewModel.tyLeThang,
+                  tyLeThang,
                   'Tỷ lệ thắng',
                 ),
               ),
@@ -235,13 +248,16 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 child: _oPhongDo(
                   Icons.star,
                   Colors.orange,
-                  '${_viewModel.tongDiem}',
+                  '$tongDiem',
                   'Tổng điểm',
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 14),
+
+          // ĐIỂM TÀI KHOẢN VÀ CẤP BẬC GIỮ NGUYÊN
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -451,6 +467,15 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   // THẺ BÀI LÀM
   Widget _theTranDau(TranDauModel tran) {
     final thoiGian = tran.thoiGianKetThuc ?? tran.thoiGianBatDau;
+    final diem = tran.diemElo;
+
+    final diemHienThi = diem > 0 ? '+$diem' : '$diem';
+
+    final mauDiem = diem > 0
+        ? Colors.green
+        : diem < 0
+        ? Colors.red
+        : chuPhu;
 
     return Container(
       width: double.infinity,
@@ -511,11 +536,11 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 ),
               ),
               Text(
-                '${tran.tongDiem > 0 ? '+' : ''}${tran.tongDiem}',
-                style: const TextStyle(
+                diemHienThi,
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.orange,
+                  color: mauDiem,
                 ),
               ),
               const Icon(Icons.star, size: 17, color: Colors.orange),
