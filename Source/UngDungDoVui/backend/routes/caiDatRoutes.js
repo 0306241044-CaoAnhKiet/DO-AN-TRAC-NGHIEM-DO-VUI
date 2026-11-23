@@ -1,19 +1,12 @@
-
 const express = require('express');
 const router = express.Router();
 
-const controller = require('../controllers/caiDatController');
+const {
+  layGiaoDien,
+  capNhatGiaoDien,
+} = require('../controllers/caiDatController');
 
-// Lấy cài đặt
-router.get('/', controller.getCaiDat);
-
-// Cập nhật giao diện
-router.put('/giao-dien', controller.updateGiaoDien);
-
-// Lấy giao diện theo mã người dùng
-router.get('/:maNguoiDung', controller.layGiaoDien);
-
-// Cập nhật giao diện theo mã người dùng
-router.put('/:maNguoiDung', controller.capNhatGiaoDien);
+router.get('/:maNguoiDung', layGiaoDien);
+router.put('/:maNguoiDung', capNhatGiaoDien);
 
 module.exports = router;
