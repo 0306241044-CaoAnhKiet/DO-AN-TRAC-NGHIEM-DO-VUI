@@ -145,9 +145,16 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
         ? '0%'
         : '${(soTranThang / soLuotThi * 100).round()}%';
 
-   final tongDiem = danhSach
-        .fold<int>(0, (tong, tran) => tong + tran.diemElo)
-        .clamp(0, 999999);
+    // Tính điểm từng chủ đề (chủ đề nào âm thì chốt = 0) rồi mới cộng tổng lại
+    final Map<String, int> diemTheoChuDe = {};
+    for (final tran in danhSach) {
+      final key = tran.maChuDe.toString();
+      diemTheoChuDe[key] = (diemTheoChuDe[key] ?? 0) + tran.diemElo;
+    }
+    final tongDiem = diemTheoChuDe.values.fold<int>(
+      0,
+      (tong, diem) => tong + (diem < 0 ? 0 : diem),
+    );
 
     return Container(
       width: double.infinity,
