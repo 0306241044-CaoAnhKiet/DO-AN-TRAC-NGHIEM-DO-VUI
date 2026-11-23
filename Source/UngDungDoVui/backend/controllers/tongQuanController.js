@@ -1,10 +1,10 @@
 
-const { poolPromise } = require('../config/database');
+const { connectDB  } = require('../config/database');
 
 // GET: Lấy số liệu tổng quan trang chủ
 exports.getTongQuan = async (req, res) => {
     try {
-        const pool = await poolPromise;
+       const pool = await connectDB();
 
         const result = await pool.request().query(`
       SELECT

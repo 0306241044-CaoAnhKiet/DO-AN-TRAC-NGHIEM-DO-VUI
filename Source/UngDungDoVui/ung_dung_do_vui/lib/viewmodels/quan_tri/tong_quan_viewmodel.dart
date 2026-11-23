@@ -11,7 +11,7 @@ import '../../../models/cau_hoi.dart';
 class TongQuanViewModel extends ChangeNotifier {
   static const Duration _timeout = Duration(seconds: 30);
 
-  String get _apiUrl => '${ApiConfig.baseUrl}/api/tong-quan';
+ String get _apiUrl => '${ApiConfig.baseUrl}/tong-quan';
 
   Map<String, dynamic>? tongQuan;
 
@@ -60,6 +60,12 @@ class TongQuanViewModel extends ChangeNotifier {
 
     try {
       final response = await http.get(Uri.parse(_apiUrl)).timeout(_timeout);
+
+      debugPrint('========== API TỔNG QUAN ==========');
+      debugPrint('URL: $_apiUrl');
+      debugPrint('STATUS CODE: ${response.statusCode}');
+      debugPrint('BODY: ${response.body}');
+      debugPrint('===================================');
 
       final data = _kiemTraPhanHoi(response);
 

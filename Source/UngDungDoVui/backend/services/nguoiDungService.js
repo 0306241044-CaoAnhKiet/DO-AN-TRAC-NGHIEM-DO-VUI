@@ -1,5 +1,5 @@
 
-const { sql, poolPromise } = require('../config/database');
+const { sql, connectDB } = require('../config/database');
 
 // Tự mở khóa những tài khoản đã hết hạn khóa tạm thời.
 async function capNhatTaiKhoanHetHan(pool) {
@@ -47,7 +47,7 @@ function taoDieuKien(request, search, status) {
 
 // Lấy danh sách tài khoản có phân trang.
 async function getDanhSach({ page = 1, limit = 20, search = '', status = 'all' }) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     await capNhatTaiKhoanHetHan(pool);
 
@@ -126,7 +126,7 @@ async function getDanhSach({ page = 1, limit = 20, search = '', status = 'all' }
 
 // Thống kê tổng số tài khoản, đang hoạt động và bị khóa.
 async function getThongKe() {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     await capNhatTaiKhoanHetHan(pool);
 
@@ -151,7 +151,7 @@ async function getThongKe() {
 // Khóa tài khoản: 7 ngày, 30 ngày hoặc vĩnh viễn.
 // soNgay = null nghĩa là khóa vĩnh viễn.
 async function khoaTaiKhoan(maNguoiDung, soNgay) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     const request = pool.request();
     request.input('MaNguoiDung', sql.Int, maNguoiDung);
@@ -175,7 +175,7 @@ async function khoaTaiKhoan(maNguoiDung, soNgay) {
 
 // Mở khóa tài khoản.
 async function moKhoaTaiKhoan(maNguoiDung) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     const result = await pool.request()
         .input('MaNguoiDung', sql.Int, maNguoiDung)
@@ -192,7 +192,7 @@ async function moKhoaTaiKhoan(maNguoiDung) {
 
 // Xóa mềm: không xóa NguoiDung và không xóa BaiLam.
 async function xoaMemTaiKhoan(maNguoiDung) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     const result = await pool.request()
         .input('MaNguoiDung', sql.Int, maNguoiDung)

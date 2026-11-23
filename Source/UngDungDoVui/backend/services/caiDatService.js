@@ -1,9 +1,9 @@
 
-const { sql, poolPromise } = require('../config/database');
+const { sql, connectDB } = require('../config/database');
 
 // Lấy MaNguoiDung của tài khoản admin mặc định
 async function layMaAdmin() {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     const result = await pool.request().query(`
         SELECT TOP 1 MaNguoiDung
@@ -23,7 +23,7 @@ async function layMaAdmin() {
 
 // Lấy cài đặt hiện tại, nếu chưa có thì tạo mặc định là Sáng
 async function layCaiDat() {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const maNguoiDung = await layMaAdmin();
 
     const result = await pool.request()
@@ -49,7 +49,7 @@ async function layCaiDat() {
 
 // Cập nhật giao diện Sáng / Tối
 async function capNhatGiaoDien(giaoDien) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const maNguoiDung = await layMaAdmin();
 
     // Đảm bảo tài khoản admin đã có bản ghi cài đặt

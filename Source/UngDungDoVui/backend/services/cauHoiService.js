@@ -1,9 +1,9 @@
-const { sql, poolPromise } = require('../config/database');
+const { sql, connectDB } = require('../config/database');
 
 class CauHoiService {
     // Lấy danh sách câu hỏi, chủ đề và đáp án
     async getAll({ page = 1, pageSize = 20, search = '', maChuDe = null } = {}) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
 
         page = Math.max(1, parseInt(page) || 1);
         pageSize = Math.min(50, Math.max(1, parseInt(pageSize) || 20));
@@ -95,7 +95,7 @@ class CauHoiService {
     }
     // Thêm câu hỏi và 4 đáp án
     async insert(data) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
 
         await transaction.begin();
@@ -152,7 +152,7 @@ class CauHoiService {
 
     // Sửa câu hỏi và thay danh sách đáp án
     async update(id, data) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
 
         await transaction.begin();
@@ -216,7 +216,7 @@ class CauHoiService {
 
     // Xóa câu hỏi
     async delete(id) {
-        const pool = await poolPromise;
+        const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
 
         await transaction.begin();

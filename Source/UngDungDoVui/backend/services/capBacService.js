@@ -1,11 +1,11 @@
 
-const { sql, poolPromise } = require('../config/database');
+const { sql, connectDB } = require('../config/database');
 
 // =========================
 // LẤY DANH SÁCH CẤP BẬC
 // =========================
 async function layDanhSachCapBac() {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     const result = await pool.request().query(`
     SELECT MaCapBac, TenCapBac, DiemYeuCau
@@ -20,7 +20,7 @@ async function layDanhSachCapBac() {
 // THÊM CẤP BẬC
 // =========================
 async function themCapBac({ tenCapBac, diemYeuCau }) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const request = pool.request();
 
     request.input('TenCapBac', sql.NVarChar(50), tenCapBac);
@@ -63,7 +63,7 @@ async function themCapBac({ tenCapBac, diemYeuCau }) {
 // =========================
 
 async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const transaction = new sql.Transaction(pool);
 
     await transaction.begin();
@@ -152,7 +152,7 @@ async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
 // =========================
 
 async function xoaCapBac(id) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const transaction = new sql.Transaction(pool);
 
     await transaction.begin();
@@ -243,7 +243,7 @@ async function xoaCapBac(id) {
 // LẤY DANH SÁCH NGƯỜI DÙNG
 // =========================
 async function layDanhSachNguoiDung() {
-    const pool = await poolPromise;
+    const pool = await connectDB();
 
     const result = await pool.request().query(`
     DECLARE @sql NVARCHAR(MAX) = N'
@@ -294,7 +294,7 @@ async function layDanhSachNguoiDung() {
 // CẬP NHẬT ĐIỂM NGƯỜI DÙNG
 // =========================
 async function capNhatDiemNguoiDung(maNguoiDung, diemSo) {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const transaction = new sql.Transaction(pool);
 
     await transaction.begin();
@@ -371,7 +371,7 @@ async function capNhatDiemNguoiDung(maNguoiDung, diemSo) {
 // RESET MÙA MỚI
 // =========================
 async function resetMuaMoi() {
-    const pool = await poolPromise;
+    const pool = await connectDB();
     const transaction = new sql.Transaction(pool);
 
     await transaction.begin();

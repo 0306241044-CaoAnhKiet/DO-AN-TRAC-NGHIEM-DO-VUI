@@ -7,7 +7,7 @@ import '../../../config/api_config.dart';
 import '../../../models/nguoi_dung.dart';
 
 class NguoiDungViewModel extends ChangeNotifier {
-  String get _apiUrl => '${ApiConfig.baseUrl}/api/nguoi-dung';
+  String get _apiUrl => '${ApiConfig.baseUrl}/nguoi-dung';
 
   List<NguoiDung> danhSach = [];
 
