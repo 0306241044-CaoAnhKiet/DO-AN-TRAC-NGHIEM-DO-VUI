@@ -7,7 +7,6 @@ import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_cai_dat.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/chinh_sua_thong_tin.dart';
-import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -30,7 +29,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
 
   static const Color xanh = Color(0xFF2879E8);
 
-  bool get _isDark => appThemeNotifier.value == ThemeMode.dark;
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
 
   Color get nen => _isDark ? const Color(0xFF242424) : const Color(0xFFF0F0F0);
 
@@ -69,120 +68,113 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, child) {
-        return ValueListenableBuilder<ThemeMode>(
-          valueListenable: appThemeNotifier,
-          builder: (context, themeMode, child) {
-            return Scaffold(
-              backgroundColor: nen,
-              appBar: AppBar(
-                backgroundColor: nenThe,
-                elevation: 1,
-                centerTitle: true,
-                iconTheme: IconThemeData(color: chu),
-                title: Text(
-                  'Thông tin cá nhân',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: chu,
+        return Scaffold(
+          backgroundColor: nen,
+
+          appBar: AppBar(
+            backgroundColor: nenThe,
+            elevation: 1,
+            centerTitle: true,
+            iconTheme: IconThemeData(color: chu),
+            title: Text(
+              'Thông tin cá nhân',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: chu,
+              ),
+            ),
+            actions: [
+              IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SettingsScreen(),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.settings, size: 36, color: chu),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+
+          body: _viewModel.dangTai
+              ? const Center(child: CircularProgressIndicator())
+              : _viewModel.nguoiDung == null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 50,
+                          color: Colors.red,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _viewModel.loi ?? 'Không tìm thấy thông tin hồ sơ!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 15, color: chu),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () {
+                            final maNguoiDung =
+                                DangNhapViewModel.maNguoiDungHienTai;
+
+                            if (maNguoiDung != null) {
+                              _viewModel.layThongTinHoSo(maNguoiDung);
+                            } else {
+                              _thongBao(
+                                'Không tìm thấy mã người dùng đăng nhập!',
+                              );
+                            }
+                          },
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(40, 0, 40, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _thongTinNguoiDung(),
+                        const SizedBox(height: 52),
+
+                        _tieuDe('Thành tích thi đấu', Icons.auto_graph),
+                        const SizedBox(height: 12),
+
+                        _theTongDiem(),
+                        const SizedBox(height: 12),
+
+                        _thongKe(),
+                        const SizedBox(height: 0),
+
+                        _lichSuTraLoi(),
+                        const SizedBox(height: 26),
+
+                        _tieuDe('Tài khoản & Bảo mật', Icons.manage_accounts),
+                        const SizedBox(height: 18),
+
+                        _chinhSuaThongTin(),
+                        const SizedBox(height: 18),
+
+                        _doiMatKhau(),
+                        const SizedBox(height: 28),
+
+                        _nutDangXuat(),
+                      ],
+                    ),
                   ),
                 ),
-                actions: [
-                  IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SettingsScreen(),
-                        ),
-                      );
-                    },
-                    icon: Icon(Icons.settings, size: 36, color: chu),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ),
-              body: _viewModel.dangTai
-                  ? const Center(child: CircularProgressIndicator())
-                  : _viewModel.nguoiDung == null
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.error_outline,
-                              size: 50,
-                              color: Colors.red,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              _viewModel.loi ??
-                                  'Không tìm thấy thông tin hồ sơ!',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 15, color: chu),
-                            ),
-                            const SizedBox(height: 16),
-                            ElevatedButton(
-                              onPressed: () {
-                                final maNguoiDung =
-                                    DangNhapViewModel.maNguoiDungHienTai;
-
-                                if (maNguoiDung != null) {
-                                  _viewModel.layThongTinHoSo(maNguoiDung);
-                                } else {
-                                  _thongBao(
-                                    'Không tìm thấy mã người dùng đăng nhập!',
-                                  );
-                                }
-                              },
-                              child: const Text('Thử lại'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(40, 0, 40, 28),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _thongTinNguoiDung(),
-                            const SizedBox(height: 52),
-
-                            _tieuDe('Thành tích thi đấu', Icons.auto_graph),
-                            const SizedBox(height: 12),
-
-                            _theTongDiem(),
-                            const SizedBox(height: 12),
-
-                            _thongKe(),
-                            const SizedBox(height: 0),
-
-                            _lichSuTraLoi(),
-                            const SizedBox(height: 26),
-
-                            _tieuDe(
-                              'Tài khoản & Bảo mật',
-                              Icons.manage_accounts,
-                            ),
-                            const SizedBox(height: 18),
-
-                            _chinhSuaThongTin(),
-                            const SizedBox(height: 18),
-
-                            _doiMatKhau(),
-                            const SizedBox(height: 28),
-
-                            _nutDangXuat(),
-                          ],
-                        ),
-                      ),
-                    ),
-            );
-          },
         );
       },
     );

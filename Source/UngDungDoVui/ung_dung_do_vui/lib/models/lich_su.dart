@@ -173,7 +173,7 @@ class TranDauModel {
       soCauDung: laySo('SoCauDung', 'soCauDung'),
       soCauSai: laySo('SoCauSai', 'soCauSai'),
       tongSoCau: laySo('TongSoCau', 'tongSoCau'),
-      tongDiem: laySo('DiemElo', 'diemElo'),
+      tongDiem: laySo('TongDiem', 'tongDiem'),
       thoiGian: layGiaTri('ThoiGian', 'thoiGian')?.toString() ?? '',
       tenThoiGian:
           layGiaTri('TenThoiGian', 'tenThoiGian')?.toString(),

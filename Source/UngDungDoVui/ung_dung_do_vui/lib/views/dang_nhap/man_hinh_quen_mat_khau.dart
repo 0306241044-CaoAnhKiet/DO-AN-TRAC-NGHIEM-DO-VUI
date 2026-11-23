@@ -23,11 +23,17 @@ class _ManHinhQuenMatKhauState extends State<ManHinhQuenMatKhau> {
 
   final Color mauXanh = const Color(0xFF287BE5);
 
-  // Luôn sử dụng màu sáng.
-  Color get mauNen => const Color(0xFFCAD3E0);
-  Color get mauChu => Colors.black;
-  Color get mauChuPhu => const Color(0xFF555B66);
-  Color get mauONhap => const Color(0xFFECE8E8);
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+
+  Color get mauNen =>
+      _isDark ? const Color(0xFF181818) : const Color(0xFFCAD3E0);
+
+  Color get mauChu => _isDark ? Colors.white : Colors.black;
+
+  Color get mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF555B66);
+
+  Color get mauONhap =>
+      _isDark ? const Color(0xFF303030) : const Color(0xFFECE8E8);
 
   @override
   void dispose() {
@@ -38,6 +44,7 @@ class _ManHinhQuenMatKhauState extends State<ManHinhQuenMatKhau> {
     viewModel.dispose();
     super.dispose();
   }
+
 
   // Hiển thị thông báo
   void hienThongBao(String noiDung) {
@@ -52,13 +59,11 @@ class _ManHinhQuenMatKhauState extends State<ManHinhQuenMatKhau> {
   Future<void> guiMa() async {
     if (dangXuLy) return;
 
-    FocusScope.of(context).unfocus();
-
     setState(() {
       dangXuLy = true;
     });
 
-    final thanhCong = await viewModel.guiMa(soDienThoaiController.text);
+    bool thanhCong = await viewModel.guiMa(soDienThoaiController.text);
 
     if (!mounted) return;
 
@@ -78,13 +83,11 @@ class _ManHinhQuenMatKhauState extends State<ManHinhQuenMatKhau> {
   Future<void> xacNhan() async {
     if (dangXuLy) return;
 
-    FocusScope.of(context).unfocus();
-
     setState(() {
       dangXuLy = true;
     });
 
-    final thanhCong = await viewModel.xacNhan(
+    bool thanhCong = await viewModel.xacNhan(
       soDienThoaiController.text,
       otpController.text,
       matKhauMoiController.text,
@@ -124,7 +127,7 @@ class _ManHinhQuenMatKhauState extends State<ManHinhQuenMatKhau> {
       style: TextStyle(color: mauChu),
       decoration: InputDecoration(
         hintText: goiY,
-        hintStyle: TextStyle(fontSize: 14, color: mauChuPhu),
+        hintStyle: const TextStyle(fontSize: 14),
         prefixIcon: Icon(bieuTuong, color: const Color(0xFF6596CE), size: 18),
         suffixIcon: matKhau
             ? IconButton(
@@ -149,186 +152,182 @@ class _ManHinhQuenMatKhauState extends State<ManHinhQuenMatKhau> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: ThemeData.light(),
-      child: Scaffold(
-        backgroundColor: mauNen,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Column(
-                children: [
-                  // LOGO
-                  SizedBox(
-                    height: 136,
-                    width: 136,
-                    child: Image.asset(
-                      'lib/assets/image/logoApp.png',
-                      fit: BoxFit.contain,
-                    ),
+    return Scaffold(
+      backgroundColor: mauNen,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Column(
+              children: [
+                // LOGO
+                SizedBox(
+                  height: 136,
+                  width: 136,
+                  child: Image.asset(
+                    'lib/assets/image/logoApp.png',
+                    fit: BoxFit.contain,
                   ),
+                ),
 
-                  // TIÊU ĐỀ
-                  Text(
-                    'Quên mật khẩu?',
-                    style: TextStyle(
-                      fontSize: 40,
-                      fontWeight: FontWeight.bold,
-                      color: mauChu,
-                    ),
+                // TIÊU ĐỀ
+                Text(
+                  'Quên mật khẩu?',
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                    color: mauChu,
                   ),
+                ),
 
-                  const SizedBox(height: 25),
+                const SizedBox(height: 25),
 
-                  // SỐ ĐIỆN THOẠI VÀ NÚT GỬI MÃ
-                  Row(
-                    children: [
-                      Expanded(
-                        child: taoONhap(
-                          controller: soDienThoaiController,
-                          goiY: 'Nhập số điện thoại ...',
-                          bieuTuong: Icons.phone_outlined,
-                          kieuNhap: TextInputType.phone,
+                // SỐ ĐIỆN THOẠI VÀ NÚT GỬI MÃ
+                Row(
+                  children: [
+                    Expanded(
+                      child: taoONhap(
+                        controller: soDienThoaiController,
+                        goiY: 'Nhập số điện thoại ...',
+                        bieuTuong: Icons.phone_outlined,
+                        kieuNhap: TextInputType.phone,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    SizedBox(
+                      height: 40,
+                      child: ElevatedButton(
+                        onPressed: dangXuLy ? null : guiMa,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: mauONhap,
+                          foregroundColor: mauChu,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                        ),
+                        child: const Text(
+                          'Gửi mã',
+                          style: TextStyle(fontSize: 16),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      SizedBox(
-                        height: 40,
-                        child: ElevatedButton(
-                          onPressed: dangXuLy ? null : guiMa,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: mauONhap,
-                            foregroundColor: mauChu,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(11),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // MÃ OTP
+                taoONhap(
+                  controller: otpController,
+                  goiY: 'Nhập mã OTP ...',
+                  bieuTuong: Icons.password,
+                  kieuNhap: TextInputType.number,
+                ),
+
+                const SizedBox(height: 10),
+
+                // MẬT KHẨU MỚI
+                taoONhap(
+                  controller: matKhauMoiController,
+                  goiY: 'Nhập mật khẩu mới ...',
+                  bieuTuong: Icons.lock_outline,
+                  matKhau: true,
+                  an: anMatKhauMoi,
+                  doiTrangThai: () {
+                    setState(() {
+                      anMatKhauMoi = !anMatKhauMoi;
+                    });
+                  },
+                ),
+
+                const SizedBox(height: 10),
+
+                // XÁC NHẬN MẬT KHẨU
+                taoONhap(
+                  controller: xacNhanMatKhauController,
+                  goiY: 'Nhập lại mật khẩu mới ...',
+                  bieuTuong: Icons.lock_outline,
+                  matKhau: true,
+                  an: anXacNhanMatKhau,
+                  doiTrangThai: () {
+                    setState(() {
+                      anXacNhanMatKhau = !anXacNhanMatKhau;
+                    });
+                  },
+                ),
+
+                const SizedBox(height: 30),
+
+                // NÚT XÁC NHẬN
+                SizedBox(
+                  width: double.infinity,
+                  height: 43,
+                  child: ElevatedButton(
+                    onPressed: dangXuLy ? null : xacNhan,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: mauXanh,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: dangXuLy
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
                             ),
-                          ),
-                          child: const Text(
-                            'Gửi mã',
+                          )
+                        : const Text(
+                            'Xác nhận',
                             style: TextStyle(fontSize: 16),
                           ),
-                        ),
-                      ),
-                    ],
                   ),
+                ),
 
-                  const SizedBox(height: 10),
+                const SizedBox(height: 18),
 
-                  // MÃ OTP
-                  taoONhap(
-                    controller: otpController,
-                    goiY: 'Nhập mã OTP ...',
-                    bieuTuong: Icons.password,
-                    kieuNhap: TextInputType.number,
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // MẬT KHẨU MỚI
-                  taoONhap(
-                    controller: matKhauMoiController,
-                    goiY: 'Nhập mật khẩu mới ...',
-                    bieuTuong: Icons.lock_outline,
-                    matKhau: true,
-                    an: anMatKhauMoi,
-                    doiTrangThai: () {
-                      setState(() {
-                        anMatKhauMoi = !anMatKhauMoi;
-                      });
-                    },
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // XÁC NHẬN MẬT KHẨU
-                  taoONhap(
-                    controller: xacNhanMatKhauController,
-                    goiY: 'Nhập lại mật khẩu mới ...',
-                    bieuTuong: Icons.lock_outline,
-                    matKhau: true,
-                    an: anXacNhanMatKhau,
-                    doiTrangThai: () {
-                      setState(() {
-                        anXacNhanMatKhau = !anXacNhanMatKhau;
-                      });
-                    },
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  // NÚT XÁC NHẬN
-                  SizedBox(
-                    width: double.infinity,
-                    height: 43,
-                    child: ElevatedButton(
-                      onPressed: dangXuLy ? null : xacNhan,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: mauXanh,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: mauXanh,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: dangXuLy
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text(
-                              'Xác nhận',
-                              style: TextStyle(fontSize: 16),
-                            ),
+                // ĐĂNG NHẬP
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Đã có tài khoản? ',
+                      style: TextStyle(fontSize: 13, color: mauChu),
                     ),
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  // ĐĂNG NHẬP
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Đã có tài khoản? ',
-                        style: TextStyle(fontSize: 13, color: mauChu),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: Text(
-                          'Đăng nhập',
-                          style: TextStyle(fontSize: 13, color: mauXanh),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 35),
-
-                  // QUAY LẠI ĐĂNG NHẬP
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () {
+                    GestureDetector(
+                      onTap: () {
                         Navigator.pop(context);
                       },
-                      icon: Icon(Icons.arrow_back, size: 14, color: mauXanh),
-                      label: Text(
-                        'Quay lại đăng nhập',
-                        style: TextStyle(fontSize: 16, color: mauXanh),
+                      child: Text(
+                        'Đăng nhập',
+                        style: TextStyle(fontSize: 13, color: mauXanh),
                       ),
                     ),
+                  ],
+                ),
+
+                const SizedBox(height: 35),
+
+                // QUAY LẠI ĐĂNG NHẬP
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(Icons.arrow_back, size: 14, color: mauXanh),
+                    label: Text(
+                      'Quay lại đăng nhập',
+                      style: TextStyle(fontSize: 16, color: mauXanh),
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
