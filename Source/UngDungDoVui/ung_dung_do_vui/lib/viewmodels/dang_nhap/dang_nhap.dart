@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../models/nguoi_dung.dart';
 import '../nguoi_dung/diem_danh_viewmodel.dart';
+import '../nguoi_dung/cai_dat_viewmodel.dart';
 
 class DangNhapViewModel extends ChangeNotifier {
   String? loiTaiKhoan;
@@ -120,6 +121,11 @@ class DangNhapViewModel extends ChangeNotifier {
 
         // Lưu mã người dùng hiện tại để sử dụng ở màn hình hồ sơ
         maNguoiDungHienTai = int.tryParse(nguoiDung!['maNguoiDung'].toString());
+        // Tải giao diện đã lưu của người dùng từ SQL Server
+        if (maNguoiDungHienTai != null) {
+          final caiDatVM = CaiDatViewModel();
+          await caiDatVM.taiGiaoDien();
+        }
 
         // Cập nhật người dùng và token cho chức năng điểm danh
         final user = NguoiDung.fromJson(nguoiDung!);

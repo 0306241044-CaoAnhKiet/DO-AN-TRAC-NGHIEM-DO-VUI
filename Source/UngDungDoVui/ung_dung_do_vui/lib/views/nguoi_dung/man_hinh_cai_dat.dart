@@ -1,8 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
-class SettingsScreen extends StatelessWidget {
+import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
+import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/cai_dat_viewmodel.dart';
+
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final CaiDatViewModel _caiDatVM = CaiDatViewModel();
+
+  bool _dangCapNhat = false;
+
+  Future<void> _doiGiaoDien(bool batToi) async {
+    if (_dangCapNhat) return;
+
+    setState(() {
+      _dangCapNhat = true;
+    });
+
+    final thanhCong = await _caiDatVM.capNhatGiaoDien(batToi);
+
+    if (!mounted) return;
+
+    setState(() {
+      _dangCapNhat = false;
+    });
+
+    if (!thanhCong) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _caiDatVM.loi ?? 'Không thể cập nhật giao diện lên SQL Server!',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _caiDatVM.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +58,6 @@ class SettingsScreen extends StatelessWidget {
           backgroundColor: isDarkMode
               ? const Color(0xFF303030)
               : const Color(0xFFEEEEEE),
-
           appBar: AppBar(
             backgroundColor: isDarkMode
                 ? const Color(0xFF303030)
@@ -44,7 +86,6 @@ class SettingsScreen extends StatelessWidget {
               child: Divider(height: 1, thickness: 1),
             ),
           ),
-
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -65,7 +106,6 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -86,9 +126,7 @@ class SettingsScreen extends StatelessWidget {
                         size: 20,
                       ),
                     ),
-
                     const SizedBox(width: 8),
-
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,23 +152,16 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-
                     Switch(
-                      value: appThemeNotifier.value == ThemeMode.dark,
+                      value: isDarkMode,
                       activeThumbColor: Colors.white,
                       activeTrackColor: const Color(0xFF448AFF),
-                      onChanged: (value) {
-                        appThemeNotifier.value = value
-                            ? ThemeMode.dark
-                            : ThemeMode.light;
-                      },
+                      onChanged: _dangCapNhat ? null : _doiGiaoDien,
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 105),
-
               Divider(
                 color: isDarkMode ? Colors.white12 : Colors.black12,
                 thickness: 1,

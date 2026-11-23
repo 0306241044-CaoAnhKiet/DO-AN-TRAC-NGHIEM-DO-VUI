@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
 import 'man_hinh_lam_bai.dart';
+import 'sang_toi.dart';
 
 class ManHinhDanhSachChuDe extends StatefulWidget {
   final String tenNguoiDung;
@@ -23,6 +24,20 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
   final KhamPhaViewModel _khamPhaVM = KhamPhaViewModel.instance;
 
   final TextEditingController _timKiemController = TextEditingController();
+
+  bool get _isDark => appThemeNotifier.value == ThemeMode.dark;
+
+  Color get _mauNen =>
+      _isDark ? const Color(0xFF181818) : const Color(0xFFF1F5F9);
+
+  Color get _mauThe => _isDark ? const Color(0xFF292929) : Colors.white;
+
+  Color get _mauChu => _isDark ? Colors.white : const Color(0xFF0F172A);
+
+  Color get _mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF64748B);
+
+  Color get _mauVien =>
+      _isDark ? const Color(0xFF454545) : const Color(0xFFE2E8F0);
 
   @override
   void initState() {
@@ -70,109 +85,126 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _khamPhaVM,
-      builder: (context, _) {
-        final danhSachChuDe = _khamPhaVM.danhSachHienThi;
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeNotifier,
+      builder: (context, themeMode, child) {
+        return ListenableBuilder(
+          listenable: _khamPhaVM,
+          builder: (context, _) {
+            final danhSachChuDe = _khamPhaVM.danhSachHienThi;
 
-        return Scaffold(
-          backgroundColor: const Color(0xFFF1F5F9),
-          body: SafeArea(
-            child: Column(
-              children: [
-                _buildHeaderTieuDe(),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        InkWell(
-                          onTap: _xuLyVeTrangChinh,
-                          borderRadius: BorderRadius.circular(8),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 13,
-                                  color: Color(0xFF1677FF),
+            return Scaffold(
+              backgroundColor: _mauNen,
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    _buildHeaderTieuDe(),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            InkWell(
+                              onTap: _xuLyVeTrangChinh,
+                              borderRadius: BorderRadius.circular(8),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
                                 ),
-                                SizedBox(width: 4),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      size: 13,
+                                      color: Color(0xFF1677FF),
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Về trang chính',
+                                      style: TextStyle(
+                                        color: Color(0xFF1677FF),
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            _buildThanhTimKiem(),
+
+                            const SizedBox(height: 12),
+
+                            _buildDanhSachBoLoc(),
+
+                            const SizedBox(height: 16),
+
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.grid_view_rounded,
+                                  color: Color(0xFF1677FF),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'Về trang chính',
+                                  'Tất cả chủ đề',
                                   style: TextStyle(
-                                    color: Color(0xFF1677FF),
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: _mauChu,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        _buildThanhTimKiem(),
-                        const SizedBox(height: 12),
-                        _buildDanhSachBoLoc(),
-                        const SizedBox(height: 16),
-                        const Row(
-                          children: [
-                            Icon(
-                              Icons.grid_view_rounded,
-                              color: Color(0xFF1677FF),
-                              size: 20,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Tất cả chủ đề',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
+
+                            const SizedBox(height: 12),
+
+                            if (_khamPhaVM.dangTai)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 32),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              )
+                            else if (_khamPhaVM.loiKetNoi != null)
+                              _buildLoiKetNoi()
+                            else if (danhSachChuDe.isEmpty)
+                              _buildDanhSachTrong()
+                            else
+                              ...danhSachChuDe.map(
+                                (chuDe) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _buildTheChuDe(chuDe),
+                                ),
                               ),
-                            ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-
-                        if (_khamPhaVM.dangTai)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 32),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        else if (_khamPhaVM.loiKetNoi != null)
-                          _buildLoiKetNoi()
-                        else if (danhSachChuDe.isEmpty)
-                          _buildDanhSachTrong()
-                        else
-                          ...danhSachChuDe.map(
-                            (chuDe) => Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _buildTheChuDe(chuDe),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
   }
 
+  // LỖI KẾT NỐI
   Widget _buildLoiKetNoi() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -197,28 +229,30 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     );
   }
 
+  // DANH SÁCH TRỐNG
   Widget _buildDanhSachTrong() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: const Text(
+      child: Text(
         'Không tìm thấy chủ đề phù hợp.',
         textAlign: TextAlign.center,
-        style: TextStyle(color: Color(0xFF64748B)),
+        style: TextStyle(color: _mauChuPhu),
       ),
     );
   }
 
+  // TIÊU ĐỀ
   Widget _buildHeaderTieuDe() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -227,23 +261,24 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
           ),
         ],
       ),
-      child: const Text(
+      child: Text(
         'DANH SÁCH CHỦ ĐỀ',
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w900,
           letterSpacing: 0.5,
-          color: Color(0xFF0F172A),
+          color: _mauChu,
         ),
       ),
     );
   }
 
+  // THANH TÌM KIẾM
   Widget _buildThanhTimKiem() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -255,20 +290,21 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
       ),
       child: TextField(
         controller: _timKiemController,
+        style: TextStyle(color: _mauChu),
         onChanged: (value) {
           _khamPhaVM.capNhatTimKiem(value);
           setState(() {});
         },
         decoration: InputDecoration(
           hintText: 'Tìm chủ đề, mã chủ đề...',
-          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-          prefixIcon: const Icon(
+          hintStyle: TextStyle(color: _mauChuPhu, fontSize: 13),
+          prefixIcon: Icon(
             Icons.search_rounded,
-            color: Color(0xFF475569),
+            color: _isDark ? Colors.white70 : const Color(0xFF475569),
           ),
           suffixIcon: _timKiemController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: Icon(Icons.close_rounded, size: 18, color: _mauChuPhu),
                   onPressed: () {
                     _timKiemController.clear();
                     _khamPhaVM.capNhatTimKiem('');
@@ -276,6 +312,8 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                   },
                 )
               : null,
+          filled: true,
+          fillColor: _mauThe,
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(vertical: 13),
         ),
@@ -283,6 +321,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     );
   }
 
+  // BỘ LỌC CHỦ ĐỀ
   Widget _buildDanhSachBoLoc() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -298,19 +337,17 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
               selected: dangChon,
               onSelected: (_) => _khamPhaVM.chonBoLoc(boLoc),
               selectedColor: const Color(0xFF1D6CE0),
-              backgroundColor: Colors.white,
+              backgroundColor: _mauThe,
               showCheckmark: false,
               labelStyle: TextStyle(
-                color: dangChon ? Colors.white : const Color(0xFF334155),
+                color: dangChon ? Colors.white : _mauChu,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
                 side: BorderSide(
-                  color: dangChon
-                      ? const Color(0xFF1D6CE0)
-                      : const Color(0xFFE2E8F0),
+                  color: dangChon ? const Color(0xFF1D6CE0) : _mauVien,
                 ),
               ),
             ),
@@ -320,11 +357,14 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     );
   }
 
+  // THẺ CHỦ ĐỀ
   Widget _buildTheChuDe(MucChuDeKhamPha chuDe) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFCBD5E1).withValues(alpha: 0.75),
+        color: _isDark
+            ? const Color(0xFF303030)
+            : const Color(0xFFCBD5E1).withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -347,10 +387,10 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                   chuDe.tenChuDe,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 15,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -358,10 +398,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                   'Mã chủ đề: ${chuDe.id}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF334155),
-                  ),
+                  style: TextStyle(fontSize: 12, color: _mauChuPhu),
                 ),
                 const SizedBox(height: 5),
                 Row(
@@ -372,10 +409,11 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
                       size: 14,
                     ),
                     const SizedBox(width: 4),
+                    const Text('', style: TextStyle(fontSize: 11.5)),
                     Text(
                       '${chuDe.soCauHoi} câu hỏi',
                       style: const TextStyle(
-                        color: Color(0xFFDC2626),
+                        color: Color(0xFFEF6262),
                         fontWeight: FontWeight.w700,
                         fontSize: 11.5,
                       ),

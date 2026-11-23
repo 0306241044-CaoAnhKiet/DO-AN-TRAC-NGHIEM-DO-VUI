@@ -49,4 +49,9 @@ app.get('/', (req, res) => {
   });
 });
 
+//Cài đặt sáng tối
+const caiDatRoutes = require('./routes/caiDatRoutes');
+
+app.use('/api/cai-dat', caiDatRoutes);
+
 module.exports = app;

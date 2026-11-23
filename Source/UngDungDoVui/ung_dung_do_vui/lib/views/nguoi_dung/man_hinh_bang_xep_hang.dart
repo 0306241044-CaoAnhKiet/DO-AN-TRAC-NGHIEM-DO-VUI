@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/models/xep_hang.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/xep_hang.dart';
 
+import 'sang_toi.dart';
+
 class ManHinhBangXepHang extends StatefulWidget {
   final int? maNguoiDungHienTai;
 
@@ -16,7 +18,7 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
 
   final Color mauXanh = const Color(0xFF287BE5);
 
-  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  bool get _isDark => appThemeNotifier.value == ThemeMode.dark;
 
   Color get mauNen =>
       _isDark ? const Color(0xFF181818) : const Color(0xFFEEEEEE);
@@ -35,12 +37,14 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
 
   Future<void> _taiDuLieuBanDau() async {
     setState(() => viewModel.dangTai = true);
+
     await viewModel.khoiTao(maNguoiDung: widget.maNguoiDungHienTai);
-    // <--- THÊM: In ID đang đăng nhập và danh sách ID trên BXH ra Debug Console
+
     debugPrint('ID_DANG_NHAP: ${viewModel.maNguoiDungHienTai}');
     debugPrint(
       'ID_BXH: ${viewModel.danhSachXepHang.map((e) => '${e.ten}:${e.maNguoiDung}').toList()}',
     );
+
     if (mounted) {
       setState(() {});
     }
@@ -74,8 +78,11 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
     return GestureDetector(
       onTap: () async {
         if (viewModel.tabDangChon == index || viewModel.dangTai) return;
+
         setState(() => viewModel.dangTai = true);
+
         await viewModel.chonTab(index);
+
         if (mounted) {
           setState(() {});
         }
@@ -179,7 +186,6 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
   }
 
   Widget taoDongXepHang(XepHangModel nguoi) {
-    // Chỉ làm nổi bật tài khoản hiện tại từ hạng 4 trở đi
     final bool laBanThanTuHang4 =
         viewModel.maNguoiDungHienTai != null &&
         nguoi.hang >= 4 &&
@@ -256,156 +262,163 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: mauNen,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              color: mauThe,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Center(
-                child: Text(
-                  'Bảng Xếp Hạng',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: mauChu,
-                  ),
-                ),
-              ),
-            ),
-            if (viewModel.danhMuc.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 20,
-                ),
-                child: Row(
-                  children: List.generate(
-                    viewModel.danhMuc.length,
-                    (index) => taoTab(index),
-                  ),
-                ),
-              ),
-            if (viewModel.dangTai)
-              const Expanded(child: Center(child: CircularProgressIndicator()))
-            else if (viewModel.thongBaoLoi != null)
-              Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        viewModel.thongBaoLoi!,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.redAccent,
-                        ),
-                        textAlign: TextAlign.center,
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeNotifier,
+      builder: (context, themeMode, child) {
+        return Scaffold(
+          backgroundColor: mauNen,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  color: mauThe,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Text(
+                      'Bảng Xếp Hạng',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: mauChu,
                       ),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: _taiDuLieuBanDau,
-                        child: const Text('Thử lại'),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              )
-            else if (viewModel.danhSachXepHang.isEmpty)
-              const Expanded(
-                child: Center(
-                  child: Text(
-                    'Chưa có dữ liệu trong SQL Server',
-                    style: TextStyle(fontSize: 16, color: Colors.black54),
-                  ),
-                ),
-              )
-            else
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: () async {
-                    await viewModel.taiBangXepHang();
-                    if (mounted) setState(() {});
-                  },
-                  child: CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 9, 14, 16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              if (viewModel.top3.length > 1)
-                                taoNguoiTop(
-                                  nguoi: viewModel.top3[1],
-                                  viTriBuc: 2,
-                                  kichThuoc: 48,
-                                  mauBuc: const Color(0xFFC6C5C5),
-                                  chieuCaoBuc: 65,
-                                )
-                              else
-                                const Expanded(child: SizedBox()),
-                              taoNguoiTop(
-                                nguoi: viewModel.top3[0],
-                                viTriBuc: 1,
-                                kichThuoc: 72,
-                                mauBuc: mauXanh,
-                                chieuCaoBuc: 95,
-                              ),
-                              if (viewModel.top3.length > 2)
-                                taoNguoiTop(
-                                  nguoi: viewModel.top3[2],
-                                  viTriBuc: 3,
-                                  kichThuoc: 38,
-                                  mauBuc: const Color(0xFFDCC89B),
-                                  chieuCaoBuc: 46,
-                                )
-                              else
-                                const Expanded(child: SizedBox()),
-                            ],
-                          ),
-                        ),
+                if (viewModel.danhMuc.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 20,
+                    ),
+                    child: Row(
+                      children: List.generate(
+                        viewModel.danhMuc.length,
+                        (index) => taoTab(index),
                       ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                          child: Text(
-                            'Tất cả xếp hạng (${viewModel.danhSachXepHang.length})',
+                    ),
+                  ),
+                if (viewModel.dangTai)
+                  const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (viewModel.thongBaoLoi != null)
+                  Expanded(
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            viewModel.thongBaoLoi!,
                             style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF555B66),
+                              fontSize: 16,
+                              color: Colors.redAccent,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed: _taiDuLieuBanDau,
+                            child: const Text('Thử lại'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (viewModel.danhSachXepHang.isEmpty)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Chưa có dữ liệu trong SQL Server',
+                        style: TextStyle(fontSize: 16, color: mauChuPhu),
+                      ),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        await viewModel.taiBangXepHang();
+                        if (mounted) setState(() {});
+                      },
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 9, 14, 16),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  if (viewModel.top3.length > 1)
+                                    taoNguoiTop(
+                                      nguoi: viewModel.top3[1],
+                                      viTriBuc: 2,
+                                      kichThuoc: 48,
+                                      mauBuc: const Color(0xFFC6C5C5),
+                                      chieuCaoBuc: 65,
+                                    )
+                                  else
+                                    const Expanded(child: SizedBox()),
+                                  taoNguoiTop(
+                                    nguoi: viewModel.top3[0],
+                                    viTriBuc: 1,
+                                    kichThuoc: 72,
+                                    mauBuc: mauXanh,
+                                    chieuCaoBuc: 95,
+                                  ),
+                                  if (viewModel.top3.length > 2)
+                                    taoNguoiTop(
+                                      nguoi: viewModel.top3[2],
+                                      viTriBuc: 3,
+                                      kichThuoc: 38,
+                                      mauBuc: const Color(0xFFDCC89B),
+                                      chieuCaoBuc: 46,
+                                    )
+                                  else
+                                    const Expanded(child: SizedBox()),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              return taoDongXepHang(
-                                viewModel.danhSachXepHang[index + 3],
-                              );
-                            },
-                            childCount: viewModel.danhSachXepHang.length > 3
-                                ? viewModel.danhSachXepHang.length - 3
-                                : 0,
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                              child: Text(
+                                'Tất cả xếp hạng (${viewModel.danhSachXepHang.length})',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: mauChuPhu,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                            sliver: SliverList(
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) {
+                                  return taoDongXepHang(
+                                    viewModel.danhSachXepHang[index + 3],
+                                  );
+                                },
+                                childCount: viewModel.danhSachXepHang.length > 3
+                                    ? viewModel.danhSachXepHang.length - 3
+                                    : 0,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
-        ),
-      ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

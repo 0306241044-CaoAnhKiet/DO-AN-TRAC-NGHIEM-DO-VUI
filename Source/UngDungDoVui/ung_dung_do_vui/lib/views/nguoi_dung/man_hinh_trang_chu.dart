@@ -5,6 +5,7 @@ import '../../models/chu_de.dart';
 import '../../viewmodels/nguoi_dung/chu_de_viewmodel.dart';
 import 'man_hinh_diem_danh.dart';
 import 'man_hinh_lam_bai.dart';
+import 'sang_toi.dart';
 
 class ManHinhTrangChu extends StatefulWidget {
   const ManHinhTrangChu({super.key});
@@ -17,15 +18,16 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   final DiemDanhViewModel _diemDanhVM = DiemDanhViewModel.instance;
   final ChuDeViewModel _chuDeVM = ChuDeViewModel.instance;
 
-  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+ bool get _isDark => appThemeNotifier.value == ThemeMode.dark;
 
-  Color get _nen => _isDark ? const Color(0xFF181818) : const Color(0xFFF2F4F8);
+  Color get _nen => _isDark ? const Color(0xFF121212) : const Color(0xFFF2F4F8);
 
-  Color get _nenThe => _isDark ? const Color(0xFF292929) : Colors.white;
+  Color get _nenThe => _isDark ? const Color(0xFF242424) : Colors.white;
 
-  Color get _chu => _isDark ? Colors.white : const Color(0xFF1E293B);
+  Color get _chu => _isDark ? const Color(0xFFF1F5F9) : const Color(0xFF1E293B);
 
-  Color get _chuPhu => _isDark ? Colors.white70 : const Color(0xFF64748B);
+  Color get _chuPhu =>
+      _isDark ? const Color(0xFFB0B8C4) : const Color(0xFF64748B);
 
   Color get _nenChip => _isDark
       ? const Color(0xFF35465A)
@@ -51,7 +53,6 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
 
   // MỞ MÀN HÌNH LÀM BÀI
   void _moManHinhLamBai({ChuDe? chuDe}) {
-    // Nếu chọn Vào thi ngay thì lấy chủ đề đầu tiên
     final ChuDe? chuDeDuocChon =
         chuDe ??
         (_chuDeVM.danhSachChuDe.isNotEmpty
@@ -179,7 +180,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: _isDark ? 0.15 : 0.05),
+            color: Colors.black.withValues(alpha: _isDark ? 0.25 : 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -210,10 +211,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      user.bacHang,
-                      style: const TextStyle(
-                        color: Color(0xFF2563EB),
+                    const Text(
+                      'Người chơi',
+                      style: TextStyle(
+                        color: Color(0xFF60A5FA),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -321,7 +322,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: _isDark ? 0.15 : 0.05),
+              color: Colors.black.withValues(alpha: _isDark ? 0.25 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -393,7 +394,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       borderRadius: BorderRadius.circular(10),
                       border: laHomNay
                           ? Border.all(
-                              color: const Color(0xFF4F46E5),
+                              color: const Color(0xFF8B7CF6),
                               width: 1.5,
                             )
                           : null,
@@ -420,9 +421,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                           size: 16,
                           color: item.daDiemDanh
                               ? const Color(0xFF15803D)
-                              : (laHomNay
-                                    ? const Color(0xFF4F46E5)
-                                    : Colors.grey),
+                              : (laHomNay ? const Color(0xFF8B7CF6) : _chuPhu),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -459,7 +458,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1D4ED8),
-                  disabledBackgroundColor: Colors.grey.shade600,
+                  disabledBackgroundColor: _isDark
+                      ? const Color(0xFF454545)
+                      : Colors.grey.shade600,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                   ),
@@ -605,7 +606,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: _isDark ? 0.15 : 0.05),
+              color: Colors.black.withValues(alpha: _isDark ? 0.25 : 0.05),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
