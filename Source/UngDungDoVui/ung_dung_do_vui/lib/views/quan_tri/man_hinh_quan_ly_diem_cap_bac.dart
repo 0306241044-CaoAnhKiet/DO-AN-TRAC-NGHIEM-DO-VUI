@@ -402,9 +402,7 @@ final diemCtrl = _diemRankCtrl
       context: context,
       builder: (ctx) {
         final colors = Theme.of(ctx).colorScheme;
-debugPrint(
-  'ĐANG XÓA: ${rank.tenCapBac} - MaCapBac: ${rank.maCapBac}',
-);
+
         return AlertDialog(
           backgroundColor: colors.surface,
           title: Text(
