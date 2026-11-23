@@ -63,7 +63,6 @@ class NguoiDungModel {
         return result.recordset.length > 0;
     }
 
-
     // Thêm người dùng mới và tạo dữ liệu mặc định
     static async taoNguoiDung(tenTaiKhoan, matKhau, sdt) {
         const pool = await connectDB();
@@ -78,82 +77,82 @@ class NguoiDungModel {
                 .input('matKhau', sql.VarChar(255), matKhau)
                 .input('sdt', sql.VarChar(15), sdt)
                 .query(`
-                INSERT INTO NguoiDung (
-                    TenTaiKhoan,
-                    MatKhau,
-                    QuyenTruyCap,
-                    SDT,
-                    TenHienThi,
-                    DiemSo,
-                    MaCapBac,
-                    TrangThai,
-                    DaXoa
-                )
-                OUTPUT INSERTED.MaNguoiDung
-                VALUES (
-                    @tenTaiKhoan,
-                    @matKhau,
-                    N'User',
-                    @sdt,
-                    @tenTaiKhoan,
-                    0,
-                    1,
-                    1,
-                    0
-                )
-            `);
+                    INSERT INTO NguoiDung (
+                        TenTaiKhoan,
+                        MatKhau,
+                        QuyenTruyCap,
+                        SDT,
+                        TenHienThi,
+                        DiemSo,
+                        MaCapBac,
+                        TrangThai,
+                        DaXoa
+                    )
+                    OUTPUT INSERTED.MaNguoiDung
+                    VALUES (
+                        @tenTaiKhoan,
+                        @matKhau,
+                        N'User',
+                        @sdt,
+                        @tenTaiKhoan,
+                        0,
+                        1,
+                        1,
+                        0
+                    )
+                `);
 
             const maNguoiDung = result.recordset[0].MaNguoiDung;
 
-            // 2. Tạo xếp hạng cho tất cả chủ đề
+            // 2. Tạo xếp hạng 0 điểm cho tất cả chủ đề
             await new sql.Request(transaction)
                 .input('maNguoiDung', sql.Int, maNguoiDung)
                 .query(`
-                INSERT INTO XepHangChuDe (
-                    MaNguoiDung,
-                    MaChuDe,
-                    DiemSo,
-                    MaCapBac
-                )
-                SELECT
-                    @maNguoiDung,
-                    MaChuDe,
-                    0,
-                    1
-                FROM ChuDe
-            `);
+                    INSERT INTO XepHangChuDe (
+                        MaNguoiDung,
+                        MaChuDe,
+                        DiemSo,
+                        MaCapBac
+                    )
+                    SELECT
+                        @maNguoiDung,
+                        MaChuDe,
+                        0,
+                        1
+                    FROM ChuDe
+                `);
 
             // 3. Tạo thống kê mặc định
             await new sql.Request(transaction)
                 .input('maNguoiDung', sql.Int, maNguoiDung)
                 .query(`
-                INSERT INTO ThongKeNguoiDung (
-                    MaNguoiDung,
-                    SoCauDaTraLoi,
-                    TongCauDung,
-                    TongCauSai
-                )
-                VALUES (
-                    @maNguoiDung,
-                    0,
-                    0,
-                    0
-                )
-            `);
+                    INSERT INTO ThongKeNguoiDung (
+                        MaNguoiDung,
+                        SoCauDaTraLoi,
+                        TongCauDung,
+                        TongCauSai
+                    )
+                    VALUES (
+                        @maNguoiDung,
+                        0,
+                        0,
+                        0
+                    )
+                `);
 
             // 4. Tạo giao diện mặc định là Sáng
             await new sql.Request(transaction)
                 .input('maNguoiDung', sql.Int, maNguoiDung)
                 .query(`
-                INSERT INTO CaiDat (
-                    MaNguoiDung,
-                    GiaoDien
-                )
-                VALUES (
-                    @maNguoiDung,
-                    N'Sáng'
-                )
-            `);
+                    INSERT INTO CaiDat (
+                        MaNguoiDung,
+                        GiaoDien
+                    )
+                    VALUES (
+                        @maNguoiDung,
+                        N'Sáng'
+                    )
+                `);
 
             await transaction.commit();
 
@@ -164,7 +163,6 @@ class NguoiDungModel {
             throw error;
         }
     }
-
 
     // Cập nhật mật khẩu đã mã hóa
     static async capNhatMatKhau(maNguoiDung, matKhauMoi) {
@@ -270,9 +268,9 @@ class NguoiDungModel {
 
                     ISNULL(DD.ChuoiDiemDanh, 0) AS chuoiNgay,
 
-                   ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
-                   ISNULL(TK.TongCauDung, 0) AS soCauDung,
-                   ISNULL(TK.TongCauSai, 0) AS soCauSai
+                    ISNULL(TK.SoCauDaTraLoi, 0) AS soCauDaTraLoi,
+                    ISNULL(TK.TongCauDung, 0) AS soCauDung,
+                    ISNULL(TK.TongCauSai, 0) AS soCauSai
 
                 FROM NguoiDung ND
 
