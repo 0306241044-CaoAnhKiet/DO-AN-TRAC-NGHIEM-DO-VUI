@@ -26,7 +26,7 @@ class ChuDeViewModel extends ChangeNotifier {
 
     try {
       final response = await http
-          .get(Uri.parse('$baseUrl/api/chu-de'))
+          .get(Uri.parse('$baseUrl/chu-de'))
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode != 200) {

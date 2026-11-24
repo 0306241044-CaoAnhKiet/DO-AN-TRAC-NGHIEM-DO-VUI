@@ -120,7 +120,12 @@ class DangNhapViewModel extends ChangeNotifier {
         nguoiDung = Map<String, dynamic>.from(data['data']['nguoiDung']);
 
         // Lưu mã người dùng hiện tại để sử dụng ở màn hình hồ sơ
-        maNguoiDungHienTai = int.tryParse(nguoiDung!['maNguoiDung'].toString());
+       maNguoiDungHienTai = int.tryParse(
+          (nguoiDung!['maNguoiDung'] ??
+                  nguoiDung!['MaNguoiDung'] ??
+                  nguoiDung!['id'])
+              .toString(),
+        );
 
         // Cập nhật người dùng và token cho chức năng điểm danh
         final user = NguoiDung.fromJson(nguoiDung!);

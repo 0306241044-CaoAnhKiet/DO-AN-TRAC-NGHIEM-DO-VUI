@@ -73,7 +73,7 @@ static String get baseUrl => ApiConfig.baseUrl;
 
     // 1. Lấy thông tin tài khoản
     final response = await http
-        .get(Uri.parse('$baseUrl/api/nguoi-dung/thong-tin'), headers: headers)
+        .get(Uri.parse('$baseUrl/nguoi-dung/thong-tin'), headers: headers)
         .timeout(const Duration(seconds: 15));
 
     final data = jsonDecode(response.body);
@@ -86,7 +86,7 @@ static String get baseUrl => ApiConfig.baseUrl;
 
     // 2. Lấy thông tin điểm danh
     final responseDiemDanh = await http
-        .get(Uri.parse('$baseUrl/api/diem-danh/thong-tin'), headers: headers)
+        .get(Uri.parse('$baseUrl/diem-danh/thong-tin'), headers: headers)
         .timeout(const Duration(seconds: 15));
 
     final dataDiemDanh = jsonDecode(responseDiemDanh.body);
@@ -221,7 +221,7 @@ static String get baseUrl => ApiConfig.baseUrl;
     try {
       final response = await http
           .post(
-            Uri.parse('$baseUrl/api/diem-danh'),
+            Uri.parse('$baseUrl/diem-danh'),
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $_token',

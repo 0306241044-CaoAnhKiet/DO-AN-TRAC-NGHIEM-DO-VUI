@@ -177,7 +177,7 @@ class KhamPhaViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final uri = Uri.parse('$baseUrl/api/chu-de');
+      final uri = Uri.parse('$baseUrl/chu-de');
 
       final response = await http
           .get(uri, headers: {'Accept': 'application/json'})

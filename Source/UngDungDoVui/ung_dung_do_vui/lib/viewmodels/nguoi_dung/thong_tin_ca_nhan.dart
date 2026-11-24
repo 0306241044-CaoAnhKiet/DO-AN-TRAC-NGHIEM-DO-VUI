@@ -39,7 +39,8 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
         loi = data['message'] ?? 'Không thể lấy thông tin hồ sơ!';
       }
     } catch (e) {
-      loi = 'Không thể kết nối đến máy chủ!';
+  debugPrint('LOI API HO SO: $e');
+  loi = 'Không thể kết nối đến máy chủ!';
     } finally {
       dangTai = false;
       notifyListeners();

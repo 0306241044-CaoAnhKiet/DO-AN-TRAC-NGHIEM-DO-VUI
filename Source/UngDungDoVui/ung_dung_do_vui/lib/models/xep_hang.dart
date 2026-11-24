@@ -20,7 +20,7 @@ class XepHangModel {
     return XepHangModel(
       hang: int.tryParse(data['hang']?.toString() ?? '0') ?? 0,
       maNguoiDung: int.tryParse(
-            // <--- SỬA: bắt thêm key 'id' phòng trường hợp API trả về tên này
+            
             (data['maNguoiDung'] ?? data['MaNguoiDung'] ?? data['id'] ?? '0')
                 .toString(),
           ) ??

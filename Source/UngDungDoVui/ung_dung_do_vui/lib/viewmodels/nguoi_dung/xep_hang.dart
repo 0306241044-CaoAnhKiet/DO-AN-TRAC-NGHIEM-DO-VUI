@@ -64,6 +64,8 @@ class BangXepHangViewModel {
   }
 
   Future<void> taiDanhMuc() async {
+    debugPrint('BASE URL: $baseUrl');
+debugPrint('DANH MUC URL: $baseUrl/danh-muc');
     final body = await _getJson('$baseUrl/danh-muc');
 
     if (body is Map && body['success'] == true && body['data'] is List) {

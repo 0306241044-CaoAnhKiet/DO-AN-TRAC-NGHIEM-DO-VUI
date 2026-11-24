@@ -63,7 +63,7 @@ class LichSuTraLoiViewModel extends ChangeNotifier {
     try {
       final response = await http
           .get(
-            Uri.parse('$baseUrl/api/lich-su'),
+            Uri.parse('$baseUrl/lich-su'),
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token',

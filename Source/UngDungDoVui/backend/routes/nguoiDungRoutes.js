@@ -5,7 +5,7 @@ const router = express.Router();
 const authMiddleware = require('../middlewares/authMiddleware');
 const nguoiDungController = require('../controllers/nguoiDungController');
 
-// ==================== QUẢN LÝ NGƯỜI DÙNG ====================
+// QUẢN LÝ NGƯỜI DÙNG 
 
 // Thống kê
 router.get('/thong-ke', nguoiDungController.getThongKe);
