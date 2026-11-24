@@ -1,4 +1,3 @@
-
 const { sql, connectDB } = require('../config/database');
 
 // =========================
@@ -381,6 +380,7 @@ async function resetMuaMoi() {
 
         const result = await request.query(`
       DECLARE @MaCapBacThapNhat INT;
+      DECLARE @SoNguoiDungDaReset INT;
 
       SELECT TOP 1
         @MaCapBacThapNhat = MaCapBac
@@ -392,13 +392,26 @@ async function resetMuaMoi() {
           N'Chưa có cấp bậc nào. Hãy tạo cấp bậc trước khi reset.',
           1;
 
+      -- 1. Reset điểm cấp bậc trong bảng NguoiDung (trừ Admin)
       UPDATE dbo.NguoiDung
       SET
         DiemSo = 0,
         MaCapBac = @MaCapBacThapNhat
       WHERE QuyenTruyCap <> N'Admin';
 
-      SELECT @@ROWCOUNT AS SoNguoiDungDaReset;
+      SET @SoNguoiDungDaReset = @@ROWCOUNT;
+
+      -- 2. Reset điểm từng chủ đề trong bảng XepHangChuDe (trừ Admin)
+      UPDATE xh
+      SET
+        xh.DiemSo = 0,
+        xh.MaCapBac = @MaCapBacThapNhat
+      FROM dbo.XepHangChuDe xh
+      INNER JOIN dbo.NguoiDung nd
+        ON nd.MaNguoiDung = xh.MaNguoiDung
+      WHERE nd.QuyenTruyCap <> N'Admin';
+
+      SELECT @SoNguoiDungDaReset AS SoNguoiDungDaReset;
     `);
 
         await transaction.commit();
