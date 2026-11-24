@@ -45,3 +45,4 @@ module.exports = { sql, connectDB };
 //$env:Path += ";C:\Program Files\nodejs"
 //cd "D:\DO-AN-TRAC-NGHIEM-DO-VUI\Source\UngDungDoVui\backend"
 //npm run dev
+// cài lại thư viện khi gặp lỗi : npm install

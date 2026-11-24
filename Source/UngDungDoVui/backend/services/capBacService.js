@@ -5,28 +5,28 @@ const { sql, connectDB } = require('../config/database');
 // LẤY DANH SÁCH CẤP BẬC
 // =========================
 async function layDanhSachCapBac() {
-    const pool = await connectDB();
+  const pool = await connectDB();
 
-    const result = await pool.request().query(`
+  const result = await pool.request().query(`
     SELECT MaCapBac, TenCapBac, DiemYeuCau
     FROM dbo.CapBac
     ORDER BY DiemYeuCau DESC, MaCapBac DESC;
   `);
 
-    return result.recordset;
+  return result.recordset;
 }
 
 // =========================
 // THÊM CẤP BẬC
 // =========================
 async function themCapBac({ tenCapBac, diemYeuCau }) {
-    const pool = await connectDB();
-    const request = pool.request();
+  const pool = await connectDB();
+  const request = pool.request();
 
-    request.input('TenCapBac', sql.NVarChar(50), tenCapBac);
-    request.input('DiemYeuCau', sql.Int, diemYeuCau);
+  request.input('TenCapBac', sql.NVarChar(50), tenCapBac);
+  request.input('DiemYeuCau', sql.Int, diemYeuCau);
 
-    const result = await request.query(`
+  const result = await request.query(`
     IF EXISTS (
       SELECT 1
       FROM dbo.CapBac
@@ -55,7 +55,7 @@ async function themCapBac({ tenCapBac, diemYeuCau }) {
     );
   `);
 
-    return result.recordset[0];
+  return result.recordset[0];
 }
 
 // =========================
@@ -63,19 +63,19 @@ async function themCapBac({ tenCapBac, diemYeuCau }) {
 // =========================
 
 async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
-    const pool = await connectDB();
-    const transaction = new sql.Transaction(pool);
+  const pool = await connectDB();
+  const transaction = new sql.Transaction(pool);
 
-    await transaction.begin();
+  await transaction.begin();
 
-    try {
-        const request = new sql.Request(transaction);
+  try {
+    const request = new sql.Request(transaction);
 
-        request.input('MaCapBac', sql.Int, id);
-        request.input('TenCapBac', sql.NVarChar(50), tenCapBac);
-        request.input('DiemYeuCau', sql.Int, diemYeuCau);
+    request.input('MaCapBac', sql.Int, id);
+    request.input('TenCapBac', sql.NVarChar(50), tenCapBac);
+    request.input('DiemYeuCau', sql.Int, diemYeuCau);
 
-        const result = await request.query(`
+    const result = await request.query(`
       -- Kiểm tra cấp bậc có tồn tại
       IF NOT EXISTS (
         SELECT 1
@@ -136,14 +136,14 @@ async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
       WHERE MaCapBac = @MaCapBac;
     `);
 
-        await transaction.commit();
+    await transaction.commit();
 
-        return result.recordset[0];
+    return result.recordset[0];
 
-    } catch (error) {
-        await transaction.rollback();
-        throw error;
-    }
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
 }
 
 
@@ -152,17 +152,17 @@ async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
 // =========================
 
 async function xoaCapBac(id) {
-    const pool = await connectDB();
-    const transaction = new sql.Transaction(pool);
+  const pool = await connectDB();
+  const transaction = new sql.Transaction(pool);
 
-    await transaction.begin();
+  await transaction.begin();
 
-    try {
-        const request = new sql.Request(transaction);
+  try {
+    const request = new sql.Request(transaction);
 
-        request.input('MaCapBac', sql.Int, id);
+    request.input('MaCapBac', sql.Int, id);
 
-        const result = await request.query(`
+    const result = await request.query(`
       -- 1. Kiểm tra cấp bậc có tồn tại
       IF NOT EXISTS (
         SELECT 1
@@ -228,14 +228,14 @@ async function xoaCapBac(id) {
       SELECT MaCapBac FROM @DaXoa;
     `);
 
-        await transaction.commit();
+    await transaction.commit();
 
-        return result.recordset[0];
+    return result.recordset[0];
 
-    } catch (error) {
-        await transaction.rollback();
-        throw error;
-    }
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
 }
 
 
@@ -243,9 +243,9 @@ async function xoaCapBac(id) {
 // LẤY DANH SÁCH NGƯỜI DÙNG
 // =========================
 async function layDanhSachNguoiDung() {
-    const pool = await connectDB();
+  const pool = await connectDB();
 
-    const result = await pool.request().query(`
+  const result = await pool.request().query(`
     DECLARE @sql NVARCHAR(MAX) = N'
       SELECT
         nd.MaNguoiDung,
@@ -287,25 +287,25 @@ async function layDanhSachNguoiDung() {
     EXEC sp_executesql @sql;
   `);
 
-    return result.recordset;
+  return result.recordset;
 }
 
 // =========================
 // CẬP NHẬT ĐIỂM NGƯỜI DÙNG
 // =========================
 async function capNhatDiemNguoiDung(maNguoiDung, diemSo) {
-    const pool = await connectDB();
-    const transaction = new sql.Transaction(pool);
+  const pool = await connectDB();
+  const transaction = new sql.Transaction(pool);
 
-    await transaction.begin();
+  await transaction.begin();
 
-    try {
-        const request = new sql.Request(transaction);
+  try {
+    const request = new sql.Request(transaction);
 
-        request.input('MaNguoiDung', sql.Int, maNguoiDung);
-        request.input('DiemSo', sql.Int, diemSo);
+    request.input('MaNguoiDung', sql.Int, maNguoiDung);
+    request.input('DiemSo', sql.Int, diemSo);
 
-        const result = await request.query(`
+    const result = await request.query(`
       IF NOT EXISTS (
         SELECT 1
         FROM dbo.NguoiDung
@@ -357,30 +357,31 @@ async function capNhatDiemNguoiDung(maNguoiDung, diemSo) {
       WHERE nd.MaNguoiDung = @MaNguoiDung;
     `);
 
-        await transaction.commit();
+    await transaction.commit();
 
-        return result.recordset[0];
+    return result.recordset[0];
 
-    } catch (error) {
-        await transaction.rollback();
-        throw error;
-    }
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
 }
 
 // =========================
 // RESET MÙA MỚI
 // =========================
 async function resetMuaMoi() {
-    const pool = await connectDB();
-    const transaction = new sql.Transaction(pool);
+  const pool = await connectDB();
+  const transaction = new sql.Transaction(pool);
 
-    await transaction.begin();
+  await transaction.begin();
 
-    try {
-        const request = new sql.Request(transaction);
+  try {
+    const request = new sql.Request(transaction);
 
-        const result = await request.query(`
+    const result = await request.query(`
       DECLARE @MaCapBacThapNhat INT;
+      DECLARE @SoNguoiDungDaReset INT; -- [THÊM]
 
       SELECT TOP 1
         @MaCapBacThapNhat = MaCapBac
@@ -392,34 +393,47 @@ async function resetMuaMoi() {
           N'Chưa có cấp bậc nào. Hãy tạo cấp bậc trước khi reset.',
           1;
 
+      -- 1. Reset điểm cấp bậc trong bảng NguoiDung (trừ Admin)
       UPDATE dbo.NguoiDung
       SET
         DiemSo = 0,
         MaCapBac = @MaCapBacThapNhat
       WHERE QuyenTruyCap <> N'Admin';
 
-      SELECT @@ROWCOUNT AS SoNguoiDungDaReset;
+      SET @SoNguoiDungDaReset = @@ROWCOUNT; -- [THÊM]
+
+      -- 2. Reset điểm từng chủ đề trong bảng XepHangChuDe (trừ Admin) [THÊM]
+      UPDATE xh
+      SET
+        xh.DiemSo = 0,
+        xh.MaCapBac = @MaCapBacThapNhat
+      FROM dbo.XepHangChuDe xh
+      INNER JOIN dbo.NguoiDung nd
+        ON nd.MaNguoiDung = xh.MaNguoiDung
+      WHERE nd.QuyenTruyCap <> N'Admin';
+
+      SELECT @SoNguoiDungDaReset AS SoNguoiDungDaReset; -- [ĐỔI từ @@ROWCOUNT]
     `);
 
-        await transaction.commit();
+    await transaction.commit();
 
-        return result.recordset[0].SoNguoiDungDaReset;
+    return result.recordset[0].SoNguoiDungDaReset;
 
-    } catch (error) {
-        await transaction.rollback();
-        throw error;
-    }
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
 }
 
 // =========================
 // EXPORT
 // =========================
 module.exports = {
-    layDanhSachCapBac,
-    themCapBac,
-    suaCapBac,
-    xoaCapBac,
-    layDanhSachNguoiDung,
-    capNhatDiemNguoiDung,
-    resetMuaMoi
+  layDanhSachCapBac,
+  themCapBac,
+  suaCapBac,
+  xoaCapBac,
+  layDanhSachNguoiDung,
+  capNhatDiemNguoiDung,
+  resetMuaMoi
 };
