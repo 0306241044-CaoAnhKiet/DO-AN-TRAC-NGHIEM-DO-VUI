@@ -30,17 +30,29 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
   @override
   void initState() {
     super.initState();
+
+    viewModel.onSocketUpdate = () {
+      if (mounted) {
+        setState(() {});
+      }
+    };
+
     _taiDuLieuBanDau();
   }
 
   Future<void> _taiDuLieuBanDau() async {
     setState(() => viewModel.dangTai = true);
+
     await viewModel.khoiTao(maNguoiDung: widget.maNguoiDungHienTai);
-    // <--- THÊM: In ID đang đăng nhập và danh sách ID trên BXH ra Debug Console
+
+    // Kết nối Socket.IO sau khi tải dữ liệu ban đầu.
+    viewModel.ketNoiSocket();
+
     debugPrint('ID_DANG_NHAP: ${viewModel.maNguoiDungHienTai}');
     debugPrint(
       'ID_BXH: ${viewModel.danhSachXepHang.map((e) => '${e.ten}:${e.maNguoiDung}').toList()}',
     );
+
     if (mounted) {
       setState(() {});
     }
@@ -252,6 +264,12 @@ class _ManHinhBangXepHangState extends State<ManHinhBangXepHang> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    viewModel.ngatKetNoiSocket();
+    super.dispose();
   }
 
   @override

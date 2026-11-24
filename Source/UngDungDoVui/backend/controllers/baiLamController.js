@@ -60,6 +60,15 @@ async function nopBai(req, res) {
       chiTiet,
     });
 
+    // Thông báo cho các thiết bị đang xem bảng xếp hạng.
+    const io = req.app.get('io');
+
+    if (io) {
+      io.emit('leaderboard_updated', {
+        maChuDe,
+      });
+    }
+
     return res.status(200).json({
       message: 'Lưu bài làm và đồng bộ điểm thành công!',
       data: ketQuaCapNhat,
