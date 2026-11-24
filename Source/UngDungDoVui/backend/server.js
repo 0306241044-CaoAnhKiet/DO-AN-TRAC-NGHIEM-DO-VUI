@@ -37,7 +37,7 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        server.listen(PORT, () => { //server.listen(PORT, '0.0.0.0', () => { để điện thoại có thể truy cập Backend qua Wi-Fi LAN.
+        server.listen(PORT, '0.0.0.0', () => { //server.listen(PORT, '0.0.0.0', () => { để điện thoại có thể truy cập Backend qua Wi-Fi LAN.
             console.log(`Server đang chạy tại http://localhost:${PORT}`);
             console.log('Socket.IO đã sẵn sàng!');
         });

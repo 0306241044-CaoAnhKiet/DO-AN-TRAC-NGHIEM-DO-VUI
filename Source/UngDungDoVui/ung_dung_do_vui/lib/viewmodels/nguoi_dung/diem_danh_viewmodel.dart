@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../models/diem_danh.dart';
 import '../../models/nguoi_dung.dart';
+import '../../config/api_config.dart';
 
 
 class DiemDanhViewModel extends ChangeNotifier {
@@ -11,7 +12,7 @@ class DiemDanhViewModel extends ChangeNotifier {
 
   static final DiemDanhViewModel instance = DiemDanhViewModel._internal();
 
-  static const String baseUrl = 'http://10.0.2.2:3000';
+static String get baseUrl => ApiConfig.baseUrl;
 
  NguoiDung nguoiDung = NguoiDung();
 

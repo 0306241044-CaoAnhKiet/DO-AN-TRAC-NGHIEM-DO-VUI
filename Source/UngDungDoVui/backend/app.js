@@ -4,13 +4,13 @@ const cors = require('cors');
 
 const app = express();
 
-// ==================== MIDDLEWARE ====================
+// MIDDLEWARE 
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ==================== IMPORT ROUTES ====================
+//  IMPORT ROUTES 
 
 const authRoutes = require('./routes/authRoutes');
 const nguoiDungRoutes = require('./routes/nguoiDungRoutes');
@@ -25,7 +25,7 @@ const xepHangRoutes = require('./routes/xepHangRoutes');
 const lichSuTraLoiRoutes = require('./routes/lichSuTraLoiRoutes');
 const baiLamRoutes = require('./routes/baiLamRoutes');
 
-// ==================== API KIỂM TRA BACKEND ====================
+//  API KIỂM TRA BACKEND 
 
 app.get('/', (req, res) => {
   res.json({
@@ -34,7 +34,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// ==================== API KIỂM TRA SQL SERVER ====================
+//  API KIỂM TRA SQL SERVER 
 
 app.get('/api/test-database', async (req, res) => {
   try {
@@ -59,47 +59,47 @@ app.get('/api/test-database', async (req, res) => {
   }
 });
 
-// ==================== ĐĂNG NHẬP, ĐĂNG KÝ ====================
+//  ĐĂNG NHẬP, ĐĂNG KÝ 
 
 app.use('/api/auth', authRoutes);
 
-// ==================== NGƯỜI DÙNG ====================
+//  NGƯỜI DÙNG 
 
 app.use('/api/nguoi-dung', nguoiDungRoutes);
 
-// ==================== CHỦ ĐỀ ====================
+//  CHỦ ĐỀ 
 
 app.use('/api/chu-de', chuDeRoutes);
 
-// ==================== CÂU HỎI ====================
+//  CÂU HỎI 
 
 app.use('/api/cau-hoi', cauHoiRoutes);
 
-// ==================== BÀI LÀM ====================
+//  BÀI LÀM 
 
 app.use('/api/bai-lam', baiLamRoutes);
 
-// ==================== ĐIỂM DANH ====================
+//  ĐIỂM DANH 
 
 app.use('/api/diem-danh', diemDanhRoutes);
 
-// ==================== LỊCH SỬ TRẢ LỜI ====================
+//  LỊCH SỬ TRẢ LỜI 
 
 app.use('/api/lich-su', lichSuTraLoiRoutes);
 
-// ==================== XẾP HẠNG ====================
+//  XẾP HẠNG 
 
 app.use('/api/xep-hang', xepHangRoutes);
 
-// ==================== CẤP BẬC ====================
+//  CẤP BẬC 
 
 app.use('/api/cap-bac', capBacRoutes);
 
-// ==================== CÀI ĐẶT ====================
+//  CÀI ĐẶT 
 
 app.use('/api/cai-dat', caiDatRoutes);
 
-// ==================== TỔNG QUAN ====================
+//  TỔNG QUAN 
 
 app.use('/api/tong-quan', tongQuanRoutes);
 

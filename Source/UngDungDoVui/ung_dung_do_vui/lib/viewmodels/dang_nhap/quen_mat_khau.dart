@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
+import '../../config/api_config.dart';
 
 class QuenMatKhauViewModel extends ChangeNotifier {
   String? loi;
@@ -12,8 +13,8 @@ class QuenMatKhauViewModel extends ChangeNotifier {
   bool _dangGuiMa = false;
   bool _daTuDongXacMinh = false;
 
-  // Android Emulator kết nối Backend trên máy tính
-  static const String baseUrl = 'http://10.0.2.2:3000';
+
+  static String get baseUrl => ApiConfig.baseUrl;
 
   static const String apiPrefix = '/api/auth';
 

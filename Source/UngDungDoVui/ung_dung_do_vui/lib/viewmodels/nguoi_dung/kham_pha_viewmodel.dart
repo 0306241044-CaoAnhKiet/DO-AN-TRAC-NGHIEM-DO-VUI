@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../../config/api_config.dart';
 
 class MucChuDeKhamPha {
   final String id;
@@ -138,7 +139,7 @@ class KhamPhaViewModel extends ChangeNotifier {
   // API backend.
   // Android Emulator: 10.0.2.2
   // Điện thoại thật: thay bằng IP LAN của máy tính chạy backend.
-  static const String baseUrl = 'http://10.0.2.2:3000';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   bool _dangTai = false;
   String? _loiKetNoi;

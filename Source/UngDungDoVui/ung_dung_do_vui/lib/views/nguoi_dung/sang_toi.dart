@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 import 'package:ung_dung_do_vui/views/quan_tri/dieu_huong_quan_tri.dart';
+import 'package:ung_dung_do_vui/config/api_config.dart';
 
 final ValueNotifier<ThemeMode> appThemeNotifier = ValueNotifier<ThemeMode>(
   ThemeMode.light,
@@ -17,7 +18,7 @@ const ColorFilter boLocGiaoDienToi = ColorFilter.matrix(<double>[
 ]);
 
 class QuanLyGiaoDien {
-  static const String _baseUrl = 'http://10.0.2.2:3000/api/cai-dat';
+  static String get _baseUrl => '${ApiConfig.baseUrl}/cai-dat';
   static int? _maNguoiDungHienTai;
   static bool _dangTaiTuServer = false;
   static bool _dangLuuThuCong = false;

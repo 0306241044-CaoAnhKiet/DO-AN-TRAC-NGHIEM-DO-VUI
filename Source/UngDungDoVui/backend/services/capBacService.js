@@ -1,9 +1,8 @@
 
 const { sql, connectDB } = require('../config/database');
 
-// =========================
 // LẤY DANH SÁCH CẤP BẬC
-// =========================
+
 async function layDanhSachCapBac() {
   const pool = await connectDB();
 
@@ -16,9 +15,9 @@ async function layDanhSachCapBac() {
   return result.recordset;
 }
 
-// =========================
+
 // THÊM CẤP BẬC
-// =========================
+
 async function themCapBac({ tenCapBac, diemYeuCau }) {
   const pool = await connectDB();
   const request = pool.request();
@@ -58,9 +57,9 @@ async function themCapBac({ tenCapBac, diemYeuCau }) {
   return result.recordset[0];
 }
 
-// =========================
+ 
 // SỬA CẤP BẬC
-// =========================
+ 
 
 async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
   const pool = await connectDB();
@@ -147,9 +146,9 @@ async function suaCapBac(id, { tenCapBac, diemYeuCau }) {
 }
 
 
-// =========================
+ 
 // XÓA CẤP BẬC
-// =========================
+ 
 
 async function xoaCapBac(id) {
   const pool = await connectDB();
@@ -239,9 +238,9 @@ async function xoaCapBac(id) {
 }
 
 
-// =========================
+ 
 // LẤY DANH SÁCH NGƯỜI DÙNG
-// =========================
+ 
 async function layDanhSachNguoiDung() {
   const pool = await connectDB();
 
@@ -290,9 +289,9 @@ async function layDanhSachNguoiDung() {
   return result.recordset;
 }
 
-// =========================
+ 
 // CẬP NHẬT ĐIỂM NGƯỜI DÙNG
-// =========================
+
 async function capNhatDiemNguoiDung(maNguoiDung, diemSo) {
   const pool = await connectDB();
   const transaction = new sql.Transaction(pool);
@@ -367,9 +366,9 @@ async function capNhatDiemNguoiDung(maNguoiDung, diemSo) {
   }
 }
 
-// =========================
+
 // RESET MÙA MỚI
-// =========================
+
 async function resetMuaMoi() {
   const pool = await connectDB();
   const transaction = new sql.Transaction(pool);
@@ -425,9 +424,9 @@ async function resetMuaMoi() {
   }
 }
 
-// =========================
+
 // EXPORT
-// =========================
+
 module.exports = {
   layDanhSachCapBac,
   themCapBac,

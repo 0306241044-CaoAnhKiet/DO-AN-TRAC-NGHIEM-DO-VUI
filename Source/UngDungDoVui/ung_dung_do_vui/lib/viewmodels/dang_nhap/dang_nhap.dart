@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import '../../config/api_config.dart';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -101,7 +102,7 @@ class DangNhapViewModel extends ChangeNotifier {
       final response = await http
           .post(
             // Uri.parse('http://localhost:3000/api/auth/dang-nhap'),
-            Uri.parse('http://10.0.2.2:3000/api/auth/dang-nhap'),
+            Uri.parse('${ApiConfig.baseUrl}/auth/dang-nhap'),
             // Uri.parse('http://192.168.2.3:3000/api/auth/dang-nhap'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({

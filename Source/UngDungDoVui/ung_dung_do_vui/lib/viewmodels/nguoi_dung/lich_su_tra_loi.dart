@@ -5,9 +5,10 @@ import 'package:http/http.dart' as http;
 
 import '../../models/lich_su.dart';
 import 'diem_danh_viewmodel.dart';
+import '../../config/api_config.dart';
 
 class LichSuTraLoiViewModel extends ChangeNotifier {
-  static const String baseUrl = 'http://10.0.2.2:3000';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   int tabDangChon = 0;
   bool dangTai = false;

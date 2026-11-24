@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../../config/api_config.dart';
 
 class DangKyViewModel extends ChangeNotifier {
   String? loi;
@@ -25,7 +26,7 @@ class DangKyViewModel extends ChangeNotifier {
 
     try {
       final response = await http.post(
-        Uri.parse('http://10.0.2.2:3000/api/auth/dang-ky'),
+        Uri.parse('${ApiConfig.baseUrl}/auth/dang-ky'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'tenTaiKhoan': taiKhoan.trim(),

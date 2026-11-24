@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
+import 'package:ung_dung_do_vui/config/api_config.dart';
 
 class ThongTinCaNhanViewModel extends ChangeNotifier {
   NguoiDung? nguoiDung;
@@ -24,7 +25,7 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
     try {
       final response = await http
           .get(
-            Uri.parse('http://10.0.2.2:3000/api/nguoi-dung/ho-so/$maNguoiDung'),
+            Uri.parse('${ApiConfig.baseUrl}/nguoi-dung/ho-so/$maNguoiDung'),
           )
           .timeout(const Duration(seconds: 15));
 
@@ -58,7 +59,7 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
     try {
       final response = await http
           .put(
-            Uri.parse('http://10.0.2.2:3000/api/nguoi-dung/ho-so/$maNguoiDung'),
+            Uri.parse('${ApiConfig.baseUrl}/nguoi-dung/ho-so/$maNguoiDung'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'tenHienThi': tenHienThi,
@@ -123,7 +124,7 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
     try {
       final response = await http
           .put(
-            Uri.parse('http://10.0.2.2:3000/api/auth/doi-mat-khau'),
+            Uri.parse('${ApiConfig.baseUrl}/nguoi-dung/ho-so/$maNguoiDung'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'maNguoiDung': maNguoiDung,

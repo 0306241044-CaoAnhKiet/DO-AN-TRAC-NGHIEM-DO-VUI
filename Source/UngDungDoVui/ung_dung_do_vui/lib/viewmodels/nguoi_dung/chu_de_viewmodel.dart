@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../../config/api_config.dart';
 
 import '../../models/chu_de.dart';
 
@@ -9,7 +10,7 @@ class ChuDeViewModel extends ChangeNotifier {
 
   static final ChuDeViewModel instance = ChuDeViewModel._internal();
 
-  static const String baseUrl = 'http://10.0.2.2:3000';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   List<ChuDe> danhSachChuDe = [];
 
