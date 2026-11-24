@@ -10,7 +10,6 @@ CREATE TABLE CapBac (
     MaCapBac INT IDENTITY(1,1) PRIMARY KEY,
     TenCapBac NVARCHAR(50) NOT NULL,
     DiemYeuCau INT NOT NULL
-	IconKey NVARCHAR(100)
 );
 GO
 
