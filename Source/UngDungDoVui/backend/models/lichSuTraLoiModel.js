@@ -24,6 +24,9 @@ class LichSuTraLoiModel {
 
                     bl.TongDiem,
 
+                    -- TỔNG ĐIỂM TÍCH LŨY CỦA CHỦ ĐỀ LẤY TỪ SQL
+                    ISNULL(xh.DiemSo, 0) AS TongDiemChuDe,
+
                     CASE
                         WHEN bl.SoCauDung > bl.SoCauSai
                         THEN bl.SoCauDung
@@ -47,6 +50,10 @@ class LichSuTraLoiModel {
 
                 LEFT JOIN ChuDe cd
                     ON bl.MaChuDe = cd.MaChuDe
+
+                LEFT JOIN XepHangChuDe xh
+                    ON bl.MaNguoiDung = xh.MaNguoiDung
+                    AND bl.MaChuDe = xh.MaChuDe
 
                 WHERE bl.MaNguoiDung = @MaNguoiDung
 

@@ -130,31 +130,62 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
     );
   }
 
-  // THẺ PHONG ĐỘ
   Widget _thePhongDo(List<TranDauModel> danhSach) {
     final diemDanhVM = DiemDanhViewModel.instance;
     final nguoiDung = diemDanhVM.nguoiDung;
     final chuoiNgay = nguoiDung.chuoiNgay;
 
-    // Thống kê theo bộ lọc chủ đề
     final soLuotThi = danhSach.length;
 
-    final soTranThang = danhSach.where((tran) => tran.chienThang).length;
+    // Một lượt thắng khi nhận được điểm dương.
+    final soTranThang = danhSach.where((tran) => tran.diemElo > 0).length;
 
-    final tyLeThang = soLuotThi == 0
-        ? '0%'
-        : '${(soTranThang / soLuotThi * 100).round()}%';
+    double tyLeThang = 0;
 
-    // Tính điểm từng chủ đề (chủ đề nào âm thì chốt = 0) rồi mới cộng tổng lại
-    final Map<String, int> diemTheoChuDe = {};
-    for (final tran in danhSach) {
-      final key = tran.maChuDe.toString();
-      diemTheoChuDe[key] = (diemTheoChuDe[key] ?? 0) + tran.diemElo;
+    if (_maChuDeDangChon == null) {
+      // TẤT CẢ: tính trung bình tỷ lệ thắng của 5 chủ đề.
+      double tongTyLe = 0;
+
+      for (final chuDe in _chuDeVM.danhSachChuDe) {
+        final maChuDe = chuDe.id;
+
+        final tranChuDe = _viewModel.danhSach
+            .where((tran) => tran.maChuDe.toString() == maChuDe)
+            .toList();
+
+        if (tranChuDe.isNotEmpty) {
+          final soThang = tranChuDe.where((tran) => tran.diemElo > 0).length;
+          tongTyLe += soThang / tranChuDe.length * 100;
+        }
+      }
+
+      tyLeThang = tongTyLe / 5;
+    } else {
+      // CHỌN MỘT CHỦ ĐỀ.
+      tyLeThang = soLuotThi == 0 ? 0 : soTranThang / soLuotThi * 100;
     }
-    final tongDiem = diemTheoChuDe.values.fold<int>(
-      0,
-      (tong, diem) => tong + (diem < 0 ? 0 : diem),
-    );
+
+    // Lấy tổng điểm tích lũy SQL của từng chủ đề.
+    // Không cộng lặp lại điểm của nhiều bài làm cùng chủ đề.
+    final Map<int, int> diemTheoChuDe = {};
+
+    for (final tran in _viewModel.danhSach) {
+      diemTheoChuDe[tran.maChuDe] = tran.tongDiemChuDe;
+    }
+
+    // Tổng điểm theo chủ đề đang chọn.
+    final int tongDiem;
+
+    if (_maChuDeDangChon == null) {
+      // Tất cả: cộng điểm tích lũy của các chủ đề.
+      tongDiem = diemTheoChuDe.values.fold<int>(0, (tong, diem) => tong + diem);
+    } else {
+      // Một chủ đề: lấy đúng điểm tích lũy của chủ đề đó.
+      final maChuDe = int.tryParse(_maChuDeDangChon!);
+      tongDiem = diemTheoChuDe[maChuDe] ?? 0;
+    }
+
+    final tyLeThangHienThi = '${tyLeThang.round()}%';
 
     return Container(
       width: double.infinity,
@@ -231,8 +262,6 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
             ],
           ),
           const SizedBox(height: 17),
-
-          // 3 THỐNG KÊ THAY ĐỔI THEO BỘ LỌC
           Row(
             children: [
               Expanded(
@@ -248,7 +277,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
                 child: _oPhongDo(
                   Icons.verified,
                   const Color(0xFF176C27),
-                  tyLeThang,
+                  tyLeThangHienThi,
                   'Tỷ lệ thắng',
                 ),
               ),
@@ -263,10 +292,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
-          // ĐIỂM TÀI KHOẢN VÀ CẤP BẬC GIỮ NGUYÊN
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -346,7 +372,7 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _tabTen('Tất cả', 'all'),
+              _tabTen('Tất cả', 'tat_ca'),
               ..._chuDeVM.danhSachChuDe.map(
                 (chuDe) => _tabTen(chuDe.tenChuDe, chuDe.id),
               ),
@@ -358,14 +384,14 @@ class _ManHinhLichSuTraLoiState extends State<ManHinhLichSuTraLoi> {
   }
 
   Widget _tabTen(String ten, String id) {
-    final dangChon = id == 'all'
+    final dangChon = id == 'tat_ca'
         ? _maChuDeDangChon == null
         : _maChuDeDangChon == id;
 
     return GestureDetector(
       onTap: () {
         setState(() {
-          _maChuDeDangChon = id == 'all' ? null : id;
+          _maChuDeDangChon = id == 'tat_ca' ? null : id;
         });
       },
       child: Container(

@@ -112,6 +112,9 @@ class TranDauModel {
   final bool luyenTheoChuDe;
   final String loaiChuDe;
 
+  // Tổng điểm tích lũy của chủ đề lấy từ SQL
+  final int tongDiemChuDe;
+
   // Thông tin dùng chung
   final String tenChuDe;
   final int soCauDung;
@@ -127,6 +130,7 @@ class TranDauModel {
     this.soCauSai = 0,
     required this.tongSoCau,
     this.tongDiem = 0,
+    this.tongDiemChuDe = 0,
     String? thoiGian,
     String? tenThoiGian,
     this.diemElo = 0,
@@ -159,21 +163,33 @@ class TranDauModel {
       maChuDe: laySo('MaChuDe', 'maChuDe'),
       tenChuDe: layGiaTri('TenChuDe', 'tenChuDe')?.toString()
               ?? 'Chủ đề không xác định',
-      thoiGianBatDau: layGiaTri('ThoiGianBatDau', 'thoiGianBatDau') != null
+      thoiGianBatDau: layGiaTri(
+                'ThoiGianBatDau',
+                'thoiGianBatDau',
+              ) != null
           ? DateTime.tryParse(
-              layGiaTri('ThoiGianBatDau', 'thoiGianBatDau').toString(),
+              layGiaTri(
+                'ThoiGianBatDau',
+                'thoiGianBatDau',
+              ).toString(),
             )
           : null,
-      thoiGianKetThuc:
-          layGiaTri('ThoiGianKetThuc', 'thoiGianKetThuc') != null
-              ? DateTime.tryParse(
-                  layGiaTri('ThoiGianKetThuc', 'thoiGianKetThuc').toString(),
-                )
-              : null,
+      thoiGianKetThuc: layGiaTri(
+                'ThoiGianKetThuc',
+                'thoiGianKetThuc',
+              ) != null
+          ? DateTime.tryParse(
+              layGiaTri(
+                'ThoiGianKetThuc',
+                'thoiGianKetThuc',
+              ).toString(),
+            )
+          : null,
       soCauDung: laySo('SoCauDung', 'soCauDung'),
       soCauSai: laySo('SoCauSai', 'soCauSai'),
       tongSoCau: laySo('TongSoCau', 'tongSoCau'),
       tongDiem: laySo('DiemElo', 'diemElo'),
+      tongDiemChuDe: laySo('TongDiemChuDe', 'tongDiemChuDe'),
       thoiGian: layGiaTri('ThoiGian', 'thoiGian')?.toString() ?? '',
       tenThoiGian:
           layGiaTri('TenThoiGian', 'tenThoiGian')?.toString(),
