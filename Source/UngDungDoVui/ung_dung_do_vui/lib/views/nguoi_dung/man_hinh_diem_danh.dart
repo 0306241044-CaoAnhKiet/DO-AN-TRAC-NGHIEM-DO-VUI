@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
 
@@ -258,9 +257,7 @@ class ManHinhDiemDanh extends StatelessWidget {
                                           : mauChu,
                                     ),
                                   ),
-
                                   const SizedBox(height: 6),
-
                                   Icon(
                                     item.daDiemDanh
                                         ? Icons.check_circle
@@ -270,9 +267,7 @@ class ManHinhDiemDanh extends StatelessWidget {
                                         : mauChuPhu,
                                     size: 22,
                                   ),
-
                                   const SizedBox(height: 6),
-
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -307,10 +302,13 @@ class ManHinhDiemDanh extends StatelessWidget {
                           width: double.infinity,
                           height: 48,
                           child: ElevatedButton(
-                            onPressed: daDiemDanh
+                            onPressed: daDiemDanh || vm.dangXuLy
                                 ? null
-                                : () {
-                                    final msg = vm.diemDanhChiTiet();
+                                : () async {
+                                    final msg = await vm.diemDanhChiTiet();
+
+                                    if (!context.mounted) return;
+
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(content: Text(msg)),
                                     );
@@ -325,7 +323,9 @@ class ManHinhDiemDanh extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                daDiemDanh
+                                vm.dangXuLy
+                                    ? 'Đang xử lý...'
+                                    : daDiemDanh
                                     ? 'Đã điểm danh hôm nay (Quay lại ngày mai)'
                                     : 'Điểm danh nhận quà ngay (+${vm.thongTinHomNay.diemThucNhan} điểm)',
                                 style: const TextStyle(

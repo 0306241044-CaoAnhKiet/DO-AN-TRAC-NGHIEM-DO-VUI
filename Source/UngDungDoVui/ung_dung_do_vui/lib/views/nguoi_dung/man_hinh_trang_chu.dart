@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/diem_danh_viewmodel.dart';
+
 import '../../models/chu_de.dart';
 import '../../viewmodels/nguoi_dung/chu_de_viewmodel.dart';
-import '../../viewmodels/nguoi_dung/lam_bai_viewmodel.dart';
 import 'man_hinh_diem_danh.dart';
 import 'man_hinh_lam_bai.dart';
 
-
-
-class ManHinhTrangChu extends StatefulWidget  {
+class ManHinhTrangChu extends StatefulWidget {
   const ManHinhTrangChu({super.key});
 
   @override
-
   State<ManHinhTrangChu> createState() => _ManHinhTrangChuState();
 }
 
@@ -46,24 +43,43 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
   @override
   void initState() {
     super.initState();
+
     _diemDanhVM.kiemTraChuoiKhiMoApp();
+    _chuDeVM.taiDanhSachChuDe();
+    _diemDanhVM.taiThongTinNguoiDung();
   }
 
+  // MỞ MÀN HÌNH LÀM BÀI
   void _moManHinhLamBai({ChuDe? chuDe}) {
-    LamBaiViewModel.instance.batDauBaiThi(
-      chuDeId: chuDe?.id,
-      tenChuDe: chuDe?.tenChuDe ?? 'Đấu Trường Trí Tuệ',
-    );
+    // Nếu chọn Vào thi ngay thì lấy chủ đề đầu tiên
+    final ChuDe? chuDeDuocChon =
+        chuDe ??
+        (_chuDeVM.danhSachChuDe.isNotEmpty
+            ? _chuDeVM.danhSachChuDe.first
+            : null);
+
+    if (chuDeDuocChon == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hiện chưa có chủ đề để thi!')),
+      );
+      return;
+    }
+
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const ManHinhLamBai()),
+      MaterialPageRoute(
+        builder: (_) => ManHinhLamBai(
+          maChuDe: chuDeDuocChon.id.toString(),
+          tieuDeHienThi: chuDeDuocChon.tenChuDe,
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _diemDanhVM,
+      listenable: Listenable.merge([_diemDanhVM, _chuDeVM]),
       builder: (context, _) {
         final user = _diemDanhVM.nguoiDung;
 
@@ -82,6 +98,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                   const SizedBox(height: 14),
                   _buildBannerDauTruong(),
                   const SizedBox(height: 18),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -125,7 +142,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
+
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -151,6 +170,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // THÔNG TIN NGƯỜI DÙNG
   Widget _buildTheThongTinUser(dynamic user) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -203,7 +223,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
           Row(
             children: [
               _buildChipChiSo(
@@ -233,6 +255,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // CHIP CHỈ SỐ
   Widget _buildChipChiSo({
     required IconData icon,
     required Color mauIcon,
@@ -280,6 +303,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // ĐIỂM DANH
   Widget _buildTheDiemDanh(BuildContext context) {
     final daDiemDanh = _diemDanhVM.daDiemDanhHomNay;
 
@@ -334,9 +358,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: _isDark
-                        ? const Color(0xFF254B3B)
-                        : const Color(0xFFD1FAE5),
+                    color: _nenNgayDaDiemDanh,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -350,7 +372,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 ),
               ],
             ),
+
             const SizedBox(height: 12),
+
             Row(
               children: List.generate(_diemDanhVM.danhSach7Ngay.length, (
                 index,
@@ -395,8 +419,10 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                                     : Icons.stars_rounded),
                           size: 16,
                           color: item.daDiemDanh
-                              ? const Color(0xFF22C55E)
-                              : (laHomNay ? const Color(0xFF818CF8) : _chuPhu),
+                              ? const Color(0xFF15803D)
+                              : (laHomNay
+                                    ? const Color(0xFF4F46E5)
+                                    : Colors.grey),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -413,15 +439,20 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 );
               }),
             ),
+
             const SizedBox(height: 12),
+
             SizedBox(
               width: double.infinity,
               height: 42,
               child: ElevatedButton.icon(
-                onPressed: daDiemDanh
+                onPressed: daDiemDanh || _diemDanhVM.dangXuLy
                     ? null
-                    : () {
-                        final thongBao = _diemDanhVM.diemDanhTrangChu();
+                    : () async {
+                        final thongBao = await _diemDanhVM.diemDanhTrangChu();
+
+                        if (!context.mounted) return;
+
                         ScaffoldMessenger.of(
                           context,
                         ).showSnackBar(SnackBar(content: Text(thongBao)));
@@ -441,7 +472,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    daDiemDanh
+                    _diemDanhVM.dangXuLy
+                        ? 'Đang xử lý...'
+                        : daDiemDanh
                         ? 'Đã Điểm Danh Hôm Nay (Đợi Ngày Mai)'
                         : 'Điểm Danh Nhận +1 Điểm',
                     style: const TextStyle(
@@ -459,6 +492,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // BANNER ĐẤU TRƯỜNG
   Widget _buildBannerDauTruong() {
     return Container(
       width: double.infinity,
@@ -530,7 +564,9 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               ),
             ],
           ),
+
           const SizedBox(height: 14),
+
           SizedBox(
             width: double.infinity,
             height: 44,
@@ -558,6 +594,7 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
     );
   }
 
+  // THẺ CHỦ ĐỀ
   Widget _buildTheChuDe(ChuDe chuDe) {
     return InkWell(
       onTap: () => _moManHinhLamBai(chuDe: chuDe),
@@ -580,9 +617,11 @@ class _ManHinhTrangChuState extends State<ManHinhTrangChu> {
               flex: 3,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF1D6CE0),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                decoration: BoxDecoration(
+                  color: chuDe.mauSac,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
                 ),
                 child: Icon(chuDe.icon, size: 42, color: Colors.white),
               ),

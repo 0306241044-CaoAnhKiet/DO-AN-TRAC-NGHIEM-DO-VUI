@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -9,13 +10,12 @@ class SettingsScreen extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: appThemeNotifier,
       builder: (context, themeMode, child) {
-        final bool isDarkMode = themeMode == ThemeMode.dark;
+        const bool isDarkMode = false;
 
         return Scaffold(
           backgroundColor: isDarkMode
               ? const Color(0xFF303030)
               : const Color(0xFFEEEEEE),
-
           appBar: AppBar(
             backgroundColor: isDarkMode
                 ? const Color(0xFF303030)
@@ -44,7 +44,6 @@ class SettingsScreen extends StatelessWidget {
               child: Divider(height: 1, thickness: 1),
             ),
           ),
-
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -65,7 +64,6 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -86,9 +84,7 @@ class SettingsScreen extends StatelessWidget {
                         size: 20,
                       ),
                     ),
-
                     const SizedBox(width: 8),
-
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,23 +110,34 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-
                     Switch(
-                      value: appThemeNotifier.value == ThemeMode.dark,
+                      value: themeMode == ThemeMode.dark,
                       activeThumbColor: Colors.white,
                       activeTrackColor: const Color(0xFF448AFF),
-                      onChanged: (value) {
-                        appThemeNotifier.value = value
-                            ? ThemeMode.dark
-                            : ThemeMode.light;
+                      onChanged: (value) async {
+                        try {
+                          await QuanLyGiaoDien.luuGiaoDien(
+                            DieuHuongNguoiDung.maNguoiDungMacDinh,
+                            value,
+                            baoLoi: true,
+                          );
+                          appThemeNotifier.value =
+                              value ? ThemeMode.dark : ThemeMode.light;
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Không thể lưu giao diện: $e'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       },
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 105),
-
               Divider(
                 color: isDarkMode ? Colors.white12 : Colors.black12,
                 thickness: 1,

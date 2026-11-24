@@ -1,5 +1,7 @@
-
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/viewmodels/quan_tri/chu_de_viewmodel.dart';
+import 'package:ung_dung_do_vui/models/chu_de.dart';
+
 import 'dieu_huong_quan_tri.dart';
 import 'man_hinh_quan_ly_cau_hoi_dap_an.dart';
 
@@ -7,86 +9,153 @@ class ManHinhQuanLyChuDe extends StatefulWidget {
   const ManHinhQuanLyChuDe({super.key});
 
   @override
-  State<ManHinhQuanLyChuDe> createState() =>
-      _ManHinhQuanLyChuDeState();
+  State<ManHinhQuanLyChuDe> createState() => _ManHinhQuanLyChuDeState();
 }
 
-class _ManHinhQuanLyChuDeState
-    extends State<ManHinhQuanLyChuDe> {
+class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
   bool _isTopicTab = true;
 
-  final Color xanh = const Color(0xFF0A49B5);
-  final Color xanhDam = const Color(0xFF065F46);
+  static const Color xanh = Color(0xFF0A49B5);
+  static const Color xanhDam = Color(0xFF0A49B5);
+
+  Color get _mauNen => Theme.of(context).scaffoldBackgroundColor;
+
+  Color get _mauThe => Theme.of(context).colorScheme.surface;
+
+  Color get _mauChu => Theme.of(context).colorScheme.onSurface;
+
+  Color get _mauChuPhu => Theme.of(context).colorScheme.onSurfaceVariant;
+
+  Color get _mauNenPhu => Theme.of(context).colorScheme.surfaceContainerHighest;
+
+  Color get _mauVien =>
+      _dangToi ? const Color(0xFF293548) : const Color(0xFFF1F3F5);
+
+  bool get _dangToi => Theme.of(context).brightness == Brightness.dark;
+
+  late final ChuDeViewModel chuDeVM;
+  late final TextEditingController tenChuDeCtrl;
+  late final TextEditingController moTaChuDeCtrl;
+
+  List<Map<String, dynamic>> danhSachChuDe = [];
+
+  bool dangTaiDuLieu = false;
+  bool dangXuLy = false;
+
+  String? loiTaiDuLieu;
 
   final List<Map<String, dynamic>> iconsList = [
-    {'icon': Icons.park_outlined, 'label': 'Cây cối'},
-    {'icon': Icons.pets, 'label': 'Động vật'},
-    {'icon': Icons.restaurant, 'label': 'Ẩm thực'},
-    {'icon': Icons.music_note, 'label': 'Âm nhạc'},
-    {'icon': Icons.sports_soccer, 'label': 'Thể thao'},
-    {'icon': Icons.science_outlined, 'label': 'Khoa học'},
-    {'icon': Icons.public, 'label': 'Địa lý'},
+    {'icon': Icons.park_outlined, 'label': 'Cây cối', 'key': 'park_outlined'},
+    {'icon': Icons.pets, 'label': 'Động vật', 'key': 'pets'},
+    {'icon': Icons.restaurant, 'label': 'Ẩm thực', 'key': 'restaurant'},
+    {'icon': Icons.music_note, 'label': 'Âm nhạc', 'key': 'music_note'},
+    {'icon': Icons.sports_soccer, 'label': 'Thể thao', 'key': 'sports_soccer'},
+    {
+      'icon': Icons.science_outlined,
+      'label': 'Khoa học',
+      'key': 'science_outlined',
+    },
+    {'icon': Icons.public, 'label': 'Địa lý', 'key': 'public'},
   ];
 
-  final List<Map<String, dynamic>> danhSachChuDe = [
-    {
-      'code': '#CD01',
-      'title': 'Thiên nhiên',
-      'subtitle': 'Sinh thái, thời tiết, môi trường rừng & núi',
-      'count': '320 câu hỏi',
-      'icon': Icons.park_outlined,
-      'iconColor': const Color(0xFF15803D),
-      'iconBg': const Color(0xFFD1FAE5),
-    },
-    {
-      'code': '#CD02',
-      'title': 'Động vật',
-      'subtitle': 'Sinh vật bay, động vật mặt đất, đại dương',
-      'count': '360 câu hỏi',
-      'icon': Icons.pets,
-      'iconColor': const Color(0xFF0A49B5),
-      'iconBg': const Color(0xFFD6E4FF),
-    },
-    {
-      'code': '#CD03',
-      'title': 'Ẩm thực',
-      'subtitle': 'Món ăn truyền thống, văn hóa ẩm thực thế giới',
-      'count': '450 câu hỏi',
-      'icon': Icons.restaurant,
-      'iconColor': const Color(0xFFB91C1C),
-      'iconBg': const Color(0xFFFEE2E2),
-    },
-    {
-      'code': '#CD04',
-      'title': 'Âm nhạc',
-      'subtitle': 'Nhạc lý, nghệ sĩ, nhạc cụ & lịch sử âm nhạc',
-      'count': '200 câu hỏi',
-      'icon': Icons.music_note,
-      'iconColor': const Color(0xFF0A49B5),
-      'iconBg': const Color(0xFFD6E4FF),
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
 
-  // Tạo mã chủ đề tự động
-  String taoMaChuDe() {
-    int maxId = 0;
+    chuDeVM = ChuDeViewModel();
 
-    for (var item in danhSachChuDe) {
-      String code = item['code'].toString();
-      int? id = int.tryParse(code.replaceAll('#CD', ''));
+    tenChuDeCtrl = TextEditingController();
+    moTaChuDeCtrl = TextEditingController();
 
-      if (id != null && id > maxId) {
-        maxId = id;
-      }
-    }
-
-    return '#CD${(maxId + 1).toString().padLeft(2, '0')}';
+    _taiDanhSachChuDe();
   }
 
+  @override
+  void dispose() {
+    tenChuDeCtrl.dispose();
+    moTaChuDeCtrl.dispose();
+
+    chuDeVM.dispose();
+
+    super.dispose();
+  }
+
+  Future<void> _taiDanhSachChuDe() async {
+    if (!mounted) return;
+
+    setState(() {
+      dangTaiDuLieu = true;
+      loiTaiDuLieu = null;
+    });
+
+    try {
+      final List<ChuDeModel> ketQua = await chuDeVM.layDanhSachChuDe();
+
+      final List<Map<String, dynamic>> danhSachMoi = [];
+
+      final List<Color> mauIcon = [
+        const Color(0xFF15803D),
+        const Color(0xFF0A49B5),
+        const Color(0xFFB91C1C),
+        const Color(0xFF7C3AED),
+        const Color(0xFFEA580C),
+      ];
+
+      final List<Color> mauNen = [
+        const Color(0xFFD1FAE5),
+        const Color(0xFFD6E4FF),
+        const Color(0xFFFEE2E2),
+        const Color(0xFFEDE9FE),
+        const Color(0xFFFFEDD5),
+      ];
+
+      for (int i = 0; i < ketQua.length; i++) {
+        final chuDe = ketQua[i];
+
+        final iconIndex = iconsList.indexWhere(
+          (item) => item['key'] == chuDe.iconKey,
+        );
+
+        final int viTriIcon = iconIndex < 0 ? 0 : iconIndex;
+
+        danhSachMoi.add({
+          'id': chuDe.maChuDe,
+          'code': '#CD${chuDe.maChuDe.toString().padLeft(2, '0')}',
+          'title': chuDe.tenChuDe,
+          'subtitle': (chuDe.moTa ?? '').trim().isEmpty
+              ? 'Chưa có mô tả'
+              : chuDe.moTa!.trim(),
+          'count': '${chuDe.soLuongCauHoi} câu hỏi',
+          'icon': iconsList[viTriIcon]['icon'],
+          'iconKey': chuDe.iconKey,
+          'iconColor': mauIcon[i % mauIcon.length],
+          'iconBg': mauNen[i % mauNen.length],
+        });
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        danhSachChuDe = danhSachMoi;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        loiTaiDuLieu = e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          dangTaiDuLieu = false;
+        });
+      }
+    }
+  }
 
   Future<void> _hienThiPopupThemChuDe() async {
-    final tenCtrl = TextEditingController();
-    final moTaCtrl = TextEditingController();
+    tenChuDeCtrl.clear();
+    moTaChuDeCtrl.clear();
 
     int selectedIconIdx = 0;
 
@@ -96,7 +165,7 @@ class _ManHinhQuanLyChuDeState
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: _mauThe,
               insetPadding: const EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 24,
@@ -123,7 +192,7 @@ class _ManHinhQuanLyChuDeState
                     const SizedBox(height: 8),
 
                     TextField(
-                      controller: tenCtrl,
+                      controller: tenChuDeCtrl,
                       decoration: _inputDecoration(
                         'VD: Lịch sử, Khoa học vũ trụ...',
                         Icons.label_outline,
@@ -133,8 +202,7 @@ class _ManHinhQuanLyChuDeState
                     const SizedBox(height: 18),
 
                     Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Biểu tượng đại diện',
@@ -145,7 +213,7 @@ class _ManHinhQuanLyChuDeState
                         ),
                         Text(
                           iconsList[selectedIconIdx]['label'],
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: xanh,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
@@ -158,19 +226,17 @@ class _ManHinhQuanLyChuDeState
 
                     GridView.builder(
                       shrinkWrap: true,
-                      physics:
-                          const NeverScrollableScrollPhysics(),
+                      physics: const NeverScrollableScrollPhysics(),
                       itemCount: iconsList.length,
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
-                        childAspectRatio: 1.05,
-                      ),
+                            crossAxisCount: 4,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                            childAspectRatio: 1.05,
+                          ),
                       itemBuilder: (context, index) {
-                        final selected =
-                            selectedIconIdx == index;
+                        final selected = selectedIconIdx == index;
 
                         return InkWell(
                           borderRadius: BorderRadius.circular(12),
@@ -183,24 +249,18 @@ class _ManHinhQuanLyChuDeState
                             decoration: BoxDecoration(
                               color: selected
                                   ? const Color(0xFFD1FAE5)
-                                  : const Color(0xFFF1F5F9),
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                                  : _mauNenPhu,
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: selected
-                                    ? xanhDam
-                                    : Colors.transparent,
+                                color: selected ? xanhDam : Colors.transparent,
                               ),
                             ),
                             child: Column(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
                                   iconsList[index]['icon'],
-                                  color: selected
-                                      ? xanhDam
-                                      : const Color(0xFF334155),
+                                  color: selected ? xanhDam : _mauChuPhu,
                                   size: 24,
                                 ),
                                 const SizedBox(height: 4),
@@ -227,7 +287,7 @@ class _ManHinhQuanLyChuDeState
                     const SizedBox(height: 8),
 
                     TextField(
-                      controller: moTaCtrl,
+                      controller: moTaChuDeCtrl,
                       maxLines: 3,
                       decoration: _inputDecoration(
                         'Ghi chú mục tiêu hoặc phạm vi kiến thức...',
@@ -239,18 +299,16 @@ class _ManHinhQuanLyChuDeState
                     _buildPopupButtons(
                       cancelText: 'Hủy',
                       confirmText: 'Tạo chủ đề',
-                      onCancel: () =>
-                          Navigator.pop(dialogContext),
+                      onCancel: () {
+                        Navigator.pop(dialogContext);
+                      },
                       onConfirm: () {
-                        final ten = tenCtrl.text.trim();
+                        final ten = tenChuDeCtrl.text.trim();
 
                         if (ten.isEmpty) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
-                                'Vui lòng nhập tên chủ đề!',
-                              ),
+                              content: Text('Vui lòng nhập tên chủ đề!'),
                             ),
                           );
                           return;
@@ -258,10 +316,10 @@ class _ManHinhQuanLyChuDeState
 
                         Navigator.pop(dialogContext, {
                           'title': ten,
-                          'subtitle': moTaCtrl.text.trim(),
+                          'subtitle': moTaChuDeCtrl.text.trim(),
                           'icon': iconsList[selectedIconIdx]['icon'],
-                          'iconLabel':
-                              iconsList[selectedIconIdx]['label'],
+                          'iconLabel': iconsList[selectedIconIdx]['label'],
+                          'iconKey': iconsList[selectedIconIdx]['key'],
                         });
                       },
                     ),
@@ -274,46 +332,55 @@ class _ManHinhQuanLyChuDeState
       },
     );
 
-    tenCtrl.dispose();
-    moTaCtrl.dispose();
-
     if (result == null || !mounted) return;
 
     setState(() {
-      danhSachChuDe.add({
-        'code': taoMaChuDe(),
-        'title': result['title'],
-        'subtitle': result['subtitle'].isEmpty
-            ? 'Chưa có mô tả'
-            : result['subtitle'],
-        'count': '0 câu hỏi',
-        'icon': result['icon'],
-        'iconColor': const Color(0xFF15803D),
-        'iconBg': const Color(0xFFD1FAE5),
-      });
+      dangXuLy = true;
     });
 
-    hienThongBao('Thêm chủ đề thành công!');
+    try {
+      await chuDeVM.themChuDe(
+        result['title'].toString(),
+        result['subtitle'].toString(),
+        result['iconKey'].toString(),
+      );
+
+      if (!mounted) return;
+
+      await _taiDanhSachChuDe();
+
+      if (!mounted) return;
+
+      hienThongBao('Thêm chủ đề thành công!');
+    } catch (e) {
+      if (!mounted) return;
+
+      hienThongBao('Lỗi thêm chủ đề: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          dangXuLy = false;
+        });
+      }
+    }
   }
-
-
 
   Future<void> _hienThiPopupSuaChuDe(int index) async {
     final chuDe = danhSachChuDe[index];
 
-    final tenCtrl = TextEditingController(
-      text: chuDe['title'],
-    );
+    tenChuDeCtrl.text = chuDe['title']?.toString() ?? '';
 
-    final moTaCtrl = TextEditingController(
-      text: chuDe['subtitle'],
-    );
+    moTaChuDeCtrl.text = chuDe['subtitle'] == 'Chưa có mô tả'
+        ? ''
+        : chuDe['subtitle']?.toString() ?? '';
 
     int selectedIconIdx = iconsList.indexWhere(
-      (item) => item['icon'] == chuDe['icon'],
+      (item) => item['key'] == chuDe['iconKey'],
     );
 
-    if (selectedIconIdx < 0) selectedIconIdx = 0;
+    if (selectedIconIdx < 0) {
+      selectedIconIdx = 0;
+    }
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -321,7 +388,7 @@ class _ManHinhQuanLyChuDeState
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: _mauThe,
               insetPadding: const EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 24,
@@ -348,7 +415,7 @@ class _ManHinhQuanLyChuDeState
                     const SizedBox(height: 8),
 
                     TextField(
-                      controller: tenCtrl,
+                      controller: tenChuDeCtrl,
                       decoration: _inputDecoration(
                         'Nhập tên chủ đề',
                         Icons.label_outline,
@@ -362,11 +429,9 @@ class _ManHinhQuanLyChuDeState
                     const SizedBox(height: 8),
 
                     TextField(
-                      controller: moTaCtrl,
+                      controller: moTaChuDeCtrl,
                       maxLines: 3,
-                      decoration: _inputDecoration(
-                        'Nhập mô tả chủ đề',
-                      ),
+                      decoration: _inputDecoration('Nhập mô tả chủ đề'),
                     ),
 
                     const SizedBox(height: 18),
@@ -378,7 +443,7 @@ class _ManHinhQuanLyChuDeState
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: _mauNenPhu,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -389,9 +454,8 @@ class _ManHinhQuanLyChuDeState
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFD1FAE5),
-                                  borderRadius:
-                                      BorderRadius.circular(12),
+                                  color: _mauNenPhu,
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
                                   iconsList[selectedIconIdx]['icon'],
@@ -417,40 +481,30 @@ class _ManHinhQuanLyChuDeState
                           Wrap(
                             spacing: 10,
                             runSpacing: 10,
-                            children: List.generate(
-                              iconsList.length,
-                              (i) {
-                                final selected =
-                                    selectedIconIdx == i;
+                            children: List.generate(iconsList.length, (i) {
+                              final selected = selectedIconIdx == i;
 
-                                return InkWell(
-                                  onTap: () {
-                                    setStateDialog(() {
-                                      selectedIconIdx = i;
-                                    });
-                                  },
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                  child: Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? xanhDam
-                                          : const Color(0xFFE2E8F0),
-                                      borderRadius:
-                                          BorderRadius.circular(10),
-                                    ),
-                                    child: Icon(
-                                      iconsList[i]['icon'],
-                                      color: selected
-                                          ? Colors.white
-                                          : const Color(0xFF475569),
-                                    ),
+                              return InkWell(
+                                onTap: () {
+                                  setStateDialog(() {
+                                    selectedIconIdx = i;
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    color: selected ? xanhDam : _mauVien,
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                );
-                              },
-                            ),
+                                  child: Icon(
+                                    iconsList[i]['icon'],
+                                    color: selected ? Colors.white : _mauChuPhu,
+                                  ),
+                                ),
+                              );
+                            }),
                           ),
                         ],
                       ),
@@ -461,18 +515,16 @@ class _ManHinhQuanLyChuDeState
                     _buildPopupButtons(
                       cancelText: 'Hủy bỏ',
                       confirmText: 'Cập nhật',
-                      onCancel: () =>
-                          Navigator.pop(dialogContext),
+                      onCancel: () {
+                        Navigator.pop(dialogContext);
+                      },
                       onConfirm: () {
-                        final ten = tenCtrl.text.trim();
+                        final ten = tenChuDeCtrl.text.trim();
 
                         if (ten.isEmpty) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
-                                'Vui lòng nhập tên chủ đề!',
-                              ),
+                              content: Text('Vui lòng nhập tên chủ đề!'),
                             ),
                           );
                           return;
@@ -480,8 +532,9 @@ class _ManHinhQuanLyChuDeState
 
                         Navigator.pop(dialogContext, {
                           'title': ten,
-                          'subtitle': moTaCtrl.text.trim(),
+                          'subtitle': moTaChuDeCtrl.text.trim(),
                           'icon': iconsList[selectedIconIdx]['icon'],
+                          'iconKey': iconsList[selectedIconIdx]['key'],
                         });
                       },
                     ),
@@ -494,23 +547,41 @@ class _ManHinhQuanLyChuDeState
       },
     );
 
-    tenCtrl.dispose();
-    moTaCtrl.dispose();
-
     if (result == null || !mounted) return;
 
+    final int maChuDe = danhSachChuDe[index]['id'] as int;
+
     setState(() {
-      danhSachChuDe[index]['title'] = result['title'];
-      danhSachChuDe[index]['subtitle'] =
-          result['subtitle'].isEmpty
-              ? 'Chưa có mô tả'
-              : result['subtitle'];
-      danhSachChuDe[index]['icon'] = result['icon'];
+      dangXuLy = true;
     });
 
-    hienThongBao('Cập nhật chủ đề thành công!');
-  }
+    try {
+      await chuDeVM.suaChuDe(
+        maChuDe,
+        result['title'].toString(),
+        result['subtitle'].toString(),
+        result['iconKey'].toString(),
+      );
 
+      if (!mounted) return;
+
+      await _taiDanhSachChuDe();
+
+      if (!mounted) return;
+
+      hienThongBao('Cập nhật chủ đề thành công!');
+    } catch (e) {
+      if (!mounted) return;
+
+      hienThongBao('Lỗi cập nhật chủ đề: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          dangXuLy = false;
+        });
+      }
+    }
+  }
 
   Future<void> _hienThiPopupXoaChuDe(int index) async {
     final chuDe = danhSachChuDe[index];
@@ -519,7 +590,7 @@ class _ManHinhQuanLyChuDeState
       context: context,
       builder: (dialogContext) {
         return Dialog(
-          backgroundColor: Colors.white,
+          backgroundColor: _mauThe,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -543,12 +614,12 @@ class _ManHinhQuanLyChuDeState
 
                 const SizedBox(height: 16),
 
-                const Text(
+                Text(
                   'Xóa chủ đề này?',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
 
@@ -556,17 +627,14 @@ class _ManHinhQuanLyChuDeState
 
                 Text.rich(
                   TextSpan(
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF475569),
-                    ),
+                    style: TextStyle(fontSize: 14, color: _mauChuPhu),
                     children: [
                       const TextSpan(text: 'Bạn có chắc muốn xóa '),
                       TextSpan(
                         text: chuDe['title'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                          color: _mauChu,
                         ),
                       ),
                       const TextSpan(text: '?'),
@@ -581,10 +649,12 @@ class _ManHinhQuanLyChuDeState
                   cancelText: 'Hủy',
                   confirmText: 'Xác nhận xóa',
                   isDelete: true,
-                  onCancel: () =>
-                      Navigator.pop(dialogContext, false),
-                  onConfirm: () =>
-                      Navigator.pop(dialogContext, true),
+                  onCancel: () {
+                    Navigator.pop(dialogContext, false);
+                  },
+                  onConfirm: () {
+                    Navigator.pop(dialogContext, true);
+                  },
                 ),
               ],
             ),
@@ -596,54 +666,62 @@ class _ManHinhQuanLyChuDeState
     if (confirm != true || !mounted) return;
 
     setState(() {
-      danhSachChuDe.removeAt(index);
+      dangXuLy = true;
     });
 
-    hienThongBao('Đã xóa chủ đề!');
+    try {
+      final int maChuDe = danhSachChuDe[index]['id'] as int;
+
+      await chuDeVM.xoaChuDe(maChuDe);
+
+      if (!mounted) return;
+
+      await _taiDanhSachChuDe();
+
+      if (!mounted) return;
+
+      hienThongBao('Đã xóa chủ đề thành công!');
+    } catch (e) {
+      if (!mounted) return;
+
+      hienThongBao('Không thể xóa chủ đề: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          dangXuLy = false;
+        });
+      }
+    }
   }
 
-
-
-  Widget _buildPopupHeader(
-    IconData icon,
-    String title,
-    String subtitle,
-  ) {
+  Widget _buildPopupHeader(IconData icon, String title, String subtitle) {
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFFD6E4FF),
+            color: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: xanh,
-            size: 24,
-          ),
+          child: Icon(icon, color: xanh, size: 24),
         ),
+
         const SizedBox(width: 12),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
+                  color: _mauChu,
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF64748B),
-                ),
-              ),
+              Text(subtitle, style: TextStyle(fontSize: 12, color: _mauChuPhu)),
             ],
           ),
         ),
@@ -654,41 +732,26 @@ class _ManHinhQuanLyChuDeState
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF0F172A),
+        color: _mauChu,
       ),
     );
   }
 
-  InputDecoration _inputDecoration(
-    String hint, [
-    IconData? icon,
-  ]) {
+  InputDecoration _inputDecoration(String hint, [IconData? icon]) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
-        fontSize: 13,
-      ),
-      prefixIcon: icon == null
-          ? null
-          : Icon(
-              icon,
-              color: const Color(0xFF64748B),
-              size: 20,
-            ),
+      hintStyle: TextStyle(color: _mauChuPhu, fontSize: 13),
+      prefixIcon: icon == null ? null : Icon(icon, color: _mauChuPhu, size: 20),
       filled: true,
-      fillColor: const Color(0xFFF1F5F9),
+      fillColor: _mauNenPhu,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 13,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     );
   }
 
@@ -705,7 +768,7 @@ class _ManHinhQuanLyChuDeState
           child: TextButton(
             onPressed: onCancel,
             style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFFE9EEF6),
+              backgroundColor: _mauNenPhu,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -713,10 +776,7 @@ class _ManHinhQuanLyChuDeState
             ),
             child: Text(
               cancelText,
-              style: const TextStyle(
-                color: Color(0xFF334155),
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: _mauChuPhu, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -727,9 +787,7 @@ class _ManHinhQuanLyChuDeState
           child: ElevatedButton(
             onPressed: onConfirm,
             style: ElevatedButton.styleFrom(
-              backgroundColor: isDelete
-                  ? const Color(0xFFDC2626)
-                  : xanh,
+              backgroundColor: isDelete ? const Color(0xFFDC2626) : xanh,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -752,26 +810,17 @@ class _ManHinhQuanLyChuDeState
 
   void hienThongBao(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
-
-  // =========================
-  // GIAO DIỆN CHÍNH
-  // =========================
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: _mauNen,
 
       appBar: buildAdminAppBar(
-        title: _isTopicTab
-            ? 'Chủ Đề Câu Hỏi'
-            : 'Câu Hỏi',
+        title: _isTopicTab ? 'Chủ Đề Câu Hỏi' : 'Câu Hỏi',
       ),
 
       body: Column(
@@ -781,7 +830,7 @@ class _ManHinhQuanLyChuDeState
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFFE9EEF6),
+                color: _mauNenPhu,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Row(
@@ -794,6 +843,8 @@ class _ManHinhQuanLyChuDeState
                       setState(() {
                         _isTopicTab = true;
                       });
+
+                      _taiDanhSachChuDe();
                     },
                   ),
 
@@ -815,7 +866,7 @@ class _ManHinhQuanLyChuDeState
           Expanded(
             child: _isTopicTab
                 ? _buildTopicList()
-                : const ManHinhQuanLyCauHoiDapAn(),
+                : ManHinhQuanLyCauHoiDapAn(onDuLieuThayDoi: _taiDanhSachChuDe),
           ),
         ],
       ),
@@ -840,14 +891,10 @@ class _ManHinhQuanLyChuDeState
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 18,
-                color: selected
-                    ? Colors.white
-                    : const Color(0xFF475569),
-              ),
+              Icon(icon, size: 18, color: selected ? Colors.white : _mauChuPhu),
+
               const SizedBox(width: 7),
+
               Flexible(
                 child: Text(
                   title,
@@ -855,9 +902,7 @@ class _ManHinhQuanLyChuDeState
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: selected
-                        ? Colors.white
-                        : const Color(0xFF475569),
+                    color: selected ? Colors.white : _mauChuPhu,
                   ),
                 ),
               ),
@@ -868,10 +913,6 @@ class _ManHinhQuanLyChuDeState
     );
   }
 
-  // =========================
-  // DANH SÁCH CHỦ ĐỀ
-  // =========================
-
   Widget _buildTopicList() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -879,13 +920,13 @@ class _ManHinhQuanLyChuDeState
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Danh mục chính',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
               ),
@@ -896,12 +937,12 @@ class _ManHinhQuanLyChuDeState
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD6E4FF),
+                  color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   '${danhSachChuDe.length} chủ đề',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: xanh,
@@ -916,7 +957,7 @@ class _ManHinhQuanLyChuDeState
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _hienThiPopupThemChuDe,
+              onPressed: dangXuLy ? null : _hienThiPopupThemChuDe,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1D6CE0),
                 foregroundColor: Colors.white,
@@ -928,51 +969,69 @@ class _ManHinhQuanLyChuDeState
               icon: const Icon(Icons.add_circle_outline),
               label: const Text(
                 'Thêm chủ đề',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
               ),
             ),
           ),
 
           const SizedBox(height: 14),
 
-          if (danhSachChuDe.isEmpty)
+          if (dangTaiDuLieu)
             const Padding(
               padding: EdgeInsets.all(30),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (loiTaiDuLieu != null)
+            Padding(
+              padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  Icon(
-                    Icons.folder_open,
-                    size: 50,
-                    color: Color(0xFF94A3B8),
-                  ),
-                  SizedBox(height: 10),
+                  const Icon(Icons.error_outline, size: 45, color: Colors.red),
+
+                  const SizedBox(height: 10),
+
                   Text(
-                    'Chưa có chủ đề nào',
-                    style: TextStyle(
-                      color: Color(0xFF64748B),
-                    ),
+                    'Không tải được chủ đề:\n$loiTaiDuLieu',
+                    textAlign: TextAlign.center,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  ElevatedButton.icon(
+                    onPressed: _taiDanhSachChuDe,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Thử lại'),
                   ),
                 ],
               ),
-            ),
+            )
+          else if (danhSachChuDe.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(30),
+              child: Column(
+                children: [
+                  Icon(Icons.folder_open, size: 50, color: _mauChuPhu),
 
-          ...List.generate(
-            danhSachChuDe.length,
-            (index) {
+                  const SizedBox(height: 10),
+
+                  Text(
+                    'Chưa có chủ đề nào',
+                    style: TextStyle(color: _mauChuPhu),
+                  ),
+                ],
+              ),
+            )
+          else
+            ...List.generate(danhSachChuDe.length, (index) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _buildTopicCard(index),
               );
-            },
-          ),
+            }),
         ],
       ),
     );
   }
-
 
   Widget _buildTopicCard(int index) {
     final item = danhSachChuDe[index];
@@ -980,11 +1039,9 @@ class _ManHinhQuanLyChuDeState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _mauThe,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFE2E8F0),
-        ),
+        border: Border.all(color: _mauVien),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -996,11 +1053,7 @@ class _ManHinhQuanLyChuDeState
               color: item['iconBg'],
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              item['icon'],
-              color: item['iconColor'],
-              size: 24,
-            ),
+            child: Icon(item['icon'], color: item['iconColor'], size: 24),
           ),
 
           const SizedBox(width: 12),
@@ -1011,10 +1064,10 @@ class _ManHinhQuanLyChuDeState
               children: [
                 Text(
                   item['title'],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: _mauChu,
                   ),
                 ),
 
@@ -1022,9 +1075,9 @@ class _ManHinhQuanLyChuDeState
 
                 Text(
                   item['subtitle'],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF475569),
+                    color: _mauChuPhu,
                     height: 1.4,
                   ),
                 ),
@@ -1033,35 +1086,32 @@ class _ManHinhQuanLyChuDeState
 
                 Row(
                   children: [
-                    const Icon(
-                      Icons.tag,
-                      size: 13,
-                      color: Color(0xFF64748B),
-                    ),
+                    Icon(Icons.tag, size: 13, color: _mauChuPhu),
+
                     const SizedBox(width: 4),
+
                     Text(
                       item['code'],
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                      ),
+                      style: TextStyle(fontSize: 11, color: _mauChuPhu),
                     ),
 
                     const SizedBox(width: 10),
 
-                    const Icon(
+                    Icon(
                       Icons.format_list_numbered,
                       size: 13,
-                      color: Color(0xFF334155),
+                      color: _mauChuPhu,
                     ),
+
                     const SizedBox(width: 4),
+
                     Flexible(
                       child: Text(
                         item['count'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF334155),
+                          color: _mauChuPhu,
                         ),
                       ),
                     ),
@@ -1077,27 +1127,15 @@ class _ManHinhQuanLyChuDeState
             children: [
               IconButton(
                 visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(
-                  minWidth: 34,
-                  minHeight: 34,
-                ),
-                onPressed: () =>
-                    _hienThiPopupSuaChuDe(index),
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  size: 20,
-                  color: Color(0xFF334155),
-                ),
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                onPressed: dangXuLy ? null : () => _hienThiPopupSuaChuDe(index),
+                icon: Icon(Icons.edit_outlined, size: 20, color: _mauChuPhu),
               ),
 
               IconButton(
                 visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(
-                  minWidth: 34,
-                  minHeight: 34,
-                ),
-                onPressed: () =>
-                    _hienThiPopupXoaChuDe(index),
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                onPressed: dangXuLy ? null : () => _hienThiPopupXoaChuDe(index),
                 icon: const Icon(
                   Icons.delete_outline,
                   size: 20,

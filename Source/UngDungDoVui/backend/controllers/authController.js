@@ -1,4 +1,3 @@
-
 const AuthService = require('../services/authService');
 
 class AuthController {
@@ -35,7 +34,7 @@ class AuthController {
             });
 
         } catch (error) {
-            return res.status(400).json({
+            return res.status(error.statusCode || 400).json({
                 success: false,
                 message: error.message
             });
@@ -46,13 +45,6 @@ class AuthController {
     static async dangNhap(req, res) {
         try {
             const { tenTaiKhoan, matKhau } = req.body;
-
-            if (!tenTaiKhoan || !matKhau) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Vui lòng nhập đầy đủ tài khoản và mật khẩu!'
-                });
-            }
 
             const ketQua = await AuthService.dangNhap(
                 tenTaiKhoan,
@@ -66,9 +58,19 @@ class AuthController {
             });
 
         } catch (error) {
-            return res.status(401).json({
+            // Phân biệt lỗi nghiệp vụ (400/401/403) và lỗi hệ thống/CSDL (500)
+            if (error.statusCode) {
+                return res.status(error.statusCode).json({
+                    success: false,
+                    field: error.field || null,
+                    message: error.message
+                });
+            }
+
+            console.error('Lỗi hệ thống khi đăng nhập:', error);
+            return res.status(500).json({
                 success: false,
-                message: error.message
+                message: 'Lỗi hệ thống hoặc mất kết nối cơ sở dữ liệu. Vui lòng thử lại!'
             });
         }
     }
@@ -100,7 +102,7 @@ class AuthController {
             });
 
         } catch (error) {
-            return res.status(400).json({
+            return res.status(error.statusCode || 400).json({
                 success: false,
                 message: error.message
             });
@@ -139,9 +141,42 @@ class AuthController {
         } catch (error) {
             console.error('Lỗi đổi mật khẩu:', error);
 
-            return res.status(401).json({
+            return res.status(error.statusCode || 401).json({
                 success: false,
                 message: 'Xác minh không thành công hoặc không thể đổi mật khẩu!'
+            });
+        }
+    }
+
+    // ĐỔI MẬT KHẨU TRONG HỒ SƠ
+    static async doiMatKhauHoSo(req, res) {
+        try {
+            const { maNguoiDung, matKhauCu, matKhauMoi } = req.body;
+
+            if (!maNguoiDung || !matKhauCu || !matKhauMoi) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Vui lòng nhập đầy đủ thông tin!'
+                });
+            }
+
+            await AuthService.doiMatKhauHoSo(
+                maNguoiDung,
+                matKhauCu,
+                matKhauMoi
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Đổi mật khẩu thành công!'
+            });
+
+        } catch (error) {
+            return res.status(error.statusCode || 500).json({
+                success: false,
+                message: error.statusCode
+                    ? error.message
+                    : 'Không thể đổi mật khẩu. Vui lòng thử lại!'
             });
         }
     }

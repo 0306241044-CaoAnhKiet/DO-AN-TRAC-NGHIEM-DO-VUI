@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/viewmodels/nguoi_dung/thong_tin_ca_nhan.dart';
+import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
 
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_cai_dat.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/chinh_sua_thong_tin.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -18,10 +20,11 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   final ThongTinCaNhanViewModel _viewModel = ThongTinCaNhanViewModel();
 
   final TextEditingController _matKhauMoiController = TextEditingController();
-
   final TextEditingController _xacNhanMatKhauController =
       TextEditingController();
+  final TextEditingController _matKhauCuController = TextEditingController();
 
+  bool _anMatKhauCu = true;
   bool _anMatKhauMoi = true;
   bool _anXacNhanMatKhau = true;
 
@@ -37,79 +40,144 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
 
   Color get mauChuPhu => _isDark ? Colors.white70 : const Color(0xFF454557);
 
-  NguoiDungModel get nguoiDung => _viewModel.nguoiDung;
+  Color get vien => _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6);
+
+  NguoiDung get nguoiDung => _viewModel.nguoiDung!;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final maNguoiDung = DangNhapViewModel.maNguoiDungHienTai;
+
+    if (maNguoiDung != null) {
+      _viewModel.layThongTinHoSo(maNguoiDung);
+    }
+  }
 
   @override
   void dispose() {
+    _matKhauCuController.dispose();
     _matKhauMoiController.dispose();
     _xacNhanMatKhauController.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: nen,
-      appBar: AppBar(
-        backgroundColor: nenThe,
-        elevation: 1,
-        centerTitle: true,
-        title: Text(
-          'Thông tin cá nhân',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: chu,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              );
-            },
-            icon: Icon(Icons.settings, size: 36, color: chu),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(40, 0, 40, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _thongTinNguoiDung(),
-              const SizedBox(height: 52),
+    return AnimatedBuilder(
+      animation: _viewModel,
+      builder: (context, child) {
+        return Scaffold(
+          backgroundColor: nen,
 
-              _tieuDe('Thành tích thi đấu', Icons.auto_graph),
-              const SizedBox(height: 12),
-
-              _theTongDiem(),
-              const SizedBox(height: 12),
-
-              _thongKe(),
-              const SizedBox(height: 0),
-
-              _lichSuTraLoi(),
-              const SizedBox(height: 26),
-
-              _tieuDe('Tài khoản & Bảo mật', Icons.manage_accounts),
-              const SizedBox(height: 18),
-
-              _chinhSuaThongTin(),
-              const SizedBox(height: 18),
-
-              _doiMatKhau(),
-              const SizedBox(height: 28),
-
-              _nutDangXuat(),
+          appBar: AppBar(
+            backgroundColor: nenThe,
+            elevation: 1,
+            centerTitle: true,
+            iconTheme: IconThemeData(color: chu),
+            title: Text(
+              'Thông tin cá nhân',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: chu,
+              ),
+            ),
+            actions: [
+              IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SettingsScreen(),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.settings, size: 36, color: chu),
+              ),
+              const SizedBox(width: 8),
             ],
           ),
-        ),
-      ),
+
+          body: _viewModel.dangTai
+              ? const Center(child: CircularProgressIndicator())
+              : _viewModel.nguoiDung == null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 50,
+                          color: Colors.red,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _viewModel.loi ?? 'Không tìm thấy thông tin hồ sơ!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 15, color: chu),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: () {
+                            final maNguoiDung =
+                                DangNhapViewModel.maNguoiDungHienTai;
+
+                            if (maNguoiDung != null) {
+                              _viewModel.layThongTinHoSo(maNguoiDung);
+                            } else {
+                              _thongBao(
+                                'Không tìm thấy mã người dùng đăng nhập!',
+                              );
+                            }
+                          },
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(40, 0, 40, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _thongTinNguoiDung(),
+                        const SizedBox(height: 52),
+
+                        _tieuDe('Thành tích thi đấu', Icons.auto_graph),
+                        const SizedBox(height: 12),
+
+                        _theTongDiem(),
+                        const SizedBox(height: 12),
+
+                        _thongKe(),
+                        const SizedBox(height: 0),
+
+                        _lichSuTraLoi(),
+                        const SizedBox(height: 26),
+
+                        _tieuDe('Tài khoản & Bảo mật', Icons.manage_accounts),
+                        const SizedBox(height: 18),
+
+                        _chinhSuaThongTin(),
+                        const SizedBox(height: 18),
+
+                        _doiMatKhau(),
+                        const SizedBox(height: 28),
+
+                        _nutDangXuat(),
+                      ],
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 
@@ -165,11 +233,17 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                 ),
                 child: ClipOval(
                   child: nguoiDung.anhDaiDien.isNotEmpty
-                      ? Image.asset(
-                          nguoiDung.anhDaiDien,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _anhMacDinh(),
-                        )
+                      ? nguoiDung.anhDaiDien.startsWith('http')
+                            ? Image.network(
+                                nguoiDung.anhDaiDien,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _anhMacDinh(),
+                              )
+                            : Image.asset(
+                                nguoiDung.anhDaiDien,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _anhMacDinh(),
+                              )
                       : _anhMacDinh(),
                 ),
               ),
@@ -273,10 +347,12 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                             ),
                             Text(
                               nguoiDung.capBac,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF9B6500),
+                                color: _isDark
+                                    ? const Color(0xFFFFD180)
+                                    : const Color(0xFF9B6500),
                               ),
                             ),
                           ],
@@ -388,7 +464,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                     Icon(Icons.trending_up, color: Colors.white70, size: 16),
                     SizedBox(width: 4),
                     Text(
-                      'Top 5% đấu sĩ xuất sắc',
+                      'Chiến binh tri thức xuất sắc',
                       style: TextStyle(fontSize: 14, color: Colors.white70),
                     ),
                   ],
@@ -415,7 +491,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: nen,
+        color: nenThe,
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withOpacity(0.12),
@@ -432,7 +508,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
               const Color(0xFF176C27),
               const Color(0xFFCDE1D9),
               'Tỷ lệ trúng',
-              '${nguoiDung.tyLeDung}%',
+              '${nguoiDung.tyLeDung.toStringAsFixed(1)}%',
             ),
           ),
           Expanded(
@@ -468,12 +544,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6),
-            width: 3,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: vien, width: 3)),
       ),
       child: Column(
         children: [
@@ -498,7 +569,9 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             style: TextStyle(
               fontSize: 21,
               fontWeight: FontWeight.bold,
-              color: mau,
+              color: _isDark && mau == const Color(0xFF176C27)
+                  ? const Color(0xFF81C784)
+                  : mau,
             ),
           ),
         ],
@@ -520,14 +593,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         height: 70,
         decoration: BoxDecoration(
           color: nenThe,
-          border: Border(
-            bottom: BorderSide(
-              color: _isDark
-                  ? const Color(0xFF555555)
-                  : const Color(0xFFCBD7E6),
-              width: 3,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: vien, width: 3)),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.15),
@@ -558,21 +624,33 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   // CHỈNH SỬA THÔNG TIN
   Widget _chinhSuaThongTin() {
     return InkWell(
-      onTap: () {
-        _thongBao('Chức năng chỉnh sửa thông tin cá nhân');
+      onTap: () async {
+        final ketQua = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ManHinhChinhSuaThongTin(
+              tenHienThi: nguoiDung.hoTen,
+              soDienThoai: nguoiDung.soDienThoai,
+              anhDaiDien: nguoiDung.anhDaiDien,
+            ),
+          ),
+        );
+
+        if (!mounted) return;
+
+        if (ketQua == true) {
+          final maNguoiDung = DangNhapViewModel.maNguoiDungHienTai;
+
+          if (maNguoiDung != null) {
+            await _viewModel.layThongTinHoSo(maNguoiDung);
+          }
+        }
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
           color: nenThe,
-          border: Border(
-            bottom: BorderSide(
-              color: _isDark
-                  ? const Color(0xFF555555)
-                  : const Color(0xFFCBD7E6),
-              width: 3,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: vien, width: 3)),
         ),
         child: Row(
           children: [
@@ -592,7 +670,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Tên, ngày sinh, email liên hệ',
+                    'Tên hiển thị, số điện thoại',
                     style: TextStyle(fontSize: 14, color: mauChuPhu),
                   ),
                 ],
@@ -612,12 +690,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
       decoration: BoxDecoration(
         color: nenThe,
-        border: Border(
-          bottom: BorderSide(
-            color: _isDark ? const Color(0xFF555555) : const Color(0xFFCBD7E6),
-            width: 3,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: vien, width: 3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -648,7 +721,23 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
+          _nhanMatKhau('Mật khẩu hiện tại'),
+          const SizedBox(height: 5),
+          _oNhapMatKhau(
+            _matKhauCuController,
+            'Nhập mật khẩu hiện tại',
+            _anMatKhauCu,
+            () {
+              setState(() {
+                _anMatKhauCu = !_anMatKhauCu;
+              });
+            },
+          ),
+
+          const SizedBox(height: 10),
 
           _nhanMatKhau('Mật khẩu mới'),
           const SizedBox(height: 5),
@@ -684,27 +773,40 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
             width: double.infinity,
             height: 52,
             child: ElevatedButton(
-              onPressed: _xuLyDoiMatKhau,
+              onPressed: _viewModel.dangDoiMatKhau ? null : _xuLyDoiMatKhau,
               style: ElevatedButton.styleFrom(
                 backgroundColor: xanh,
                 foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.grey,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                   side: const BorderSide(color: Color(0xFF172B69), width: 3),
                 ),
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.key, size: 18),
-                  SizedBox(width: 7),
-                  Text(
-                    'Đổi mật khẩu',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
+              child: _viewModel.dangDoiMatKhau
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.key, size: 18),
+                        SizedBox(width: 7),
+                        Text(
+                          'Đổi mật khẩu',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ],
@@ -766,8 +868,16 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   }
 
   // XỬ LÝ ĐỔI MẬT KHẨU
-  void _xuLyDoiMatKhau() {
+  Future<void> _xuLyDoiMatKhau() async {
+    final maNguoiDung = DangNhapViewModel.maNguoiDungHienTai;
+
+    if (maNguoiDung == null) {
+      _thongBao('Không tìm thấy mã người dùng!');
+      return;
+    }
+
     final ketQua = _viewModel.kiemTraMatKhau(
+      matKhauCu: _matKhauCuController.text,
       matKhauMoi: _matKhauMoiController.text,
       xacNhanMatKhau: _xacNhanMatKhauController.text,
     );
@@ -777,7 +887,23 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
       return;
     }
 
-    _thongBao('Thông tin hợp lệ. Chức năng cập nhật đang chờ kết nối API.');
+    final thanhCong = await _viewModel.doiMatKhau(
+      maNguoiDung: maNguoiDung,
+      matKhauCu: _matKhauCuController.text,
+      matKhauMoi: _matKhauMoiController.text,
+    );
+
+    if (!mounted) return;
+
+    if (thanhCong) {
+      _matKhauCuController.clear();
+      _matKhauMoiController.clear();
+      _xacNhanMatKhauController.clear();
+
+      _thongBao('Đổi mật khẩu thành công!');
+    } else {
+      _thongBao(_viewModel.loiDoiMatKhau ?? 'Không thể đổi mật khẩu!');
+    }
   }
 
   // ĐĂNG XUẤT
@@ -789,7 +915,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
         onPressed: _xacNhanDangXuat,
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFEF6265),
-          foregroundColor: Colors.black,
+          foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
@@ -816,8 +942,12 @@ void _xacNhanDangXuat() {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Đăng xuất'),
-          content: const Text('Bạn có chắc chắn muốn đăng xuất không?'),
+          backgroundColor: nenThe,
+          title: Text('Đăng xuất', style: TextStyle(color: chu)),
+          content: Text(
+            'Bạn có chắc chắn muốn đăng xuất không?',
+            style: TextStyle(color: mauChuPhu),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
