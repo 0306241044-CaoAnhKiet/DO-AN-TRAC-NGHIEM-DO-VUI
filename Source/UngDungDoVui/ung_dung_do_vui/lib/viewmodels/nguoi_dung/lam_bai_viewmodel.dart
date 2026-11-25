@@ -547,6 +547,54 @@ class LamBaiViewModel extends ChangeNotifier {
     throw Exception(body['message'] ?? 'Không tải được chi tiết bài làm.');
   }
 
+  // ==================== LẤY GHI CHÚ BÀI LÀM ====================
+
+  static Future<String?> layGhiChuTheoMaBaiLam(int maBaiLam) async {
+    final baseUri = Uri.parse(ApiConfig.baseUrl);
+
+    final baseSegments = baseUri.pathSegments
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    final uri = baseUri.replace(
+      pathSegments: [
+        ...baseSegments,
+        'bai-lam',
+        'ghi-chu',
+        maBaiLam.toString(),
+      ],
+    );
+
+    final token = DiemDanhViewModel.instance.token;
+
+    final response = await http
+        .get(
+          uri,
+          headers: {
+            'Accept': 'application/json',
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
+          },
+        )
+        .timeout(const Duration(seconds: 15));
+
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode == 200) {
+      final data = body['data'];
+
+      if (data == null) return null;
+
+      if (data is Map<String, dynamic>) {
+        return (data['noiDungGhiChu'] ?? data['NoiDungGhiChu']) as String?;
+      }
+
+      return null;
+    }
+
+    throw Exception(body['message'] ?? 'Không tải được ghi chú.');
+  }
+
   @override
   void dispose() {
     _timer?.cancel();

@@ -1,17 +1,31 @@
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import '../../config/api_config.dart';
 import '../../models/diem_so.dart';
 import '../../models/lich_su.dart';
+import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 import 'man_hinh_lam_bai.dart';
 import 'man_hinh_xem_lai_ket_qua.dart';
 
-class ManHinhKetQua extends StatelessWidget {
+class ManHinhKetQua extends StatefulWidget {
   final KetQuaLamBai ketQua;
 
-  const ManHinhKetQua({
-    super.key,
-    required this.ketQua,
-  });
+  const ManHinhKetQua({super.key, required this.ketQua});
+
+  @override
+  State<ManHinhKetQua> createState() => _ManHinhKetQuaState();
+}
+
+class _ManHinhKetQuaState extends State<ManHinhKetQua> {
+  KetQuaLamBai get ketQua => widget.ketQua;
+
+  final TextEditingController _ghiChuController = TextEditingController();
+
+  bool _dangGuiGhiChu = false;
+  bool _daGuiGhiChu = false;
 
   String _dinhDangThoiGian(int giayTong) {
     final int phut = giayTong ~/ 60;
@@ -24,53 +38,141 @@ class ManHinhKetQua extends StatelessWidget {
     return giaTri.toString();
   }
 
+  Future<void> _guiGhiChu() async {
+    final String noiDung = _ghiChuController.text.trim();
+
+    if (noiDung.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng nhập nội dung góp ý!')),
+      );
+      return;
+    }
+
+    final int? maBaiLam = ketQua.maBaiLam;
+
+    final int? maNguoiDung = DangNhapViewModel.maNguoiDungHienTai;
+
+    if (maBaiLam == null || maBaiLam <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không tìm thấy mã bài làm!')),
+      );
+      return;
+    }
+
+    if (maNguoiDung == null || maNguoiDung <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không tìm thấy người dùng!')),
+      );
+      return;
+    }
+
+    setState(() {
+      _dangGuiGhiChu = true;
+    });
+
+    try {
+      final uri = Uri.parse('${ApiConfig.baseUrl}/bai-lam/ghi-chu');
+
+      final response = await http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({
+              'maBaiLam': maBaiLam,
+              'maNguoiDung': maNguoiDung,
+              'noiDungGhiChu': noiDung,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+
+      final dynamic data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (!mounted) return;
+
+        setState(() {
+          _daGuiGhiChu = true;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gửi đánh giá thành công!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        final String loi = data is Map
+            ? (data['message']?.toString() ?? 'Không thể gửi đánh giá.')
+            : 'Không thể gửi đánh giá.';
+
+        throw Exception(loi);
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gửi đánh giá thất bại: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _dangGuiGhiChu = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _ghiChuController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bool isDark =
-        Theme.of(context).brightness == Brightness.dark;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final Color mauNen =
-        isDark ? const Color(0xFF181818) : const Color(0xFFF2F4F8);
-    final Color mauThe =
-        isDark ? const Color(0xFF292929) : Colors.white;
-    final Color mauChu =
-        isDark ? Colors.white : const Color(0xFF1E293B);
-    final Color mauChuPhu =
-        isDark ? Colors.white70 : const Color(0xFF64748B);
-    final Color mauNenPhu =
-        isDark ? const Color(0xFF26364A) : const Color(0xFFDBEAFE);
+    final Color mauNen = isDark
+        ? const Color(0xFF181818)
+        : const Color(0xFFF2F4F8);
+    final Color mauThe = isDark ? const Color(0xFF292929) : Colors.white;
+    final Color mauChu = isDark ? Colors.white : const Color(0xFF1E293B);
+    final Color mauChuPhu = isDark ? Colors.white70 : const Color(0xFF64748B);
+    final Color mauNenPhu = isDark
+        ? const Color(0xFF26364A)
+        : const Color(0xFFDBEAFE);
 
-    final String chuoiDiemHienThi =
-        _dinhDangCoDau(ketQua.tongDiemDatDuoc);
+    final String chuoiDiemHienThi = _dinhDangCoDau(ketQua.tongDiemDatDuoc);
 
-    final Color mauDiemHienThi =
-        ketQua.tongDiemDatDuoc < 0
-            ? const Color(0xFFDC2626)
-            : const Color(0xFF2563EB);
+    final Color mauDiemHienThi = ketQua.tongDiemDatDuoc < 0
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF2563EB);
 
-    final String chuoiThayDoiCapBac =
-        ketQua.diemCapBacThayDoi == 0
-            ? ''
-            : ' (${_dinhDangCoDau(ketQua.diemCapBacThayDoi)})';
+    final String chuoiThayDoiCapBac = ketQua.diemCapBacThayDoi == 0
+        ? ''
+        : ' (${_dinhDangCoDau(ketQua.diemCapBacThayDoi)})';
 
-    final Color mauThayDoiCapBac =
-        ketQua.diemCapBacThayDoi > 0
-            ? const Color(0xFF16A34A)
-            : ketQua.diemCapBacThayDoi < 0
-                ? const Color(0xFFDC2626)
-                : const Color(0xFF64748B);
+    final Color mauThayDoiCapBac = ketQua.diemCapBacThayDoi > 0
+        ? const Color(0xFF16A34A)
+        : ketQua.diemCapBacThayDoi < 0
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF64748B);
 
-    final String chuoiThayDoiChuDe =
-        ketQua.tongDiemDatDuoc == 0
-            ? ''
-            : ' (${_dinhDangCoDau(ketQua.tongDiemDatDuoc)})';
+    final String chuoiThayDoiChuDe = ketQua.tongDiemDatDuoc == 0
+        ? ''
+        : ' (${_dinhDangCoDau(ketQua.tongDiemDatDuoc)})';
 
-    final Color mauThayDoiChuDe =
-        ketQua.tongDiemDatDuoc > 0
-            ? const Color(0xFF16A34A)
-            : ketQua.tongDiemDatDuoc < 0
-                ? const Color(0xFFDC2626)
-                : const Color(0xFF64748B);
+    final Color mauThayDoiChuDe = ketQua.tongDiemDatDuoc > 0
+        ? const Color(0xFF16A34A)
+        : ketQua.tongDiemDatDuoc < 0
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF64748B);
 
     return Scaffold(
       backgroundColor: mauNen,
@@ -78,18 +180,13 @@ class ManHinhKetQua extends StatelessWidget {
         backgroundColor: mauThe,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: mauChu,
-            size: 20,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: mauChu, size: 20),
           onPressed: () =>
               Navigator.popUntil(context, (route) => route.isFirst),
         ),
         titleSpacing: 0,
         title: GestureDetector(
-          onTap: () =>
-              Navigator.popUntil(context, (route) => route.isFirst),
+          onTap: () => Navigator.popUntil(context, (route) => route.isFirst),
           child: Text(
             'Quay lại trang chủ',
             style: TextStyle(
@@ -114,8 +211,7 @@ class ManHinhKetQua extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFF59E0B)
-                          .withValues(alpha: 0.25),
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
                       blurRadius: 14,
                       offset: const Offset(0, 6),
                     ),
@@ -133,9 +229,7 @@ class ManHinhKetQua extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
-                  color: ketQua.biXuThua
-                      ? const Color(0xFFDC2626)
-                      : mauChu,
+                  color: ketQua.biXuThua ? const Color(0xFFDC2626) : mauChu,
                 ),
               ),
               const SizedBox(height: 14),
@@ -167,12 +261,13 @@ class ManHinhKetQua extends StatelessWidget {
                             width: 122,
                             height: 122,
                             child: CircularProgressIndicator(
-                              value: (ketQua.doChuanXacPhanTram / 100)
-                                  .clamp(0.0, 1.0),
+                              value: (ketQua.doChuanXacPhanTram / 100).clamp(
+                                0.0,
+                                1.0,
+                              ),
                               strokeWidth: 11,
                               backgroundColor: mauNenPhu,
-                              valueColor:
-                                  const AlwaysStoppedAnimation<Color>(
+                              valueColor: const AlwaysStoppedAnimation<Color>(
                                 Color(0xFF2563EB),
                               ),
                             ),
@@ -257,6 +352,151 @@ class ManHinhKetQua extends StatelessWidget {
 
               const SizedBox(height: 16),
 
+              // ĐÁNH GIÁ BÀI THI
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: mauThe,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFF1DFA7),
+                    width: 1.2,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.star_border_rounded,
+                          size: 19,
+                          color: mauChu,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'ĐÁNH GIÁ BÀI THI',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: mauChu,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF1CD),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Góp ý nhanh',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFAD7414),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Bạn cảm thấy độ khó và nội dung bài thi thế nào?',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: mauChu,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            readOnly: _daGuiGhiChu,
+                            controller: _ghiChuController,
+                            maxLines: null,
+                            minLines: 1,
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.newline,
+                            textCapitalization: TextCapitalization.sentences,
+                            autocorrect: true,
+                            enableSuggestions: true,
+                            decoration: InputDecoration(
+                              hintText: 'Chia sẻ thêm cảm nghĩ của bạn...',
+                              hintStyle: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF9AA6BB),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 13,
+                                vertical: 10,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE5E8EF),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE5E8EF),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          height: 36,
+                          child: ElevatedButton(
+                            onPressed: (_dangGuiGhiChu || _daGuiGhiChu)
+                                ? null
+                                : _guiGhiChu,
+                            style: ElevatedButton.styleFrom(
+                              disabledBackgroundColor: Colors.grey,
+                              disabledForegroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: _dangGuiGhiChu
+                                ? const SizedBox(
+                                    width: 15,
+                                    height: 15,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Gửi',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
               // CHI TIẾT VÒNG THI
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -297,8 +537,7 @@ class ManHinhKetQua extends StatelessWidget {
                     icon: Icons.check_rounded,
                     iconBg: const Color(0xFF14532D),
                     iconColor: Colors.white,
-                    value:
-                        '${ketQua.soCauDung}/${ketQua.tongSoCau}',
+                    value: '${ketQua.soCauDung}/${ketQua.tongSoCau}',
                     label: 'Câu trả lời đúng',
                     mauThe: mauThe,
                     mauChu: mauChu,
@@ -318,9 +557,7 @@ class ManHinhKetQua extends StatelessWidget {
                     icon: Icons.timer_rounded,
                     iconBg: const Color(0xFFDBEAFE),
                     iconColor: const Color(0xFF2563EB),
-                    value: _dinhDangThoiGian(
-                      ketQua.thoiGianLamGiay,
-                    ),
+                    value: _dinhDangThoiGian(ketQua.thoiGianLamGiay),
                     label: 'Thời gian hoàn thành',
                     mauThe: mauThe,
                     mauChu: mauChu,
@@ -330,8 +567,7 @@ class ManHinhKetQua extends StatelessWidget {
                     icon: Icons.speed_rounded,
                     iconBg: const Color(0xFFFED7AA),
                     iconColor: const Color(0xFFEA580C),
-                    value:
-                        '${ketQua.tocDoTrungBinhGiay.toStringAsFixed(1)}s',
+                    value: '${ketQua.tocDoTrungBinhGiay.toStringAsFixed(1)}s',
                     label: 'Tốc độ TB/câu',
                     mauThe: mauThe,
                     mauChu: mauChu,
@@ -414,8 +650,7 @@ class ManHinhKetQua extends StatelessWidget {
                             tongDiem: ketQua.tongDiemDatDuoc,
                             soCauDung: ketQua.soCauDung,
                             tongSoCau: ketQua.tongSoCau,
-                            chuoiComboCaoNhat:
-                                ketQua.chuoiComboCaoNhat,
+                            chuoiComboCaoNhat: ketQua.chuoiComboCaoNhat,
                             thoiGianHoanThanh: Duration(
                               seconds: ketQua.thoiGianLamGiay,
                             ),
@@ -462,9 +697,7 @@ class ManHinhKetQua extends StatelessWidget {
                               '(${ketQua.soCauDung}/${ketQua.tongSoCau} câu đúng)!';
 
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(noiDungChiaSe),
-                            ),
+                            SnackBar(content: Text(noiDungChiaSe)),
                           );
                         },
                         icon: Icon(
@@ -546,11 +779,7 @@ class ManHinhKetQua extends StatelessWidget {
         CircleAvatar(
           radius: 14,
           backgroundColor: iconBg,
-          child: Icon(
-            icon,
-            color: iconColor,
-            size: 17,
-          ),
+          child: Icon(icon, color: iconColor, size: 17),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -594,10 +823,7 @@ class ManHinhKetQua extends StatelessWidget {
     required Color mauChuPhu,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: mauThe,
         borderRadius: BorderRadius.circular(16),
@@ -607,11 +833,7 @@ class ManHinhKetQua extends StatelessWidget {
           CircleAvatar(
             radius: 15,
             backgroundColor: iconBg,
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 17,
-            ),
+            child: Icon(icon, color: iconColor, size: 17),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -658,10 +880,7 @@ class ManHinhKetQua extends StatelessWidget {
     Color deltaColor = const Color(0xFF64748B),
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: mauThe,
         borderRadius: BorderRadius.circular(16),
@@ -671,11 +890,7 @@ class ManHinhKetQua extends StatelessWidget {
           SizedBox(
             width: 30,
             height: 30,
-            child: Icon(
-              icon,
-              color: const Color(0xFFF59E0B),
-              size: 28,
-            ),
+            child: Icon(icon, color: const Color(0xFFF59E0B), size: 28),
           ),
           const SizedBox(width: 10),
           Expanded(

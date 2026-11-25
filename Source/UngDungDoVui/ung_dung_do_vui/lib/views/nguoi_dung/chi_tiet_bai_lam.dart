@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../models/diem_so.dart';
@@ -8,11 +7,8 @@ class ChiTietBaiLam extends StatefulWidget {
   final KetQuaVongThi? ketQua;
   final int? maBaiLam;
 
-  const ChiTietBaiLam({
-    super.key,
-    this.ketQua,
-    this.maBaiLam,
-  }) : assert(ketQua != null || maBaiLam != null);
+  const ChiTietBaiLam({super.key, this.ketQua, this.maBaiLam})
+    : assert(ketQua != null || maBaiLam != null);
 
   @override
   State<ChiTietBaiLam> createState() => _ChiTietBaiLamState();
@@ -23,23 +19,21 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
   bool _dangTai = false;
   String? _loi;
 
+  String? _noiDungGhiChu;
+  bool _dangTaiGhiChu = false;
+
   // 0: Tất cả, 1: Đúng, 2: Sai
   int _boLoc = 0;
 
-  bool get _isDark =>
-      Theme.of(context).brightness == Brightness.dark;
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
 
-  Color get _nen =>
-      _isDark ? const Color(0xFF181A20) : const Color(0xFFF4F6FA);
+  Color get _nen => _isDark ? const Color(0xFF181A20) : const Color(0xFFF4F6FA);
 
-  Color get _nenThe =>
-      _isDark ? const Color(0xFF252A34) : Colors.white;
+  Color get _nenThe => _isDark ? const Color(0xFF252A34) : Colors.white;
 
-  Color get _mauChu =>
-      _isDark ? Colors.white : const Color(0xFF172033);
+  Color get _mauChu => _isDark ? Colors.white : const Color(0xFF172033);
 
-  Color get _mauPhu =>
-      _isDark ? Colors.white70 : const Color(0xFF667085);
+  Color get _mauPhu => _isDark ? Colors.white70 : const Color(0xFF667085);
 
   @override
   void initState() {
@@ -49,6 +43,10 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
       _ketQua = widget.ketQua;
     } else {
       _taiChiTiet();
+    }
+
+    if (widget.maBaiLam != null) {
+      _taiGhiChu();
     }
   }
 
@@ -67,8 +65,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
     });
 
     try {
-      final duLieu =
-          await LamBaiViewModel.layChiTietXemLaiTheoMaBaiLam(
+      final duLieu = await LamBaiViewModel.layChiTietXemLaiTheoMaBaiLam(
         widget.maBaiLam!,
       );
 
@@ -80,11 +77,44 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
         _loi = null;
       });
     } catch (e) {
+      debugPrint('Lỗi tải chi tiết bài làm: $e');
+
       if (!mounted) return;
 
       setState(() {
         _loi = 'Không thể tải chi tiết bài làm.';
         _dangTai = false;
+      });
+    }
+  }
+
+  // LẤY GHI CHÚ THEO MÃ BÀI LÀM
+  Future<void> _taiGhiChu() async {
+    if (widget.maBaiLam == null) return;
+
+    setState(() {
+      _dangTaiGhiChu = true;
+    });
+
+    try {
+      final ghiChu = await LamBaiViewModel.layGhiChuTheoMaBaiLam(
+        widget.maBaiLam!,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _noiDungGhiChu = ghiChu;
+        _dangTaiGhiChu = false;
+      });
+    } catch (e) {
+      debugPrint('Lỗi tải ghi chú: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        _noiDungGhiChu = null;
+        _dangTaiGhiChu = false;
       });
     }
   }
@@ -96,15 +126,11 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
     if (kq == null) return [];
 
     if (_boLoc == 1) {
-      return kq.chiTiet
-          .where((item) => item.laDapAnDung)
-          .toList();
+      return kq.chiTiet.where((item) => item.laDapAnDung).toList();
     }
 
     if (_boLoc == 2) {
-      return kq.chiTiet
-          .where((item) => !item.laDapAnDung)
-          .toList();
+      return kq.chiTiet.where((item) => !item.laDapAnDung).toList();
     }
 
     return kq.chiTiet;
@@ -119,10 +145,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: _mauChu,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new, color: _mauChu),
         ),
         title: Text(
           'Chi tiết bài làm',
@@ -139,9 +162,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
 
   Widget _buildBody() {
     if (_dangTai) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_loi != null) {
@@ -151,11 +172,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.error_outline,
-                color: Colors.red,
-                size: 48,
-              ),
+              const Icon(Icons.error_outline, color: Colors.red, size: 48),
               const SizedBox(height: 12),
               Text(
                 _loi!,
@@ -221,14 +238,9 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
                   ),
                 )
               else
-                ..._danhSachLoc.asMap().entries.map(
-                  (entry) {
-                    return _buildCauHoi(
-                      entry.value,
-                      entry.key,
-                    );
-                  },
-                ),
+                ..._danhSachLoc.asMap().entries.map((entry) {
+                  return _buildCauHoi(entry.value, entry.key);
+                }),
             ],
           ),
         ),
@@ -237,11 +249,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
   }
 
   // TỔNG QUAN KẾT QUẢ
-  Widget _buildTongQuan(
-    KetQuaVongThi kq,
-    int phut,
-    int giay,
-  ) {
+  Widget _buildTongQuan(KetQuaVongThi kq, int phut, int giay) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -258,11 +266,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.emoji_events,
-            size: 48,
-            color: Colors.orange,
-          ),
+          const Icon(Icons.emoji_events, size: 48, color: Colors.orange),
 
           const SizedBox(height: 8),
 
@@ -280,10 +284,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
 
           Text(
             'Thời gian làm bài: ${phut} phút ${giay} giây',
-            style: TextStyle(
-              color: _mauPhu,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: _mauPhu, fontSize: 14),
           ),
 
           const SizedBox(height: 20),
@@ -324,10 +325,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
             children: [
               Text(
                 'Độ chính xác',
-                style: TextStyle(
-                  color: _mauChu,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: _mauChu, fontWeight: FontWeight.w600),
               ),
               Text(
                 '${kq.tyLeChinhXac.toStringAsFixed(1)}%',
@@ -349,9 +347,74 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
               backgroundColor: _isDark
                   ? Colors.white12
                   : const Color(0xFFE5E7EB),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Colors.green,
-              ),
+              valueColor: const AlwaysStoppedAnimation<Color>(Colors.green),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // ĐÁNH GIÁ BÀI THI
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: _nenThe,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFF1DFA7), width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.star_border_rounded, size: 19, color: _mauChu),
+                    const SizedBox(width: 6),
+                    Text(
+                      'ĐÁNH GIÁ BÀI THI',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: _mauChu,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: 60),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _isDark ? const Color(0xFF181A20) : Colors.white,
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: const Color(0xFFE0E7F0)),
+                  ),
+                  child: _dangTaiGhiChu
+                      ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(8),
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : Text(
+                          _noiDungGhiChu?.isNotEmpty == true
+                              ? _noiDungGhiChu!
+                              : 'Chưa có đánh giá cho bài làm này.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _noiDungGhiChu == null
+                                ? const Color(0xFF9AA6BB)
+                                : _mauChu,
+                            height: 1.5,
+                          ),
+                        ),
+                ),
+              ],
             ),
           ),
         ],
@@ -377,13 +440,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        Text(
-          tieuDe,
-          style: TextStyle(
-            color: _mauPhu,
-            fontSize: 12,
-          ),
-        ),
+        Text(tieuDe, style: TextStyle(color: _mauPhu, fontSize: 12)),
       ],
     );
   }
@@ -392,17 +449,11 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
   Widget _buildTabLoc() {
     return Row(
       children: [
-        Expanded(
-          child: _tabLoc('Tất cả', 0),
-        ),
+        Expanded(child: _tabLoc('Tất cả', 0)),
         const SizedBox(width: 8),
-        Expanded(
-          child: _tabLoc('Đúng', 1),
-        ),
+        Expanded(child: _tabLoc('Đúng', 1)),
         const SizedBox(width: 8),
-        Expanded(
-          child: _tabLoc('Sai', 2),
-        ),
+        Expanded(child: _tabLoc('Sai', 2)),
       ],
     );
   }
@@ -419,16 +470,12 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 11),
         decoration: BoxDecoration(
-          color: dangChon
-              ? const Color(0xFF2879E8)
-              : _nenThe,
+          color: dangChon ? const Color(0xFF2879E8) : _nenThe,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: dangChon
                 ? const Color(0xFF2879E8)
-                : (_isDark
-                    ? Colors.white12
-                    : const Color(0xFFE0E4EA)),
+                : (_isDark ? Colors.white12 : const Color(0xFFE0E4EA)),
           ),
         ),
         child: Center(
@@ -456,9 +503,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
         color: _nenThe,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: _isDark
-              ? Colors.white12
-              : const Color(0xFFE5E7EB),
+          color: _isDark ? Colors.white12 : const Color(0xFFE5E7EB),
         ),
       ),
       child: Column(
@@ -490,9 +535,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
                 child: Text(
                   item.laDapAnDung ? 'Chính xác' : 'Chưa chính xác',
                   style: TextStyle(
-                    color: item.laDapAnDung
-                        ? Colors.green
-                        : Colors.red,
+                    color: item.laDapAnDung ? Colors.green : Colors.red,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -503,8 +546,7 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
 
           const SizedBox(height: 10),
 
-          if (cauHoi.tenChuDe != null &&
-              cauHoi.tenChuDe.toString().isNotEmpty)
+          if (cauHoi.tenChuDe != null && cauHoi.tenChuDe.toString().isNotEmpty)
             Text(
               cauHoi.tenChuDe,
               style: const TextStyle(
@@ -529,16 +571,12 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
           const SizedBox(height: 14),
 
           ...cauHoi.danhSachDapAn.map<Widget>((dapAn) {
-            final laDapAnDung =
-                dapAn.maDapAn == cauHoi.maDapAnDung;
+            final laDapAnDung = dapAn.maDapAn == cauHoi.maDapAnDung;
 
-            final laDapAnDaChon =
-                dapAn.maDapAn == item.maDapAnDaChon;
+            final laDapAnDaChon = dapAn.maDapAn == item.maDapAnDaChon;
 
             Color mauNen = _nenThe;
-            Color mauVien = _isDark
-                ? Colors.white24
-                : const Color(0xFFE0E4EA);
+            Color mauVien = _isDark ? Colors.white24 : const Color(0xFFE0E4EA);
             Color mauChuDapAn = _mauChu;
             IconData? icon;
 
@@ -568,18 +606,10 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
                   Expanded(
                     child: Text(
                       dapAn.noiDung,
-                      style: TextStyle(
-                        color: mauChuDapAn,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: mauChuDapAn, fontSize: 14),
                     ),
                   ),
-                  if (icon != null)
-                    Icon(
-                      icon,
-                      color: mauChuDapAn,
-                      size: 19,
-                    ),
+                  if (icon != null) Icon(icon, color: mauChuDapAn, size: 19),
                 ],
               ),
             );
@@ -589,21 +619,14 @@ class _ChiTietBaiLamState extends State<ChiTietBaiLam> {
 
           Row(
             children: [
-              const Icon(
-                Icons.info_outline,
-                size: 16,
-                color: Colors.blue,
-              ),
+              const Icon(Icons.info_outline, size: 16, color: Colors.blue),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   item.laDapAnDung
                       ? 'Bạn đã chọn đáp án đúng.'
                       : 'Đáp án đúng được đánh dấu màu xanh.',
-                  style: TextStyle(
-                    color: _mauPhu,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: _mauPhu, fontSize: 12),
                 ),
               ),
             ],

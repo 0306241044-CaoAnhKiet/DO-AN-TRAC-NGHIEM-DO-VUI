@@ -162,7 +162,92 @@ async function xemLaiKetQua(req, res) {
   }
 }
 
+// Lưu ghi chú bài làm
+async function luuGhiChu(req, res) {
+  try {
+    const maBaiLam = parseInt(req.body.maBaiLam, 10);
+
+    const maTuBody = parseInt(req.body.maNguoiDung, 10);
+    const maTuPhien = parseInt(req.app.locals.currentMaNguoiDung, 10);
+
+    const maNguoiDung =
+      !Number.isNaN(maTuBody) && maTuBody > 0
+        ? maTuBody
+        : !Number.isNaN(maTuPhien) && maTuPhien > 0
+          ? maTuPhien
+          : null;
+
+    const noiDungGhiChu =
+      typeof req.body.noiDungGhiChu === 'string'
+        ? req.body.noiDungGhiChu.trim()
+        : '';
+
+    if (!maNguoiDung) {
+      return res.status(401).json({
+        message: 'Không xác định được người dùng.',
+      });
+    }
+
+    if (Number.isNaN(maBaiLam) || maBaiLam <= 0) {
+      return res.status(400).json({
+        message: 'Mã bài làm không hợp lệ.',
+      });
+    }
+
+    if (!noiDungGhiChu) {
+      return res.status(400).json({
+        message: 'Vui lòng nhập nội dung ghi chú.',
+      });
+    }
+
+    const maGhiChu = await baiLamModel.luuGhiChu({
+      maBaiLam,
+      maNguoiDung,
+      noiDungGhiChu,
+    });
+
+    return res.status(201).json({
+      message: 'Gửi đánh giá thành công!',
+      data: { maGhiChu },
+    });
+  } catch (error) {
+    console.error('Lỗi lưu ghi chú:', error);
+
+    return res.status(500).json({
+      message: 'Không thể lưu ghi chú.',
+    });
+  }
+}
+
+// Lấy ghi chú theo mã bài làm
+async function layGhiChu(req, res) {
+  try {
+    const maBaiLam = parseInt(req.params.maBaiLam, 10);
+
+    if (Number.isNaN(maBaiLam) || maBaiLam <= 0) {
+      return res.status(400).json({
+        message: 'Mã bài làm không hợp lệ.',
+      });
+    }
+
+    const ghiChu = await baiLamModel.layGhiChu(maBaiLam);
+
+    return res.status(200).json({
+      message: 'Lấy ghi chú thành công!',
+      data: ghiChu,
+    });
+  } catch (error) {
+    console.error('Lỗi lấy ghi chú:', error);
+
+    return res.status(500).json({
+      message: 'Không thể lấy ghi chú.',
+    });
+  }
+}
+
 module.exports = {
   nopBai,
   xemLaiKetQua,
+  luuGhiChu,
+  layGhiChu,
 };
