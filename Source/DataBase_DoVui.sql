@@ -168,6 +168,7 @@ CREATE TABLE XepHangChuDe (
 );
 GO
 
+-- 13. BANG DANH GIA BAI LAM
 CREATE TABLE GhiChuBaiLam (
     MaGhiChu INT IDENTITY(1,1) PRIMARY KEY,
     MaBaiLam INT NOT NULL,
@@ -179,7 +180,7 @@ CREATE TABLE GhiChuBaiLam (
     FOREIGN KEY (MaNguoiDung) REFERENCES NguoiDung(MaNguoiDung)
 );
 GO
--- 13. THEM DU LIEU CAP BAC
+-- 14. THEM DU LIEU CAP BAC
 INSERT INTO CapBac (TenCapBac, DiemYeuCau)
 VALUES
 (N'Hạng đồng', 0),
@@ -188,6 +189,51 @@ VALUES
 (N'Hạng kim cương', 75),
 (N'Hạng cao thủ', 100);
 GO
+
+
+-- 15. BẢNG CUỘC TRÒ CHUYỆN
+CREATE TABLE CuocTroChuyen (
+    MaCuocTroChuyen INT IDENTITY(1,1) PRIMARY KEY,
+    MaAdmin INT NOT NULL,
+    MaNguoiDung INT NOT NULL,
+    ThoiGianTao DATETIME DEFAULT GETDATE(),
+    TrangThai BIT DEFAULT 1,
+
+    CONSTRAINT FK_CuocTroChuyen_Admin
+        FOREIGN KEY (MaAdmin)
+        REFERENCES NguoiDung(MaNguoiDung),
+
+    CONSTRAINT FK_CuocTroChuyen_User
+        FOREIGN KEY (MaNguoiDung)
+        REFERENCES NguoiDung(MaNguoiDung),
+
+    CONSTRAINT UQ_CuocTroChuyen
+        UNIQUE (MaAdmin, MaNguoiDung)
+);
+
+-- 16. BẢNG TIN NHẮN
+CREATE TABLE TinNhan (
+    MaTinNhan INT IDENTITY(1,1) PRIMARY KEY,
+    MaCuocTroChuyen INT NOT NULL,
+    MaNguoiGui INT NOT NULL,
+    NoiDung NVARCHAR(MAX) NOT NULL,
+    ThoiGianGui DATETIME DEFAULT GETDATE(),
+    DaDoc BIT DEFAULT 0,
+
+    CONSTRAINT FK_TinNhan_CuocTroChuyen
+        FOREIGN KEY (MaCuocTroChuyen)
+        REFERENCES CuocTroChuyen(MaCuocTroChuyen),
+
+    CONSTRAINT FK_TinNhan_NguoiGui
+        FOREIGN KEY (MaNguoiGui)
+        REFERENCES NguoiDung(MaNguoiDung)
+);
+
+CREATE INDEX IX_TinNhan_CuocTroChuyen
+ON TinNhan(MaCuocTroChuyen, ThoiGianGui);
+
+
+
 
 
 										-- THEM DU LIEU CHO CAC BANG --
