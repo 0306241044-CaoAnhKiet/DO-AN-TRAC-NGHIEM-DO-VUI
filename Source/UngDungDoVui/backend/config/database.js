@@ -11,7 +11,9 @@ const config = {
 
     options: {
         encrypt: false,
-        trustServerCertificate: true
+        trustServerCertificate: true,
+        useUTC: false
+
     },
 
     pool: {
