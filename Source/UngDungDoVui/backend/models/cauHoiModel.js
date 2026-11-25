@@ -16,8 +16,12 @@ async function layCauHoiTheoChuDe(maChuDe) {
         da.LaDapAnDung
       FROM CauHoi ch
       INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
-      LEFT JOIN DapAn da ON ch.MaCauHoi = da.MaCauHoi
+      LEFT JOIN DapAn da
+        ON ch.MaCauHoi = da.MaCauHoi
+        AND ISNULL(da.TrangThai, 0) = 0
       WHERE ch.MaChuDe = @maChuDe
+        AND ISNULL(cd.TrangThai, 0) = 0
+        AND ISNULL(ch.TrangThai, 0) = 0
       ORDER BY ch.MaCauHoi ASC, da.MaDapAn ASC
     `);
 

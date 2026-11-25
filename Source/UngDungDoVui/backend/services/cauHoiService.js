@@ -26,7 +26,9 @@ class CauHoiService {
         FROM CauHoi ch
         INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
         WHERE
-            (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
+            ISNULL(ch.TrangThai, 0) = 0
+            AND ISNULL(cd.TrangThai, 0) = 0
+            AND (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
             AND (@MaChuDe IS NULL OR ch.MaChuDe = @MaChuDe)
     `);
 
@@ -42,7 +44,9 @@ class CauHoiService {
             FROM CauHoi ch
             INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
             WHERE
-                (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
+                ISNULL(ch.TrangThai, 0) = 0
+                AND ISNULL(cd.TrangThai, 0) = 0
+                AND (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
                 AND (@MaChuDe IS NULL OR ch.MaChuDe = @MaChuDe)
             ORDER BY ch.MaCauHoi DESC
             OFFSET @Offset ROWS
@@ -57,7 +61,9 @@ class CauHoiService {
             da.NoiDungDapAn,
             da.LaDapAnDung
         FROM DanhSachCauHoi ch
-        LEFT JOIN DapAn da ON ch.MaCauHoi = da.MaCauHoi
+        LEFT JOIN DapAn da
+            ON ch.MaCauHoi = da.MaCauHoi
+            AND ISNULL(da.TrangThai, 0) = 0
         ORDER BY ch.MaCauHoi DESC, da.MaDapAn
     `);
 
@@ -93,6 +99,7 @@ class CauHoiService {
             }
         };
     }
+
     // Thêm câu hỏi và 4 đáp án
     async insert(data) {
         const pool = await connectDB();
