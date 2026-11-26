@@ -1,4 +1,3 @@
-
 const cauHoiModel = require('../models/cauHoiModel');
 const cauHoiService = require('../services/cauHoiService');
 
@@ -59,8 +58,10 @@ function chonCauHoiKhongTrung(danhSachNguon, soLuong = 20) {
 
     const cauNgauNhien = nhom[Math.floor(Math.random() * nhom.length)];
 
-    daChon.push(cauNgauNhien);
-    daChonIds.add(String(cauNgauNhien.id));
+    if (!daChonIds.has(String(cauNgauNhien.id))) {
+      daChon.push(cauNgauNhien);
+      daChonIds.add(String(cauNgauNhien.id));
+    }
   }
 
   // Bù thêm câu khác ID nếu chưa đủ số lượng
@@ -109,38 +110,48 @@ class CauHoiController {
 
       const danhSach = await cauHoiModel.layCauHoiTheoChuDe(maChuDe);
 
-      const excludeSet = parseIdSet(req.query.excludeIds);
+      // Chỉ loại trừ câu hỏi của lần làm ngay trước đó (cả ID lẫn nội dung gốc)
+      // Lần 1 làm ABCDE -> Lần 2 không gặp ABCDE -> Lần 3 có thể gọi lại ABCDE
       const recentSet = parseIdSet(req.query.recentIds);
-
       const soLuongCan = Math.min(20, danhSach.length);
 
-      let nguonChon = danhSach.filter(
-        (ch) => !excludeSet.has(String(ch.id))
+      const recentNoiDungGocSet = new Set(
+        danhSach
+          .filter((ch) => recentSet.has(String(ch.id)))
+          .map((ch) => layNoiDungGoc(ch.noiDung))
       );
 
-      let resetHistory = false;
+      const khacTranTruoc = danhSach.filter(
+        (ch) =>
+          !recentSet.has(String(ch.id)) &&
+          !recentNoiDungGocSet.has(layNoiDungGoc(ch.noiDung))
+      );
 
-      // Nếu đã làm hết ngân hàng câu hỏi thì xoay vòng mới
-      if (nguonChon.length < soLuongCan) {
-        resetHistory = true;
+      let ketQua = [];
 
-        const khacTranTruoc = danhSach.filter(
-          (ch) => !recentSet.has(String(ch.id))
+      if (khacTranTruoc.length >= soLuongCan) {
+        ketQua = chonCauHoiKhongTrung(khacTranTruoc, soLuongCan);
+      } else {
+        // Nếu số câu khác nội dung gốc không đủ 20: ưu tiên lấy hết câu khác nội dung gốc trước,
+        // sau đó bù thêm câu khác ID của trận trước cho đủ số lượng mà không trùng ID
+        const uuTien = chonCauHoiKhongTrung(khacTranTruoc, khacTranTruoc.length);
+        const daChonIds = new Set(uuTien.map((ch) => String(ch.id)));
+        const khacIdTranTruoc = danhSach.filter(
+          (ch) => !recentSet.has(String(ch.id)) && !daChonIds.has(String(ch.id))
         );
-
-        nguonChon = khacTranTruoc.length >= soLuongCan
-          ? khacTranTruoc
-          : danhSach;
+        const nguonBu = khacIdTranTruoc.length >= soLuongCan - uuTien.length
+          ? khacIdTranTruoc
+          : danhSach.filter((ch) => !daChonIds.has(String(ch.id)));
+        const buThem = chonCauHoiKhongTrung(
+          nguonBu,
+          soLuongCan - uuTien.length
+        );
+        ketQua = xaoTronMang([...uuTien, ...buThem]);
       }
-
-      const ketQua = chonCauHoiKhongTrung(
-        nguonChon,
-        soLuongCan
-      );
 
       return res.json({
         success: true,
-        resetHistory,
+        resetHistory: false,
         data: ketQua,
       });
 

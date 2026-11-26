@@ -15,7 +15,6 @@ import 'diem_danh_viewmodel.dart';
 typedef TapMaChuoi = Set<String>;
 
 class LamBaiViewModel extends ChangeNotifier {
-  static final Map<String, TapMaChuoi> _lichSuCauHoiDaLam = {};
   static final Map<String, TapMaChuoi> _cauHoiTranGanNhat = {};
 
   final String maChuDe;
@@ -48,6 +47,11 @@ class LamBaiViewModel extends ChangeNotifier {
 
   Timer? _timer;
   VoidCallback? onHetGio;
+
+  String get _khoaTranGanNhat {
+    final maNguoiDung = DiemDanhViewModel.instance.nguoiDung.maNguoiDung;
+    return '${maNguoiDung}_$maChuDe';
+  }
 
   List<CauHoi> get danhSachCauHoi => _danhSachCauHoi;
 
@@ -113,15 +117,10 @@ class LamBaiViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final TapMaChuoi daLam = _lichSuCauHoiDaLam[maChuDe] ?? <String>{};
-
-      final TapMaChuoi ganNhat = _cauHoiTranGanNhat[maChuDe] ?? <String>{};
+      final TapMaChuoi ganNhat =
+          _cauHoiTranGanNhat[_khoaTranGanNhat] ?? <String>{};
 
       final Map<String, String> queryParams = {};
-
-      if (daLam.isNotEmpty) {
-        queryParams['excludeIds'] = daLam.join(',');
-      }
 
       if (ganNhat.isNotEmpty) {
         queryParams['recentIds'] = ganNhat.join(',');
@@ -138,8 +137,6 @@ class LamBaiViewModel extends ChangeNotifier {
       }
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
-
-      final bool resetHistory = body['resetHistory'] == true;
 
       final List<dynamic> rawList = (body['data'] as List<dynamic>?) ?? [];
 
@@ -182,18 +179,9 @@ class LamBaiViewModel extends ChangeNotifier {
       if (_danhSachCauHoi.isNotEmpty) {
         final TapMaChuoi idTranNay = _danhSachCauHoi.map((ch) => ch.id).toSet();
 
-        if (resetHistory) {
-          _lichSuCauHoiDaLam[maChuDe] = Set<String>.from(idTranNay);
-        } else {
-          final TapMaChuoi tapHienCo =
-              _lichSuCauHoiDaLam[maChuDe] ?? <String>{};
-
-          tapHienCo.addAll(idTranNay);
-
-          _lichSuCauHoiDaLam[maChuDe] = tapHienCo;
-        }
-
-        _cauHoiTranGanNhat[maChuDe] = idTranNay;
+        // Ghi đè bằng đúng danh sách câu của lần này để lần kế tiếp không lặp lại,
+        // còn lần sau nữa thì các câu cũ lại có thể được gọi lại
+        _cauHoiTranGanNhat[_khoaTranGanNhat] = idTranNay;
 
         _batDauDemNguoc();
       }
