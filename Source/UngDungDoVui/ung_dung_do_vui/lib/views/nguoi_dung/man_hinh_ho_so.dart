@@ -297,15 +297,12 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const ManHinhChatAdmin(),
+                      builder: (context) =>
+                          ManHinhChatAdmin(maNguoiDung: nguoiDung.maNguoiDung),
                     ),
                   );
                 },
-                icon: const Icon(
-                  Icons.chat_bubble,
-                  color: xanh,
-                  size: 28,
-                ),
+                icon: const Icon(Icons.chat_bubble, color: xanh, size: 28),
               ),
             ],
           ),

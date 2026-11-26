@@ -1057,7 +1057,10 @@ class _ManHinhQuanLyDiemCapBacState extends State<ManHinhQuanLyDiemCapBac> {
 
     return Scaffold(
       backgroundColor: _mauNen,
-      appBar: buildAdminAppBar(title: 'Xét Điểm & Hạng'),
+      appBar: buildAdminAppBar(
+        title: 'Xét Điểm & Hạng',
+        maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!,
+      ),
 
       body: dangTai && danhSachRank.isEmpty && danhSachNguoiDung.isEmpty
           ? const Center(child: CircularProgressIndicator(color: xanh))

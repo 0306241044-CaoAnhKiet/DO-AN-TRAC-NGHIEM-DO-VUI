@@ -8,7 +8,7 @@ import 'man_hinh_quan_ly_tai_khoan.dart';
 import 'man_hinh_quan_ly_chu_de.dart';
 import 'man_hinh_quan_ly_diem_cap_bac.dart';
 import 'man_hinh_cai_dat_quan_tri.dart';
-import 'man_hinh_chat_user.dart';
+import 'man_hinh_quan_ly_tin_nhan.dart';
 
 class _TheoDoiDieuHuongQuanTri extends NavigatorObserver {
   final void Function(Route<dynamic>? route) onChanged;
@@ -68,6 +68,8 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
   @override
   void initState() {
     super.initState();
+    DieuHuongQuanTri.maQuanTriMacDinh =
+        widget.maNguoiDungHienTai ?? DieuHuongNguoiDung.maNguoiDungMacDinh;
     _observer = _TheoDoiDieuHuongQuanTri((route) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -151,8 +153,9 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
                       ),
                       child: NavigationBarTheme(
                         data: NavigationBarThemeData(
-                          labelTextStyle:
-                              WidgetStateProperty.resolveWith((states) {
+                          labelTextStyle: WidgetStateProperty.resolveWith((
+                            states,
+                          ) {
                             if (states.contains(WidgetState.selected)) {
                               return const TextStyle(
                                 fontSize: 12,
@@ -178,38 +181,58 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
                           },
                           destinations: const [
                             NavigationDestination(
-                              icon: Icon(Icons.grid_view_outlined,
-                                  color: Color(0xFF475569)),
-                              selectedIcon: Icon(Icons.grid_view_rounded,
-                                  color: Color(0xFF0A49B5)),
+                              icon: Icon(
+                                Icons.grid_view_outlined,
+                                color: Color(0xFF475569),
+                              ),
+                              selectedIcon: Icon(
+                                Icons.grid_view_rounded,
+                                color: Color(0xFF0A49B5),
+                              ),
                               label: 'Trang chủ',
                             ),
                             NavigationDestination(
-                              icon: Icon(Icons.people_outline,
-                                  color: Color(0xFF475569)),
-                              selectedIcon: Icon(Icons.people,
-                                  color: Color(0xFF0A49B5)),
+                              icon: Icon(
+                                Icons.people_outline,
+                                color: Color(0xFF475569),
+                              ),
+                              selectedIcon: Icon(
+                                Icons.people,
+                                color: Color(0xFF0A49B5),
+                              ),
                               label: 'Tài khoản',
                             ),
                             NavigationDestination(
-                              icon: Icon(Icons.quiz_outlined,
-                                  color: Color(0xFF475569)),
-                              selectedIcon:
-                                  Icon(Icons.quiz, color: Color(0xFF0A49B5)),
+                              icon: Icon(
+                                Icons.quiz_outlined,
+                                color: Color(0xFF475569),
+                              ),
+                              selectedIcon: Icon(
+                                Icons.quiz,
+                                color: Color(0xFF0A49B5),
+                              ),
                               label: 'Chủ đề',
                             ),
                             NavigationDestination(
-                              icon: Icon(Icons.leaderboard_outlined,
-                                  color: Color(0xFF475569)),
-                              selectedIcon: Icon(Icons.leaderboard,
-                                  color: Color(0xFF0A49B5)),
+                              icon: Icon(
+                                Icons.leaderboard_outlined,
+                                color: Color(0xFF475569),
+                              ),
+                              selectedIcon: Icon(
+                                Icons.leaderboard,
+                                color: Color(0xFF0A49B5),
+                              ),
                               label: 'Xếp hạng',
                             ),
                             NavigationDestination(
-                              icon: Icon(Icons.settings_outlined,
-                                  color: Color(0xFF475569)),
-                              selectedIcon: Icon(Icons.settings,
-                                  color: Color(0xFF0A49B5)),
+                              icon: Icon(
+                                Icons.settings_outlined,
+                                color: Color(0xFF475569),
+                              ),
+                              selectedIcon: Icon(
+                                Icons.settings,
+                                color: Color(0xFF0A49B5),
+                              ),
                               label: 'Cài đặt',
                             ),
                           ],
@@ -229,6 +252,7 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
 
 PreferredSizeWidget buildAdminAppBar({
   required String title,
+  required int maAdmin,
   bool showLogo = false,
 }) {
   return AppBar(
@@ -266,12 +290,14 @@ PreferredSizeWidget buildAdminAppBar({
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const ManHinhChatUser(),
+                    builder: (_) => ManHinhQuanLyTinNhan(maAdmin: maAdmin),
                   ),
                 );
               },
-              icon: const Icon(Icons.notifications_none_rounded,
-                  color: Color(0xFF334155)),
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: Color(0xFF334155),
+              ),
             ),
           ),
           Positioned(

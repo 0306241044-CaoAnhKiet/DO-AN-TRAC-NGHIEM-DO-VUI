@@ -294,7 +294,10 @@ class _ManHinhQuanLyTaiKhoanState extends State<ManHinhQuanLyTaiKhoan> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _mauNen,
-      appBar: buildAdminAppBar(title: 'Tài Khoản'),
+      appBar: buildAdminAppBar(
+        title: 'Tài Khoản',
+        maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!,
+      ),
       body: RefreshIndicator(
         color: xanhChinh,
         onRefresh: () => _viewModel.taiTatCa(),

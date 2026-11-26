@@ -4,6 +4,7 @@ import 'package:ung_dung_do_vui/models/chu_de.dart';
 
 import 'dieu_huong_quan_tri.dart';
 import 'man_hinh_quan_ly_cau_hoi_dap_an.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 
 class ManHinhQuanLyChuDe extends StatefulWidget {
   const ManHinhQuanLyChuDe({super.key});
@@ -14,6 +15,9 @@ class ManHinhQuanLyChuDe extends StatefulWidget {
 
 class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
   bool _isTopicTab = true;
+  int? get _maQuanTri =>
+      DieuHuongQuanTri.maQuanTriMacDinh ??
+      DieuHuongNguoiDung.maNguoiDungMacDinh;
 
   static const Color xanh = Color(0xFF0A49B5);
   static const Color xanhDam = Color(0xFF0A49B5);
@@ -821,6 +825,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
 
       appBar: buildAdminAppBar(
         title: _isTopicTab ? 'Chủ Đề Câu Hỏi' : 'Câu Hỏi',
+        maAdmin: _maQuanTri!,
       ),
 
       body: Column(

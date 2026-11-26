@@ -77,7 +77,11 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
       animation: viewModel,
       builder: (context, child) {
         return Scaffold(
-          appBar: buildAdminAppBar(title: 'Trang Chủ', showLogo: true),
+          appBar: buildAdminAppBar(
+            title: 'Trang Chủ',
+            showLogo: true,
+            maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!,
+          ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(

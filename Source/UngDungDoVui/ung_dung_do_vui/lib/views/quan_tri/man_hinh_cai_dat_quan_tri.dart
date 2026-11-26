@@ -114,7 +114,7 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
         final colors = Theme.of(context).colorScheme;
 
         return Scaffold(
-          appBar: buildAdminAppBar(title: 'Cài Đặt'),
+          appBar: buildAdminAppBar(title: 'Cài Đặt', maAdmin: _maQuanTri!),
           body: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
