@@ -8,6 +8,7 @@ import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_lich_su.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_cai_dat.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/chinh_sua_thong_tin.dart';
+import 'package:ung_dung_do_vui/views/nguoi_dung/man_hinh_chat_admin.dart';
 
 class ManHinhHoSo extends StatefulWidget {
   const ManHinhHoSo({super.key});
@@ -272,14 +273,41 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
           ),
           const SizedBox(height: 16),
 
-          Text(
-            nguoiDung.hoTen,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: chu,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  nguoiDung.hoTen,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: chu,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ManHinhChatAdmin(),
+                    ),
+                  );
+                },
+                icon: const Icon(
+                  Icons.chat_bubble,
+                  color: xanh,
+                  size: 28,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
 
@@ -936,8 +964,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
     );
   }
 
-  
-void _xacNhanDangXuat() {
+  void _xacNhanDangXuat() {
     showDialog(
       context: context,
       builder: (context) {

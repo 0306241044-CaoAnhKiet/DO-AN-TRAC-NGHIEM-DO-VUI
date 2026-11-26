@@ -14,7 +14,10 @@ class ChuDeModel {
                 cd.IconKey,
                 COUNT(ch.MaCauHoi) AS SoLuongCauHoi
             FROM ChuDe cd
-            LEFT JOIN CauHoi ch ON cd.MaChuDe = ch.MaChuDe
+            LEFT JOIN CauHoi ch
+                ON cd.MaChuDe = ch.MaChuDe
+                AND ISNULL(ch.TrangThai, 0) = 0
+            WHERE ISNULL(cd.TrangThai, 0) = 0
             GROUP BY
                 cd.MaChuDe,
                 cd.TenChuDe,
@@ -40,7 +43,10 @@ class ChuDeModel {
                 cd.IconKey,
                 COUNT(ch.MaCauHoi) AS soCauHoi
             FROM ChuDe cd
-            LEFT JOIN CauHoi ch ON cd.MaChuDe = ch.MaChuDe
+            LEFT JOIN CauHoi ch
+                ON cd.MaChuDe = ch.MaChuDe
+                AND ISNULL(ch.TrangThai, 0) = 0
+            WHERE ISNULL(cd.TrangThai, 0) = 0
             GROUP BY
                 cd.MaChuDe,
                 cd.TenChuDe,
@@ -66,8 +72,11 @@ class ChuDeModel {
                     cd.IconKey,
                     COUNT(ch.MaCauHoi) AS SoLuongCauHoi
                 FROM ChuDe cd
-                LEFT JOIN CauHoi ch ON cd.MaChuDe = ch.MaChuDe
+                LEFT JOIN CauHoi ch
+                    ON cd.MaChuDe = ch.MaChuDe
+                    AND ISNULL(ch.TrangThai, 0) = 0
                 WHERE cd.MaChuDe = @MaChuDe
+                  AND ISNULL(cd.TrangThai, 0) = 0
                 GROUP BY
                     cd.MaChuDe,
                     cd.TenChuDe,

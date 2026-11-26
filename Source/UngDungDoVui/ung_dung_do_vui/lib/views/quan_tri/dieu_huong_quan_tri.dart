@@ -8,6 +8,7 @@ import 'man_hinh_quan_ly_tai_khoan.dart';
 import 'man_hinh_quan_ly_chu_de.dart';
 import 'man_hinh_quan_ly_diem_cap_bac.dart';
 import 'man_hinh_cai_dat_quan_tri.dart';
+import 'man_hinh_chat_user.dart';
 
 class _TheoDoiDieuHuongQuanTri extends NavigatorObserver {
   final void Function(Route<dynamic>? route) onChanged;
@@ -259,10 +260,19 @@ PreferredSizeWidget buildAdminAppBar({
       Stack(
         alignment: Alignment.center,
         children: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none_rounded,
-                color: Color(0xFF334155)),
+          Builder(
+            builder: (context) => IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ManHinhChatUser(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.notifications_none_rounded,
+                  color: Color(0xFF334155)),
+            ),
           ),
           Positioned(
             right: 12,

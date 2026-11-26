@@ -1,4 +1,3 @@
-
 const { sql, connectDB } = require('../config/database');
 
 async function layDanhMuc() {
@@ -7,6 +6,7 @@ async function layDanhMuc() {
   const result = await pool.request().query(`
     SELECT MaChuDe AS maChuDe, TenChuDe AS tenChuDe
     FROM ChuDe
+    WHERE ISNULL(TrangThai, 0) = 0
     ORDER BY MaChuDe ASC
   `);
 
@@ -32,11 +32,14 @@ async function layBangXepHang(maChuDe) {
       nd.AnhDaiDien AS anhDaiDien,
       cb.TenCapBac AS tenCapBac
     FROM XepHangChuDe xh
+    INNER JOIN ChuDe cd
+      ON xh.MaChuDe = cd.MaChuDe
     INNER JOIN NguoiDung nd
       ON xh.MaNguoiDung = nd.MaNguoiDung
     LEFT JOIN CapBac cb
       ON ISNULL(xh.MaCapBac, nd.MaCapBac) = cb.MaCapBac
     WHERE xh.MaChuDe = @maChuDe
+      AND ISNULL(cd.TrangThai, 0) = 0
       AND ISNULL(nd.DaXoa, 0) = 0
       AND ISNULL(nd.QuyenTruyCap, N'User') <> N'Admin'
     ORDER BY ISNULL(xh.DiemSo, 0) DESC, xh.MaXepHang ASC

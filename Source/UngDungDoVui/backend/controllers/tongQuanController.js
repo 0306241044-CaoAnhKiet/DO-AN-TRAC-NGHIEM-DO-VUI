@@ -1,4 +1,3 @@
-
 const { connectDB  } = require('../config/database');
 
 // GET: Lấy số liệu tổng quan trang chủ
@@ -17,11 +16,15 @@ exports.getTongQuan = async (req, res) => {
         (
           SELECT COUNT(*)
           FROM ChuDe
+          WHERE ISNULL(TrangThai, 0) = 0
         ) AS TongSoChuDe,
 
         (
           SELECT COUNT(*)
-          FROM CauHoi
+          FROM CauHoi ch
+          INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
+          WHERE ISNULL(ch.TrangThai, 0) = 0
+            AND ISNULL(cd.TrangThai, 0) = 0
         ) AS TongSoCauHoi;
     `);
 
