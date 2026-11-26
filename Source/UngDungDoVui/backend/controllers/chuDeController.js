@@ -113,7 +113,7 @@ class ChuDeController {
 
             return res.status(200).json({
                 success: true,
-                message: 'Xóa chủ đề thành công!'
+                message: 'Đã ẩn chủ đề. Dữ liệu làm bài và lịch sử cũ vẫn được giữ nguyên.'
             });
         } catch (error) {
             return res.status(error.statusCode || 500).json({

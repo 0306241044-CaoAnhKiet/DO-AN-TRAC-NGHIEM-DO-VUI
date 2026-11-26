@@ -614,7 +614,7 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
                     const SizedBox(height: 16),
 
                     Text(
-                      'Xóa câu hỏi này?',
+                      'Ẩn câu hỏi này?',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -625,7 +625,7 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
                     const SizedBox(height: 8),
 
                     Text(
-                      'Bạn có chắc muốn xóa câu hỏi #${cauHoi.maCauHoi} khỏi ngân hàng đề?',
+                      'Câu hỏi #${cauHoi.maCauHoi} sẽ không xuất hiện trong lượt làm bài mới. Nội dung và đáp án cũ vẫn được giữ để xem lại lịch sử.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
@@ -669,14 +669,14 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
 
                                       Navigator.pop(dialogContext);
 
-                                      _hienThongBao('Đã xóa câu hỏi.');
+                                      _hienThongBao('Đã ẩn câu hỏi khỏi ngân hàng đề. Lịch sử làm bài cũ vẫn được giữ lại.');
                                     } catch (e) {
                                       setDialogState(() {
                                         dangXoa = false;
                                       });
 
                                       _hienThongBao(
-                                        'Không thể xóa câu hỏi: $e',
+                                        'Không thể ẩn câu hỏi: $e',
                                         loi: true,
                                       );
                                     }
@@ -701,7 +701,7 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
                                   )
                                 : const Icon(Icons.delete_outline, size: 18),
                             label: Text(
-                              dangXoa ? 'Đang xóa' : 'Xác nhận xóa',
+                              dangXoa ? 'Đang ẩn' : 'Xác nhận ẩn',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),

@@ -51,13 +51,20 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
   final ValueNotifier<bool> _coTheQuayLai = ValueNotifier<bool>(false);
   late final _TheoDoiDieuHuongQuanTri _observer;
 
-  final List<Widget> _danhSachManHinh = [
-    const ManHinhTongQuan(),
-    const ManHinhQuanLyTaiKhoan(),
-    const ManHinhQuanLyChuDe(),
-    const ManHinhQuanLyDiemCapBac(),
-    const ManHinhCaiDatQuanTri(),
-  ];
+  // Tăng biến này để tạo lại màn hình Tổng quan và tải số liệu mới.
+  int _phienBanTongQuan = 0;
+
+  // Chỉ thay Key của màn hình Tổng quan; các tab khác vẫn giữ trạng thái.
+  List<Widget> get _danhSachManHinh => [
+        KeyedSubtree(
+          key: ValueKey('tong_quan_$_phienBanTongQuan'),
+          child: const ManHinhTongQuan(),
+        ),
+        const ManHinhQuanLyTaiKhoan(),
+        const ManHinhQuanLyChuDe(),
+        const ManHinhQuanLyDiemCapBac(),
+        const ManHinhCaiDatQuanTri(),
+      ];
 
   int? get _maQuanTri =>
       widget.maNguoiDungHienTai ??
@@ -173,6 +180,12 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
                           indicatorColor: const Color(0xFFD6E4FF),
                           selectedIndex: chiMucHienTai,
                           onDestinationSelected: (index) {
+                            // Mỗi lần quay về tab Trang chủ, tạo lại Tổng quan
+                            // để initState gọi API và cập nhật số chủ đề mới.
+                            if (index == 0 && _chiMucNotifier.value != 0) {
+                              _phienBanTongQuan++;
+                            }
+
                             _chiMucNotifier.value = index;
                           },
                           destinations: const [

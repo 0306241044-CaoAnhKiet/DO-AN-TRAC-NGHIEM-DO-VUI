@@ -615,7 +615,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
                 const SizedBox(height: 16),
 
                 Text(
-                  'Xóa chủ đề này?',
+                  'Ẩn chủ đề này?',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -629,7 +629,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
                   TextSpan(
                     style: TextStyle(fontSize: 14, color: _mauChuPhu),
                     children: [
-                      const TextSpan(text: 'Bạn có chắc muốn xóa '),
+                      const TextSpan(text: 'Chủ đề '),
                       TextSpan(
                         text: chuDe['title'],
                         style: TextStyle(
@@ -637,7 +637,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
                           color: _mauChu,
                         ),
                       ),
-                      const TextSpan(text: '?'),
+                      const TextSpan(text: ' sẽ không còn xuất hiện với người dùng. Câu hỏi, bài làm, điểm và lịch sử cũ vẫn được giữ lại.'),
                     ],
                   ),
                   textAlign: TextAlign.center,
@@ -647,7 +647,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
 
                 _buildPopupButtons(
                   cancelText: 'Hủy',
-                  confirmText: 'Xác nhận xóa',
+                  confirmText: 'Xác nhận ẩn',
                   isDelete: true,
                   onCancel: () {
                     Navigator.pop(dialogContext, false);
@@ -680,11 +680,11 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
 
       if (!mounted) return;
 
-      hienThongBao('Đã xóa chủ đề thành công!');
+      hienThongBao('Đã ẩn chủ đề. Dữ liệu làm bài cũ vẫn được giữ lại.');
     } catch (e) {
       if (!mounted) return;
 
-      hienThongBao('Không thể xóa chủ đề: $e');
+      hienThongBao('Không thể ẩn chủ đề: $e');
     } finally {
       if (mounted) {
         setState(() {

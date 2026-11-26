@@ -1,7 +1,13 @@
 const { sql, connectDB } = require('../config/database');
 
+function taoLoi(message, statusCode = 400) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+}
+
 class CauHoiService {
-    // Lấy danh sách câu hỏi, chủ đề và đáp án
+    // LẤY DANH SÁCH CÂU HỎI CÒN HOẠT ĐỘNG CHO MÀN HÌNH QUẢN TRỊ
     async getAll({ page = 1, pageSize = 20, search = '', maChuDe = null } = {}) {
         const pool = await connectDB();
 
@@ -9,57 +15,56 @@ class CauHoiService {
         pageSize = Math.min(50, Math.max(1, parseInt(pageSize) || 20));
 
         const offset = (page - 1) * pageSize;
-
         const request = pool.request();
 
         request.input('Search', sql.NVarChar(300), `%${search}%`);
-        request.input(
-            'MaChuDe',
-            sql.Int,
-            maChuDe ? Number(maChuDe) : null
-        );
+        request.input('MaChuDe', sql.Int, maChuDe ? Number(maChuDe) : null);
         request.input('Offset', sql.Int, offset);
         request.input('PageSize', sql.Int, pageSize);
 
         const countResult = await request.query(`
-        SELECT COUNT(*) AS TongSo
-        FROM CauHoi ch
-        INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
-        WHERE
-            (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
-            AND (@MaChuDe IS NULL OR ch.MaChuDe = @MaChuDe)
-    `);
+            SELECT COUNT(*) AS TongSo
+            FROM dbo.CauHoi ch
+            INNER JOIN dbo.ChuDe cd ON ch.MaChuDe = cd.MaChuDe
+            WHERE ch.TrangThai = 0
+              AND cd.TrangThai = 0
+              AND (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
+              AND (@MaChuDe IS NULL OR ch.MaChuDe = @MaChuDe);
+        `);
 
         const total = countResult.recordset[0].TongSo;
 
         const result = await request.query(`
-        ;WITH DanhSachCauHoi AS (
+            ;WITH DanhSachCauHoi AS (
+                SELECT
+                    ch.MaCauHoi,
+                    ch.MaChuDe,
+                    cd.TenChuDe,
+                    ch.NoiDungCauHoi
+                FROM dbo.CauHoi ch
+                INNER JOIN dbo.ChuDe cd ON ch.MaChuDe = cd.MaChuDe
+                WHERE ch.TrangThai = 0
+                  AND cd.TrangThai = 0
+                  AND (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
+                  AND (@MaChuDe IS NULL OR ch.MaChuDe = @MaChuDe)
+                ORDER BY ch.MaCauHoi DESC
+                OFFSET @Offset ROWS
+                FETCH NEXT @PageSize ROWS ONLY
+            )
             SELECT
                 ch.MaCauHoi,
                 ch.MaChuDe,
-                cd.TenChuDe,
-                ch.NoiDungCauHoi
-            FROM CauHoi ch
-            INNER JOIN ChuDe cd ON ch.MaChuDe = cd.MaChuDe
-            WHERE
-                (@Search = '%%' OR ch.NoiDungCauHoi LIKE @Search)
-                AND (@MaChuDe IS NULL OR ch.MaChuDe = @MaChuDe)
-            ORDER BY ch.MaCauHoi DESC
-            OFFSET @Offset ROWS
-            FETCH NEXT @PageSize ROWS ONLY
-        )
-        SELECT
-            ch.MaCauHoi,
-            ch.MaChuDe,
-            ch.TenChuDe,
-            ch.NoiDungCauHoi,
-            da.MaDapAn,
-            da.NoiDungDapAn,
-            da.LaDapAnDung
-        FROM DanhSachCauHoi ch
-        LEFT JOIN DapAn da ON ch.MaCauHoi = da.MaCauHoi
-        ORDER BY ch.MaCauHoi DESC, da.MaDapAn
-    `);
+                ch.TenChuDe,
+                ch.NoiDungCauHoi,
+                da.MaDapAn,
+                da.NoiDungDapAn,
+                da.LaDapAnDung
+            FROM DanhSachCauHoi ch
+            LEFT JOIN dbo.DapAn da
+                ON ch.MaCauHoi = da.MaCauHoi
+                AND da.TrangThai = 0
+            ORDER BY ch.MaCauHoi DESC, da.MaDapAn;
+        `);
 
         const map = new Map();
 
@@ -93,7 +98,8 @@ class CauHoiService {
             }
         };
     }
-    // Thêm câu hỏi và 4 đáp án
+
+    // THÊM CÂU HỎI VÀ 4 ĐÁP ÁN
     async insert(data) {
         const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
@@ -101,48 +107,44 @@ class CauHoiService {
         await transaction.begin();
 
         try {
-            const request = new sql.Request(transaction);
+            const checkTopic = await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, data.maChuDe)
+                .query(`
+                    SELECT MaChuDe
+                    FROM dbo.ChuDe
+                    WHERE MaChuDe = @MaChuDe
+                      AND TrangThai = 0;
+                `);
 
-            request.input('MaChuDe', sql.Int, data.maChuDe);
-            request.input(
-                'NoiDungCauHoi',
-                sql.NVarChar(300),
-                data.noiDungCauHoi
-            );
+            if (checkTopic.recordset.length === 0) {
+                throw taoLoi('Chủ đề không tồn tại hoặc đã được ẩn.', 409);
+            }
 
-            const result = await request.query(`
-                INSERT INTO CauHoi (MaChuDe, NoiDungCauHoi)
-                OUTPUT INSERTED.MaCauHoi
-                VALUES (@MaChuDe, @NoiDungCauHoi)
-            `);
+            const insertQuestion = await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, data.maChuDe)
+                .input('NoiDungCauHoi', sql.NVarChar(300), data.noiDungCauHoi)
+                .query(`
+                    INSERT INTO dbo.CauHoi (MaChuDe, NoiDungCauHoi, TrangThai)
+                    OUTPUT INSERTED.MaCauHoi
+                    VALUES (@MaChuDe, @NoiDungCauHoi, 0);
+                `);
 
-            const maCauHoi = result.recordset[0].MaCauHoi;
+            const maCauHoi = insertQuestion.recordset[0].MaCauHoi;
 
             for (const da of data.dapAn) {
-                const req = new sql.Request(transaction);
-
-                req.input('MaCauHoi', sql.Int, maCauHoi);
-                req.input(
-                    'NoiDungDapAn',
-                    sql.NVarChar(500),
-                    da.noiDungDapAn
-                );
-                req.input(
-                    'LaDapAnDung',
-                    sql.Bit,
-                    da.laDapAnDung
-                );
-
-                await req.query(`
-                    INSERT INTO DapAn
-                        (MaCauHoi, NoiDungDapAn, LaDapAnDung)
-                    VALUES
-                        (@MaCauHoi, @NoiDungDapAn, @LaDapAnDung)
-                `);
+                await new sql.Request(transaction)
+                    .input('MaCauHoi', sql.Int, maCauHoi)
+                    .input('NoiDungDapAn', sql.NVarChar(500), da.noiDungDapAn)
+                    .input('LaDapAnDung', sql.Bit, da.laDapAnDung)
+                    .query(`
+                        INSERT INTO dbo.DapAn
+                            (MaCauHoi, NoiDungDapAn, LaDapAnDung, TrangThai)
+                        VALUES
+                            (@MaCauHoi, @NoiDungDapAn, @LaDapAnDung, 0);
+                    `);
             }
 
             await transaction.commit();
-
             return maCauHoi;
         } catch (error) {
             await transaction.rollback();
@@ -150,7 +152,8 @@ class CauHoiService {
         }
     }
 
-    // Sửa câu hỏi và thay danh sách đáp án
+    // SỬA CÂU HỎI THEO CƠ CHẾ TẠO PHIÊN BẢN MỚI
+    // Bản cũ và đáp án cũ vẫn được giữ để User xem lại bài đã làm.
     async update(id, data) {
         const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
@@ -158,63 +161,83 @@ class CauHoiService {
         await transaction.begin();
 
         try {
-            const request = new sql.Request(transaction);
-
-            request.input('MaCauHoi', sql.Int, id);
-            request.input('MaChuDe', sql.Int, data.maChuDe);
-            request.input(
-                'NoiDungCauHoi',
-                sql.NVarChar(300),
-                data.noiDungCauHoi
-            );
-
-            await request.query(`
-                UPDATE CauHoi
-                SET MaChuDe = @MaChuDe,
-                    NoiDungCauHoi = @NoiDungCauHoi
-                WHERE MaCauHoi = @MaCauHoi
-            `);
-
-            const deleteRequest = new sql.Request(transaction);
-            deleteRequest.input('MaCauHoi', sql.Int, id);
-
-            await deleteRequest.query(`
-                DELETE FROM DapAn
-                WHERE MaCauHoi = @MaCauHoi
-            `);
-
-            for (const da of data.dapAn) {
-                const req = new sql.Request(transaction);
-
-                req.input('MaCauHoi', sql.Int, id);
-                req.input(
-                    'NoiDungDapAn',
-                    sql.NVarChar(500),
-                    da.noiDungDapAn
-                );
-                req.input(
-                    'LaDapAnDung',
-                    sql.Bit,
-                    da.laDapAnDung
-                );
-
-                await req.query(`
-                    INSERT INTO DapAn
-                        (MaCauHoi, NoiDungDapAn, LaDapAnDung)
-                    VALUES
-                        (@MaCauHoi, @NoiDungDapAn, @LaDapAnDung)
+            // Khóa bản ghi câu hỏi trong transaction để tránh hai thao tác sửa/xóa đồng thời.
+            const checkQuestion = await new sql.Request(transaction)
+                .input('MaCauHoi', sql.Int, id)
+                .query(`
+                    SELECT MaCauHoi
+                    FROM dbo.CauHoi WITH (UPDLOCK, HOLDLOCK)
+                    WHERE MaCauHoi = @MaCauHoi
+                      AND TrangThai = 0;
                 `);
+
+            if (checkQuestion.recordset.length === 0) {
+                throw taoLoi('Không tìm thấy câu hỏi hoặc câu hỏi đã được ẩn.', 404);
+            }
+
+            const checkTopic = await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, data.maChuDe)
+                .query(`
+                    SELECT MaChuDe
+                    FROM dbo.ChuDe
+                    WHERE MaChuDe = @MaChuDe
+                      AND TrangThai = 0;
+                `);
+
+            if (checkTopic.recordset.length === 0) {
+                throw taoLoi('Chủ đề không tồn tại hoặc đã được ẩn.', 409);
+            }
+
+            // Đánh dấu bản cũ và các đáp án cũ là đã ẩn, không DELETE.
+            await new sql.Request(transaction)
+                .input('MaCauHoi', sql.Int, id)
+                .query(`
+                    UPDATE dbo.DapAn
+                    SET TrangThai = 1
+                    WHERE MaCauHoi = @MaCauHoi
+                      AND TrangThai = 0;
+
+                    UPDATE dbo.CauHoi
+                    SET TrangThai = 1
+                    WHERE MaCauHoi = @MaCauHoi
+                      AND TrangThai = 0;
+                `);
+
+            // Tạo phiên bản câu hỏi mới với ID mới.
+            const insertQuestion = await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, data.maChuDe)
+                .input('NoiDungCauHoi', sql.NVarChar(300), data.noiDungCauHoi)
+                .query(`
+                    INSERT INTO dbo.CauHoi (MaChuDe, NoiDungCauHoi, TrangThai)
+                    OUTPUT INSERTED.MaCauHoi
+                    VALUES (@MaChuDe, @NoiDungCauHoi, 0);
+                `);
+
+            const maCauHoiMoi = insertQuestion.recordset[0].MaCauHoi;
+
+            // Đáp án mới có ID mới; ID đáp án cũ vẫn còn cho lịch sử trả lời.
+            for (const da of data.dapAn) {
+                await new sql.Request(transaction)
+                    .input('MaCauHoi', sql.Int, maCauHoiMoi)
+                    .input('NoiDungDapAn', sql.NVarChar(500), da.noiDungDapAn)
+                    .input('LaDapAnDung', sql.Bit, da.laDapAnDung)
+                    .query(`
+                        INSERT INTO dbo.DapAn
+                            (MaCauHoi, NoiDungDapAn, LaDapAnDung, TrangThai)
+                        VALUES
+                            (@MaCauHoi, @NoiDungDapAn, @LaDapAnDung, 0);
+                    `);
             }
 
             await transaction.commit();
-            return true;
+            return maCauHoiMoi;
         } catch (error) {
             await transaction.rollback();
             throw error;
         }
     }
 
-    // Xóa câu hỏi
+    // ẨN CÂU HỎI VÀ ĐÁP ÁN, KHÔNG XÓA LỊCH SỬ USER
     async delete(id) {
         const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
@@ -222,18 +245,32 @@ class CauHoiService {
         await transaction.begin();
 
         try {
-            const request = new sql.Request(transaction);
-            request.input('MaCauHoi', sql.Int, id);
+            const check = await new sql.Request(transaction)
+                .input('MaCauHoi', sql.Int, id)
+                .query(`
+                    SELECT MaCauHoi
+                    FROM dbo.CauHoi WITH (UPDLOCK, HOLDLOCK)
+                    WHERE MaCauHoi = @MaCauHoi
+                      AND TrangThai = 0;
+                `);
 
-            await request.query(`
-                DELETE FROM DapAn
-                WHERE MaCauHoi = @MaCauHoi
-            `);
+            if (check.recordset.length === 0) {
+                throw taoLoi('Không tìm thấy câu hỏi hoặc câu hỏi đã được ẩn.', 404);
+            }
 
-            await request.query(`
-                DELETE FROM CauHoi
-                WHERE MaCauHoi = @MaCauHoi
-            `);
+            await new sql.Request(transaction)
+                .input('MaCauHoi', sql.Int, id)
+                .query(`
+                    UPDATE dbo.DapAn
+                    SET TrangThai = 1
+                    WHERE MaCauHoi = @MaCauHoi
+                      AND TrangThai = 0;
+
+                    UPDATE dbo.CauHoi
+                    SET TrangThai = 1
+                    WHERE MaCauHoi = @MaCauHoi
+                      AND TrangThai = 0;
+                `);
 
             await transaction.commit();
             return true;

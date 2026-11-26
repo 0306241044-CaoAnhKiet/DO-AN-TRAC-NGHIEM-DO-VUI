@@ -230,9 +230,9 @@ class CauHoiController {
       });
 
     } catch (error) {
-      return res.status(500).json({
+      return res.status(error.statusCode || 500).json({
         success: false,
-        message: error.message
+        message: error.message || 'Không thể thêm câu hỏi.'
       });
     }
   }
@@ -273,13 +273,13 @@ class CauHoiController {
 
       return res.json({
         success: true,
-        message: 'Cập nhật câu hỏi thành công.'
+        message: 'Cập nhật câu hỏi thành công. Phiên bản cũ được giữ lại cho lịch sử làm bài.'
       });
 
     } catch (error) {
-      return res.status(500).json({
+      return res.status(error.statusCode || 500).json({
         success: false,
-        message: error.message
+        message: error.message || 'Không thể cập nhật câu hỏi.'
       });
     }
   }
@@ -300,13 +300,13 @@ class CauHoiController {
 
       return res.json({
         success: true,
-        message: 'Xóa câu hỏi thành công.'
+        message: 'Đã ẩn câu hỏi khỏi ngân hàng đề. Lịch sử làm bài cũ được giữ nguyên.'
       });
 
     } catch (error) {
-      return res.status(500).json({
+      return res.status(error.statusCode || 500).json({
         success: false,
-        message: error.message
+        message: error.message || 'Không thể ẩn câu hỏi.'
       });
     }
   }
