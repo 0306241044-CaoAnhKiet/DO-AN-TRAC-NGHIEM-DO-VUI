@@ -48,17 +48,13 @@ class DieuHuongQuanTri extends StatefulWidget {
 
 class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
   final ValueNotifier<int> _chiMucNotifier = ValueNotifier<int>(0);
+  final GlobalKey<ManHinhTongQuanState> _tongQuanKey =
+      GlobalKey<ManHinhTongQuanState>();
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   final ValueNotifier<bool> _coTheQuayLai = ValueNotifier<bool>(false);
   late final _TheoDoiDieuHuongQuanTri _observer;
 
-  final List<Widget> _danhSachManHinh = [
-    const ManHinhTongQuan(),
-    const ManHinhQuanLyTaiKhoan(),
-    const ManHinhQuanLyChuDe(),
-    const ManHinhQuanLyDiemCapBac(),
-    const ManHinhCaiDatQuanTri(),
-  ];
+  late final List<Widget> _danhSachManHinh;
 
   int? get _maQuanTri =>
       widget.maNguoiDungHienTai ??
@@ -68,6 +64,15 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
   @override
   void initState() {
     super.initState();
+
+    _danhSachManHinh = [
+      ManHinhTongQuan(key: _tongQuanKey),
+      const ManHinhQuanLyTaiKhoan(),
+      const ManHinhQuanLyChuDe(),
+      const ManHinhQuanLyDiemCapBac(),
+      const ManHinhCaiDatQuanTri(),
+    ];
+
     DieuHuongQuanTri.maQuanTriMacDinh =
         widget.maNguoiDungHienTai ?? DieuHuongNguoiDung.maNguoiDungMacDinh;
     _observer = _TheoDoiDieuHuongQuanTri((route) {
@@ -178,6 +183,16 @@ class _DieuHuongQuanTriState extends State<DieuHuongQuanTri> {
                           selectedIndex: chiMucHienTai,
                           onDestinationSelected: (index) {
                             _chiMucNotifier.value = index;
+
+                            // IndexedStack giữ nguyên State của màn hình;
+                            // chủ động tải lại thống kê khi quay về Trang chủ.
+                            if (index == 0) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) {
+                                  _tongQuanKey.currentState?.taiLaiDuLieu();
+                                }
+                              });
+                            }
                           },
                           destinations: const [
                             NavigationDestination(

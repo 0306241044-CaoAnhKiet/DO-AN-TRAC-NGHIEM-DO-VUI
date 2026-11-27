@@ -106,38 +106,16 @@ async function update(maChuDe, tenChuDe, moTa, iconKey) {
     return await chuDeModel.update(id, ten, moTaHopLe, iconHopLe);
 }
 
-// XÓA
+// XÓA MỀM: vẫn giữ nguyên các bản ghi để bảo toàn lịch sử bài làm/xếp hạng.
 async function remove(maChuDe) {
     const id = kiemTraMaChuDe(maChuDe);
     const chuDe = await chuDeModel.getById(id);
 
     if (!chuDe) {
-        throw taoLoi('Không tìm thấy chủ đề!', 404);
+        throw taoLoi('Không tìm thấy chủ đề hoặc chủ đề đã được xóa!', 404);
     }
 
-    const coDuLieu = await chuDeModel.hasRelatedData(id);
-
-    if (coDuLieu) {
-        throw taoLoi(
-            'Không thể xóa chủ đề vì đã có câu hỏi, bài làm hoặc dữ liệu xếp hạng liên quan!',
-            409
-        );
-    }
-
-    try {
-        await chuDeModel.remove(id);
-    } catch (error) {
-        // SQL Server error 547: bị ràng buộc khóa ngoại khi xóa.
-        const maLoiSql = error.number || error.originalError?.info?.number;
-        if (maLoiSql === 547) {
-            throw taoLoi(
-                'Không thể xóa chủ đề vì vẫn còn dữ liệu ở bảng khác tham chiếu đến chủ đề này!',
-                409
-            );
-        }
-        throw error;
-    }
-
+    await chuDeModel.remove(id);
     return true;
 }
 

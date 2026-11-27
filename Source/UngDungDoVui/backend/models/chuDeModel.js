@@ -41,7 +41,8 @@ class ChuDeModel {
                 cd.TenChuDe AS tenChuDe,
                 cd.MoTa,
                 cd.IconKey,
-                COUNT(ch.MaCauHoi) AS soCauHoi
+                COUNT(ch.MaCauHoi) AS soCauHoi,
+                COUNT(ch.MaCauHoi) AS SoLuongCauHoi
             FROM ChuDe cd
             LEFT JOIN CauHoi ch
                 ON cd.MaChuDe = ch.MaChuDe
@@ -163,16 +164,54 @@ class ChuDeModel {
         return result.recordset[0].CoDuLieuLienQuan === 1;
     }
 
-    // XÓA CHỦ ĐỀ
+    // XÓA MỀM CHỦ ĐỀ
     static async remove(maChuDe) {
         const pool = await connectDB();
+        const transaction = new sql.Transaction(pool);
 
-        await pool.request()
-            .input('MaChuDe', sql.Int, maChuDe)
-            .query(`
-                DELETE FROM ChuDe
-                WHERE MaChuDe = @MaChuDe
-            `);
+        try {
+            await transaction.begin();
+
+            // 1. Xóa mềm đáp án thuộc các câu hỏi của chủ đề
+            await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, maChuDe)
+                .query(`
+                    UPDATE da
+                    SET da.TrangThai = 1
+                    FROM DapAn da
+                    INNER JOIN CauHoi ch
+                        ON da.MaCauHoi = ch.MaCauHoi
+                    WHERE ch.MaChuDe = @MaChuDe
+                      AND ISNULL(da.TrangThai, 0) = 0
+                `);
+
+            // 2. Xóa mềm câu hỏi thuộc chủ đề
+            await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, maChuDe)
+                .query(`
+                    UPDATE CauHoi
+                    SET TrangThai = 1
+                    WHERE MaChuDe = @MaChuDe
+                      AND ISNULL(TrangThai, 0) = 0
+                `);
+
+            // 3. Xóa mềm chủ đề
+            await new sql.Request(transaction)
+                .input('MaChuDe', sql.Int, maChuDe)
+                .query(`
+                    UPDATE ChuDe
+                    SET TrangThai = 1
+                    WHERE MaChuDe = @MaChuDe
+                      AND ISNULL(TrangThai, 0) = 0
+                `);
+
+            await transaction.commit();
+            return true;
+
+        } catch (error) {
+            await transaction.rollback();
+            throw error;
+        }
     }
 }
 

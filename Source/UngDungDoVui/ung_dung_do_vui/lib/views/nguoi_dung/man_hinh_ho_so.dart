@@ -964,7 +964,7 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
   void _xacNhanDangXuat() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: nenThe,
           title: Text('Đăng xuất', style: TextStyle(color: chu)),
@@ -974,13 +974,20 @@ class _ManHinhHoSoState extends State<ManHinhHoSo> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Hủy'),
             ),
             TextButton(
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
+              onPressed: () async {
+                final int? maNguoiDung =
+                    int.tryParse('${_viewModel.nguoiDung?.maNguoiDung ?? ''}') ??
+                    DangNhapViewModel.maNguoiDungHienTai;
+
+                await DangNhapViewModel.dangXuat(maNguoiDung);
+
+                if (!mounted) return;
+
+                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                   MaterialPageRoute(
                     builder: (context) => const ManHinhDangNhap(),
                   ),

@@ -619,7 +619,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
                 const SizedBox(height: 16),
 
                 Text(
-                  'Xóa chủ đề này?',
+                  'Xóa mềm chủ đề này?',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -633,7 +633,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
                   TextSpan(
                     style: TextStyle(fontSize: 14, color: _mauChuPhu),
                     children: [
-                      const TextSpan(text: 'Bạn có chắc muốn xóa '),
+                      const TextSpan(text: 'Bạn có chắc muốn ẩn chủ đề '),
                       TextSpan(
                         text: chuDe['title'],
                         style: TextStyle(
@@ -651,7 +651,7 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
 
                 _buildPopupButtons(
                   cancelText: 'Hủy',
-                  confirmText: 'Xác nhận xóa',
+                  confirmText: 'Xác nhận xóa mềm',
                   isDelete: true,
                   onCancel: () {
                     Navigator.pop(dialogContext, false);
@@ -684,11 +684,11 @@ class _ManHinhQuanLyChuDeState extends State<ManHinhQuanLyChuDe> {
 
       if (!mounted) return;
 
-      hienThongBao('Đã xóa chủ đề thành công!');
+      hienThongBao('Đã xóa mềm chủ đề và các câu hỏi, đáp án liên quan!');
     } catch (e) {
       if (!mounted) return;
 
-      hienThongBao('Không thể xóa chủ đề: $e');
+      hienThongBao('Không thể xóa mềm chủ đề: $e');
     } finally {
       if (mounted) {
         setState(() {

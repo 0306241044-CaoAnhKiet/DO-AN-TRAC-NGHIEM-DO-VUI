@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ung_dung_do_vui/viewmodels/dang_nhap/dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/dang_nhap/man_hinh_dang_nhap.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/dieu_huong_nguoi_dung.dart';
 import 'package:ung_dung_do_vui/views/nguoi_dung/sang_toi.dart';
@@ -94,6 +95,10 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
 
     if (xacNhan != true || !mounted) return;
 
+    await DangNhapViewModel.dangXuat(_maQuanTri);
+
+    if (!mounted) return;
+
     QuanLyGiaoDien.datLaiKhiDangXuat();
     DieuHuongQuanTri.maQuanTriMacDinh = null;
     DieuHuongNguoiDung.maNguoiDungMacDinh = null;
@@ -114,7 +119,7 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
         final colors = Theme.of(context).colorScheme;
 
         return Scaffold(
-          appBar: buildAdminAppBar(title: 'Cài Đặt', maAdmin: _maQuanTri!),
+          appBar: buildAdminAppBar(title: 'Cài Đặt', maAdmin: _maQuanTri??0),
           body: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(

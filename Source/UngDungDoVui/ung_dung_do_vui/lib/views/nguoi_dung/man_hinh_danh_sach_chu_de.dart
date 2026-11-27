@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../viewmodels/nguoi_dung/kham_pha_viewmodel.dart';
@@ -29,7 +30,7 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _khamPhaVM.danhSachChuDe.isEmpty) {
+      if (mounted) {
         _khamPhaVM.taiDanhSachChuDe();
       }
     });
@@ -82,80 +83,87 @@ class _ManHinhDanhSachChuDeState extends State<ManHinhDanhSachChuDe> {
               children: [
                 _buildHeaderTieuDe(),
                 Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        InkWell(
-                          onTap: _xuLyVeTrangChinh,
-                          borderRadius: BorderRadius.circular(8),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 13,
-                                  color: Color(0xFF1677FF),
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Về trang chính',
-                                  style: TextStyle(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      await _khamPhaVM.taiDanhSachChuDe();
+                    },
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            onTap: _xuLyVeTrangChinh,
+                            borderRadius: BorderRadius.circular(8),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 4),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.arrow_back_ios_new_rounded,
+                                    size: 13,
                                     color: Color(0xFF1677FF),
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        _buildThanhTimKiem(),
-                        const SizedBox(height: 12),
-                        _buildDanhSachBoLoc(),
-                        const SizedBox(height: 16),
-                        const Row(
-                          children: [
-                            Icon(
-                              Icons.grid_view_rounded,
-                              color: Color(0xFF1677FF),
-                              size: 20,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Tất cả chủ đề',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Về trang chính',
+                                    style: TextStyle(
+                                      color: Color(0xFF1677FF),
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-
-                        if (_khamPhaVM.dangTai)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 32),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        else if (_khamPhaVM.loiKetNoi != null)
-                          _buildLoiKetNoi()
-                        else if (danhSachChuDe.isEmpty)
-                          _buildDanhSachTrong()
-                        else
-                          ...danhSachChuDe.map(
-                            (chuDe) => Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _buildTheChuDe(chuDe),
-                            ),
                           ),
-                      ],
+                          const SizedBox(height: 8),
+                          _buildThanhTimKiem(),
+                          const SizedBox(height: 12),
+                          _buildDanhSachBoLoc(),
+                          const SizedBox(height: 16),
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.grid_view_rounded,
+                                color: Color(0xFF1677FF),
+                                size: 20,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Tất cả chủ đề',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          if (_khamPhaVM.dangTai)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 32),
+                              child: Center(child: CircularProgressIndicator()),
+                            )
+                          else if (_khamPhaVM.loiKetNoi != null)
+                            _buildLoiKetNoi()
+                          else if (danhSachChuDe.isEmpty)
+                            _buildDanhSachTrong()
+                          else
+                            ...danhSachChuDe.map(
+                              (chuDe) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _buildTheChuDe(chuDe),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

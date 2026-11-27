@@ -28,6 +28,7 @@ CREATE TABLE NguoiDung (
     ThoiGianKhoaDen DATETIME2 NULL,
 	DaXoa BIT,
 	ThoiGianXoa DATETIME2,
+	TrangThaiDN BIT NOT NULL DEFAULT 1,
     FOREIGN KEY (MaCapBac) REFERENCES CapBac(MaCapBac),
     CHECK (QuyenTruyCap IN (N'Admin', N'User')),
     CHECK (DiemSo >= 0)

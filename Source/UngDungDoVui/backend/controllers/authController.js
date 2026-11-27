@@ -75,6 +75,35 @@ class AuthController {
         }
     }
 
+    // ĐĂNG XUẤT
+    static async dangXuat(req, res) {
+        try {
+            const { maNguoiDung } = req.body;
+
+            if (!maNguoiDung) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Thiếu mã người dùng!'
+                });
+            }
+
+            await AuthService.dangXuat(maNguoiDung);
+
+            return res.status(200).json({
+                success: true,
+                message: 'Đăng xuất thành công!'
+            });
+
+        } catch (error) {
+            return res.status(error.statusCode || 500).json({
+                success: false,
+                message: error.statusCode
+                    ? error.message
+                    : 'Lỗi hệ thống khi đăng xuất!'
+            });
+        }
+    }
+
     // KIỂM TRA SỐ ĐIỆN THOẠI
     static async kiemTraSoDienThoai(req, res) {
         try {
