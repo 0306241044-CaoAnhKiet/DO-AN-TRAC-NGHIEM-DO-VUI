@@ -614,7 +614,7 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
                     const SizedBox(height: 16),
 
                     Text(
-                      'Xóa câu hỏi này?',
+                      'Xóa mềm câu hỏi này?',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -625,7 +625,7 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
                     const SizedBox(height: 8),
 
                     Text(
-                      'Bạn có chắc muốn xóa câu hỏi #${cauHoi.maCauHoi} khỏi ngân hàng đề?',
+                      'Bạn có chắc muốn ẩn câu hỏi #${cauHoi.maCauHoi} và các đáp án khỏi ngân hàng đề?',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
@@ -669,14 +669,14 @@ class _ManHinhQuanLyCauHoiDapAnState extends State<ManHinhQuanLyCauHoiDapAn> {
 
                                       Navigator.pop(dialogContext);
 
-                                      _hienThongBao('Đã xóa câu hỏi.');
+                                      _hienThongBao('Đã xóa mềm câu hỏi và các đáp án.');
                                     } catch (e) {
                                       setDialogState(() {
                                         dangXoa = false;
                                       });
 
                                       _hienThongBao(
-                                        'Không thể xóa câu hỏi: $e',
+                                        'Không thể xóa mềm câu hỏi: $e',
                                         loi: true,
                                       );
                                     }

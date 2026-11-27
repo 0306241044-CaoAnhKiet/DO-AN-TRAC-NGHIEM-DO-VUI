@@ -113,7 +113,7 @@ class ChuDeController {
 
             return res.status(200).json({
                 success: true,
-                message: 'Xóa chủ đề thành công!'
+                message: 'Xóa mềm chủ đề và các câu hỏi, đáp án liên quan thành công!'
             });
         } catch (error) {
             return res.status(error.statusCode || 500).json({

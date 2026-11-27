@@ -175,19 +175,25 @@ class CauHoiService {
                 data.noiDungCauHoi
             );
 
-            await request.query(`
+            const updateResult = await request.query(`
                 UPDATE CauHoi
                 SET MaChuDe = @MaChuDe,
                     NoiDungCauHoi = @NoiDungCauHoi
                 WHERE MaCauHoi = @MaCauHoi
+                  AND ISNULL(TrangThai, 0) = 0
             `);
 
-            const deleteRequest = new sql.Request(transaction);
-            deleteRequest.input('MaCauHoi', sql.Int, id);
+            if (!updateResult.rowsAffected[0]) {
+                throw new Error('Câu hỏi không tồn tại hoặc đã được xóa.');
+            }
 
-            await deleteRequest.query(`
-                DELETE FROM DapAn
+            const hideOldAnswersRequest = new sql.Request(transaction);
+            hideOldAnswersRequest.input('MaCauHoi', sql.Int, id);
+            await hideOldAnswersRequest.query(`
+                UPDATE DapAn
+                SET TrangThai = 1
                 WHERE MaCauHoi = @MaCauHoi
+                  AND ISNULL(TrangThai, 0) = 0
             `);
 
             for (const da of data.dapAn) {
@@ -233,14 +239,22 @@ class CauHoiService {
             request.input('MaCauHoi', sql.Int, id);
 
             await request.query(`
-                DELETE FROM DapAn
+                UPDATE DapAn
+                SET TrangThai = 1
                 WHERE MaCauHoi = @MaCauHoi
+                  AND ISNULL(TrangThai, 0) = 0
             `);
 
-            await request.query(`
-                DELETE FROM CauHoi
+            const hideQuestion = await request.query(`
+                UPDATE CauHoi
+                SET TrangThai = 1
                 WHERE MaCauHoi = @MaCauHoi
+                  AND ISNULL(TrangThai, 0) = 0
             `);
+
+            if (!hideQuestion.rowsAffected[0]) {
+                throw new Error('Câu hỏi không tồn tại hoặc đã được xóa.');
+            }
 
             await transaction.commit();
             return true;

@@ -300,7 +300,7 @@ class CauHoiController {
 
       return res.json({
         success: true,
-        message: 'Xóa câu hỏi thành công.'
+        message: 'Xóa mềm câu hỏi và các đáp án thành công.'
       });
 
     } catch (error) {
