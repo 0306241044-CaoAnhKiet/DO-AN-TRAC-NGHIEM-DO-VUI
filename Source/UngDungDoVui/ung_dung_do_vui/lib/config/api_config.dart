@@ -1,9 +1,7 @@
-
 import 'package:flutter/foundation.dart';
 
 class ApiConfig {
-  // IP của Laptop chạy Backend
-  static const String lanIp = '192.168.1.222';
+  static const String lanIp = '192.168.2.3';
 
   static String get baseUrl {
     if (kIsWeb) {
