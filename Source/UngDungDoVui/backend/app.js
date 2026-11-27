@@ -37,26 +37,28 @@ app.get('/', (req, res) => {
 //  API KIỂM TRA SQL SERVER 
 
 app.get('/api/test-database', async (req, res) => {
-  try {
-    const { poolPromise } = require('./config/database');
-    const pool = await poolPromise;
+    try {
+        const { connectDB } = require('./config/database');
 
-    const result = await pool.request().query(`
-      SELECT DB_NAME() AS TenDatabase
-    `);
+        const pool = await connectDB();
 
-    res.json({
-      success: true,
-      message: 'Kết nối SQL Server thành công!',
-      database: result.recordset[0].TenDatabase
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      success: false,
-      message: 'Không thể kết nối SQL Server'
-    });
-  }
+        const result = await pool.request().query(
+            'SELECT DB_NAME() AS TenDatabase'
+        );
+
+        res.json({
+            success: true,
+            message: 'Kết nối SQL Server thành công!',
+            database: result.recordset[0].TenDatabase
+        });
+    } catch (error) {
+        console.error('Lỗi kiểm tra SQL:', error);
+
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
 });
 
 //  ĐĂNG NHẬP, ĐĂNG KÝ 
