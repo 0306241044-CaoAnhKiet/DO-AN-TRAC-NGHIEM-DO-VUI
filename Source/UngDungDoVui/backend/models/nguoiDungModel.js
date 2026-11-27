@@ -1,4 +1,3 @@
-
 const { sql, connectDB } = require('../config/database');
 
 class NguoiDungModel {
@@ -23,7 +22,8 @@ class NguoiDungModel {
                     MaCapBac,
                     TrangThai,
                     ThoiGianKhoaDen,
-                    DaXoa
+                    DaXoa,
+                    TrangThaiDN
                 FROM NguoiDung
                 WHERE TenTaiKhoan = @tenTaiKhoan
                    OR SDT = @sdt
@@ -140,8 +140,7 @@ class NguoiDungModel {
                     )
                 `);
 
-
-                       // 4. Tạo giao diện mặc định là Sáng
+            // 4. Tạo giao diện mặc định là Sáng
             await new sql.Request(transaction)
                 .input('maNguoiDung', sql.Int, maNguoiDung)
                 .query(`
@@ -378,6 +377,39 @@ class NguoiDungModel {
                 SET
                     TenHienThi = COALESCE(@tenHienThi, TenHienThi),
                     SDT = COALESCE(@sdt, SDT)
+                WHERE MaNguoiDung = @maNguoiDung
+            `);
+
+        return true;
+    }
+
+    // Chuyển TrangThaiDN từ 1 (chưa đăng nhập) sang 0 (đang đăng nhập)
+    // Trả về true nếu chuyển thành công, false nếu đã có thiết bị khác đăng nhập
+    static async chuyenTrangThaiDangNhap(maNguoiDung) {
+        const pool = await connectDB();
+
+        const result = await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .query(`
+                UPDATE NguoiDung
+                SET TrangThaiDN = 0
+                WHERE MaNguoiDung = @maNguoiDung
+                  AND ISNULL(TrangThaiDN, 1) = 1
+            `);
+
+        return (result.rowsAffected[0] || 0) > 0;
+    }
+
+    // Cập nhật trạng thái đăng nhập (1 = chưa đăng nhập / đã đăng xuất, 0 = đang đăng nhập)
+    static async capNhatTrangThaiDN(maNguoiDung, trangThaiDN) {
+        const pool = await connectDB();
+
+        await pool.request()
+            .input('maNguoiDung', sql.Int, maNguoiDung)
+            .input('trangThaiDN', sql.Bit, trangThaiDN)
+            .query(`
+                UPDATE NguoiDung
+                SET TrangThaiDN = @trangThaiDN
                 WHERE MaNguoiDung = @maNguoiDung
             `);
 

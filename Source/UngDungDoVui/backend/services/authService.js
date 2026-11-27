@@ -156,6 +156,19 @@ class AuthService {
             }
         }
 
+        // 4.5. Kiểm tra trạng thái đăng nhập (0 = đang đăng nhập, 1 = chưa đăng nhập)
+        if (nguoiDung.TrangThaiDN === false || nguoiDung.TrangThaiDN === 0) {
+            throw taoLoi('Tài khoản này đang được đăng nhập trên thiết bị khác!', 403);
+        }
+
+        const daChuyenTrangThai = await NguoiDungModel.chuyenTrangThaiDangNhap(
+            nguoiDung.MaNguoiDung
+        );
+
+        if (!daChuyenTrangThai) {
+            throw taoLoi('Tài khoản này đang được đăng nhập trên thiết bị khác!', 403);
+        }
+
         // 5. Tạo token & trả về thông tin người dùng
         const token = generateToken(nguoiDung);
 
@@ -173,6 +186,16 @@ class AuthService {
                 tenCapBac: nguoiDung.TenCapBac
             }
         };
+    }
+
+    // ĐĂNG XUẤT (chuyển TrangThaiDN từ 0 về lại 1)
+    static async dangXuat(maNguoiDung) {
+        if (!maNguoiDung || !Number.isInteger(Number(maNguoiDung))) {
+            throw taoLoi('Mã người dùng không hợp lệ!', 400);
+        }
+
+        await NguoiDungModel.capNhatTrangThaiDN(Number(maNguoiDung), 1);
+        return true;
     }
 
     // KIỂM TRA SỐ ĐIỆN THOẠI

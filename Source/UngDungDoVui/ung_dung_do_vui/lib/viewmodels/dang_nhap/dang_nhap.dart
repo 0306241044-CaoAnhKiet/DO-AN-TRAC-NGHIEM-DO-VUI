@@ -120,7 +120,7 @@ class DangNhapViewModel extends ChangeNotifier {
         nguoiDung = Map<String, dynamic>.from(data['data']['nguoiDung']);
 
         // Lưu mã người dùng hiện tại để sử dụng ở màn hình hồ sơ
-       maNguoiDungHienTai = int.tryParse(
+        maNguoiDungHienTai = int.tryParse(
           (nguoiDung!['maNguoiDung'] ??
                   nguoiDung!['MaNguoiDung'] ??
                   nguoiDung!['id'])
@@ -164,7 +164,7 @@ class DangNhapViewModel extends ChangeNotifier {
         return false;
       }
 
-      // Lỗi sai tài khoản/mật khẩu hoặc tài khoản bị khóa/xóa
+      // Lỗi sai tài khoản/mật khẩu hoặc tài khoản bị khóa/xóa/đang đăng nhập nơi khác
       loiChung = data['message'] ?? 'Đăng nhập thất bại!';
       return false;
     } on TimeoutException {
@@ -182,6 +182,26 @@ class DangNhapViewModel extends ChangeNotifier {
     } finally {
       dangTai = false;
       notifyListeners();
+    }
+  }
+
+  // Đăng xuất: gọi API chuyển TrangThaiDN từ 0 về lại 1
+  static Future<void> dangXuat(int? maNguoiDung) async {
+    final int? id = maNguoiDung ?? maNguoiDungHienTai;
+    if (id == null || id <= 0) return;
+
+    try {
+      await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/auth/dang-xuat'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'maNguoiDung': id}),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (e) {
+      debugPrint('Lỗi cập nhật trạng thái đăng xuất: $e');
+    } finally {
+      maNguoiDungHienTai = null;
     }
   }
 }

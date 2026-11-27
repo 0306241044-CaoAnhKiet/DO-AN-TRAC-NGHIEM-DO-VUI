@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -9,6 +8,9 @@ router.post('/dang-ky', AuthController.dangKy);
 
 // Đăng nhập
 router.post('/dang-nhap', AuthController.dangNhap);
+
+// Đăng xuất
+router.post('/dang-xuat', AuthController.dangXuat);
 
 // Quên mật khẩu: kiểm tra số điện thoại
 router.post('/quen-mat-khau/kiem-tra-sdt', AuthController.kiemTraSoDienThoai);
