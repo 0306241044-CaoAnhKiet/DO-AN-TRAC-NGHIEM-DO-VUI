@@ -1,0 +1,26 @@
+{
+  "name": "ung-dung-do-vui",
+  "version": "1.0.0",
+  "description": "Backend ứng dụng đố vui",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "debug": "4.4.3",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "firebase-admin": "^14.5.1",
+    "jsonwebtoken": "^9.0.2",
+    "msnodesqlv8": "^6.2.2",
+    "mssql": "^11.0.1",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
