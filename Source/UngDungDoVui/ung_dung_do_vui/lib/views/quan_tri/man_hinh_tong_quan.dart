@@ -179,7 +179,7 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                     Row(
                       children: [
                         Text(
-                          'Theo thời gian thực',
+                          'Làm mới',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
