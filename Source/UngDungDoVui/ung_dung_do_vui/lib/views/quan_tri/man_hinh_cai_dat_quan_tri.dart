@@ -245,7 +245,7 @@ class _ManHinhCaiDatQuanTriState extends State<ManHinhCaiDatQuanTri> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Bản phát hành chính thức 2024',
+                              'Bản phát hành chính thức 2026',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colors.onSurfaceVariant,

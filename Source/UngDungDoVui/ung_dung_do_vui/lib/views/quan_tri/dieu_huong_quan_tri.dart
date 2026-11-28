@@ -291,52 +291,6 @@ PreferredSizeWidget buildAdminAppBar({
         ),
       ],
     ),
-    actions: [
-      IconButton(
-        onPressed: () {},
-        icon: const Icon(Icons.search, color: Color(0xFF334155)),
-      ),
-      Stack(
-        alignment: Alignment.center,
-        children: [
-          Builder(
-            builder: (context) => IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ManHinhQuanLyTinNhan(maAdmin: maAdmin),
-                  ),
-                );
-              },
-              icon: const Icon(
-                Icons.notifications_none_rounded,
-                color: Color(0xFF334155),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 12,
-            top: 12,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: Color(0xFFDC2626),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
-      ),
-      const Padding(
-        padding: EdgeInsets.only(right: 16, left: 4),
-        child: CircleAvatar(
-          radius: 17,
-          backgroundColor: Color(0xFF0A49B5),
-          child: Icon(Icons.person_outline, color: Colors.white, size: 20),
-        ),
-      ),
-    ],
+    
   );
 }

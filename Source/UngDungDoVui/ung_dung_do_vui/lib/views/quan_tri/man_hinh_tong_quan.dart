@@ -19,11 +19,14 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
   void initState() {
     super.initState();
     viewModel = TongQuanViewModel();
-    viewModel.taiDuLieu();
+    viewModel.taiDuLieu(maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!);
   }
 
   Future<void> taiLaiDuLieu() async {
-    await viewModel.taiDuLieu(lamMoi: true);
+    await viewModel.taiDuLieu(
+    maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!,
+    lamMoi: true,
+  );
   }
 
   @override
@@ -125,9 +128,9 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                               ],
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Xin chào, Quản trị viên!',
-                              style: TextStyle(
+                            Text(
+                              'Xin chào, ${viewModel.tenAdmin}!',
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -190,7 +193,7 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                           constraints: const BoxConstraints(),
                           onPressed: viewModel.dangTai
                               ? null
-                              : () => viewModel.taiDuLieu(),
+                              : () => viewModel.taiDuLieu(maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!),
                           icon: Icon(
                             Icons.refresh,
                             size: 18,
@@ -238,7 +241,7 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                           ),
                         ),
                         IconButton(
-                          onPressed: () => viewModel.taiDuLieu(),
+                          onPressed: () => viewModel.taiDuLieu(maAdmin: DieuHuongQuanTri.maQuanTriMacDinh!),
                           icon: Icon(
                             Icons.refresh,
                             color: colors.onErrorContainer,
