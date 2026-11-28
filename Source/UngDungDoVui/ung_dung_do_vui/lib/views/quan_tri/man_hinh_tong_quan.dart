@@ -118,7 +118,7 @@ class ManHinhTongQuanState extends State<ManHinhTongQuan> {
                                 ),
                                 const SizedBox(width: 6),
                                 const Text(
-                                  'HỆ THỐNG TRỰC TUYẾN 99.9%',
+                                  'HỆ THỐNG TRỰC TUYẾN',
                                   style: TextStyle(
                                     color: Colors.white70,
                                     fontSize: 11,
