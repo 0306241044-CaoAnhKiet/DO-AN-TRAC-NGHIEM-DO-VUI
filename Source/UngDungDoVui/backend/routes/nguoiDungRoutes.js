@@ -44,4 +44,11 @@ router.put(
     nguoiDungController.capNhatThongTinHoSo
 );
 
+// Đổi mật khẩu
+router.put(
+    '/doi-mat-khau/:maNguoiDung',
+    authMiddleware,
+    nguoiDungController.doiMatKhau
+);
+
 module.exports = router;

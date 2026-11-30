@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:ung_dung_do_vui/models/nguoi_dung.dart';
 import 'package:ung_dung_do_vui/config/api_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ThongTinCaNhanViewModel extends ChangeNotifier {
   NguoiDung? nguoiDung;
@@ -24,23 +25,19 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
 
     try {
       final response = await http
-          .get(
-            Uri.parse('${ApiConfig.baseUrl}/nguoi-dung/ho-so/$maNguoiDung'),
-          )
+          .get(Uri.parse('${ApiConfig.baseUrl}/nguoi-dung/ho-so/$maNguoiDung'))
           .timeout(const Duration(seconds: 15));
 
       final Map<String, dynamic> data = jsonDecode(response.body);
 
       if (response.statusCode == 200 && data['success'] == true) {
-        nguoiDung = NguoiDung.fromJson(
-          Map<String, dynamic>.from(data['data']),
-        );
+        nguoiDung = NguoiDung.fromJson(Map<String, dynamic>.from(data['data']));
       } else {
         loi = data['message'] ?? 'Không thể lấy thông tin hồ sơ!';
       }
     } catch (e) {
-  debugPrint('LOI API HO SO: $e');
-  loi = 'Không thể kết nối đến máy chủ!';
+      debugPrint('LOI API HO SO: $e');
+      loi = 'Không thể kết nối đến máy chủ!';
     } finally {
       dangTai = false;
       notifyListeners();
@@ -113,6 +110,7 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
   }
 
   // Gọi API đổi mật khẩu và cập nhật SQL Server
+
   Future<bool> doiMatKhau({
     required int maNguoiDung,
     required String matKhauCu,
@@ -123,10 +121,24 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Lấy JWT đã lưu khi đăng nhập
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      if (token == null || token.isEmpty) {
+        loiDoiMatKhau = 'Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại!';
+        return false;
+      }
+
       final response = await http
           .put(
-            Uri.parse('${ApiConfig.baseUrl}/nguoi-dung/ho-so/$maNguoiDung'),
-            headers: {'Content-Type': 'application/json'},
+            Uri.parse(
+              '${ApiConfig.baseUrl}/nguoi-dung/doi-mat-khau/$maNguoiDung',
+            ),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
             body: jsonEncode({
               'maNguoiDung': maNguoiDung,
               'matKhauCu': matKhauCu,
@@ -134,6 +146,9 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
             }),
           )
           .timeout(const Duration(seconds: 15));
+
+      debugPrint('DOI MAT KHAU STATUS: ${response.statusCode}');
+      debugPrint('DOI MAT KHAU BODY: ${response.body}');
 
       final Map<String, dynamic> data = jsonDecode(response.body);
 
@@ -144,6 +159,7 @@ class ThongTinCaNhanViewModel extends ChangeNotifier {
       loiDoiMatKhau = data['message'] ?? 'Không thể đổi mật khẩu!';
       return false;
     } catch (e) {
+      debugPrint('LOI DOI MAT KHAU: $e');
       loiDoiMatKhau = 'Không thể kết nối đến máy chủ!';
       return false;
     } finally {

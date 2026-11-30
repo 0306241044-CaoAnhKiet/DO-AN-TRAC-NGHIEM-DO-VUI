@@ -1,6 +1,7 @@
 
 const NguoiDungModel = require('../models/nguoiDungModel');
 const nguoiDungService = require('../services/nguoiDungService');
+const AuthService = require('../services/authService');
 
 class NguoiDungController {
 
@@ -272,6 +273,62 @@ class NguoiDungController {
             });
         }
     }
+
+
+    // ĐỔI MẬT KHẨU
+
+    // ĐỔI MẬT KHẨU TRONG HỒ SƠ
+    static async doiMatKhau(req, res) {
+        try {
+            const maNguoiDung = Number(req.params.maNguoiDung);
+            const maNguoiDungToken = Number(req.nguoiDung.id);
+
+            const { matKhauCu, matKhauMoi } = req.body;
+
+            if (!Number.isInteger(maNguoiDung) || maNguoiDung <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Mã người dùng không hợp lệ!'
+                });
+            }
+
+            // Kiểm tra tài khoản trong URL có trùng tài khoản đăng nhập
+            if (maNguoiDung !== maNguoiDungToken) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Bạn không có quyền đổi mật khẩu tài khoản này!'
+                });
+            }
+
+            if (!matKhauCu || !matKhauMoi) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Vui lòng nhập đầy đủ mật khẩu!'
+                });
+            }
+
+            await AuthService.doiMatKhauHoSo(
+                maNguoiDung,
+                matKhauCu,
+                matKhauMoi
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Đổi mật khẩu thành công!'
+            });
+
+        } catch (error) {
+            console.error('Lỗi đổi mật khẩu:', error);
+
+            return res.status(error.statusCode || 500).json({
+                success: false,
+                message: error.message || 'Không thể đổi mật khẩu!'
+            });
+        }
+    }
+
+
 
     // XÓA MỀM TÀI KHOẢN
     static async xoaTaiKhoan(req, res) {

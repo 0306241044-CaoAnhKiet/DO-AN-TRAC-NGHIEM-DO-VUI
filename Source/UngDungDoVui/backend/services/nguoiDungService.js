@@ -1,5 +1,7 @@
 
 const { sql, connectDB } = require('../config/database');
+const bcrypt = require('bcryptjs');
+const NguoiDungModel = require('../models/nguoiDungModel');
 
 // Tự mở khóa những tài khoản đã hết hạn khóa tạm thời.
 async function capNhatTaiKhoanHetHan(pool) {
@@ -207,10 +209,39 @@ async function xoaMemTaiKhoan(maNguoiDung) {
     return result.rowsAffected[0] > 0;
 }
 
+// Đổi mật khẩu người dùng
+async function doiMatKhau(maNguoiDung, matKhauCu, matKhauMoi) {
+    const nguoiDung = await NguoiDungModel.timNguoiDungTheoMa(maNguoiDung);
+
+    if (!nguoiDung || nguoiDung.TrangThai !== true ||
+        nguoiDung.DaXoa === true) {
+        throw new Error('Tài khoản không tồn tại hoặc đã bị khóa!');
+    }
+
+    const dungMatKhau = await bcrypt.compare(
+        matKhauCu,
+        nguoiDung.MatKhau
+    );
+
+    if (!dungMatKhau) {
+        throw new Error('Mật khẩu hiện tại không chính xác!');
+    }
+
+    const matKhauDaMaHoa = await bcrypt.hash(matKhauMoi, 10);
+
+    await NguoiDungModel.capNhatMatKhau(
+        maNguoiDung,
+        matKhauDaMaHoa
+    );
+
+    return true;
+}
+
 module.exports = {
     getDanhSach,
     getThongKe,
     khoaTaiKhoan,
     moKhoaTaiKhoan,
-    xoaMemTaiKhoan
+    xoaMemTaiKhoan,
+    doiMatKhau
 };
